@@ -10,7 +10,7 @@
 <meta property="og:title" content="My GrapheneOS setup: apps, day-one settings, install checklist">
 <meta property="og:description" content="Everything from the video in one place: the apps on my phone, the settings I turn on first, and how to install it.">
 <meta property="og:url" content="https://kopkascanvas.com/grapheneos/">
-<meta property="og:image" content="https://kopkascanvas.com/img/og.jpg">
+<meta property="og:image" content="https://kopkascanvas.com/img/grapheneos/exit-1400.webp">
 <link rel="canonical" href="https://kopkascanvas.com/grapheneos/">
 <meta name="theme-color" content="#0d0f0e">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2334c6b8'/%3E%3Ctext x='16' y='21.5' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='14' text-anchor='middle' fill='%230e4a44'%3ECK%3C/text%3E%3C/svg%3E">
@@ -28,7 +28,7 @@ body { background:
   radial-gradient(60vw 50vh at 85% 0%, rgba(119,160,234,.13), transparent 70%),
   radial-gradient(50vw 50vh at 0% 30%, rgba(52,198,184,.09), transparent 70%),
   var(--night); background-attachment: fixed; }
-.g-hero { padding: 130px max(var(--gut), 6vw) 30px; }
+.g-hero { padding: 120px max(var(--gut), 6vw) 30px; }
 .g-hero h1 { font-size: clamp(38px, 5.4vw, 70px); max-width: 16ch; }
 .g-hero .lede { max-width: 58ch; }
 .g-hero .eyebrow i { background: var(--c5); box-shadow: 0 0 0 4px rgba(119,160,234,.2); }
@@ -70,10 +70,38 @@ body { background:
 .group { padding: 20px 22px; }
 .group h4 { margin: 0 0 12px; font: 400 10px/1.5 var(--f-px); letter-spacing: .08em; color: var(--c5); text-transform: uppercase; }
 .group ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
-.group li { display: grid; gap: 1px; font-size: 15px; line-height: 1.45; }
+.group li { font-size: 15px; line-height: 1.45; }
 .group li a { font-weight: 600; color: var(--text); }
 .group li span { color: var(--text-2); }
 @media (max-width: 400px) { .apps-list { grid-template-columns: 1fr; } }
+/* images */
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.hero-shot { position: relative; margin: 0; border-radius: 22px; overflow: hidden; border: 1px solid var(--line-2); box-shadow: 0 30px 80px -30px rgba(119,160,234,.55), 0 0 0 6px rgba(255,255,255,.03); transform: rotate(1.2deg); }
+.hero-shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 55% center; }
+.hero-shot figcaption { position: absolute; left: 12px; bottom: 12px; padding: 5px 10px; border-radius: 8px; background: rgba(10,12,12,.68); color: var(--text-2); font-size: 12.5px; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 44px; align-items: center; }
+.shot { margin: 0; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); box-shadow: 0 24px 60px -30px rgba(0,0,0,.8); }
+.shot img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; transition: transform 1.2s var(--ease); }
+.shot:hover img { transform: scale(1.03); }
+.sec-head .section-lede { max-width: 52ch; }
+@media (max-width: 900px) {
+  .hero-grid, .sec-head { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .hero-shot { transform: none; }
+  .sec-head .shot { order: -1; }
+}
+.ic { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font: 800 15px/1 var(--f-head); font-style: normal; color: #0d0f0e; background: var(--zc, var(--c5)); box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+.group li { display: flex; gap: 12px; align-items: flex-start; }
+.group li > div { display: grid; gap: 1px; }
+.group:nth-child(1) { --zc: var(--c4); } .group:nth-child(2) { --zc: var(--c6); } .group:nth-child(3) { --zc: var(--c2); }
+.group:nth-child(4) { --zc: var(--c5); } .group:nth-child(5) { --zc: var(--c1); } .group:nth-child(6) { --zc: var(--c3); }
+.group h4 { color: var(--zc); }
+.video-cta { position: relative; overflow: hidden; min-height: 340px; isolation: isolate; flex-direction: column; align-items: flex-start; justify-content: center; }
+.video-cta .cta-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; z-index: -2; }
+.video-cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(13,15,14,.92) 0%, rgba(13,15,14,.62) 42%, rgba(13,15,14,0) 70%); }
+.video-cta > div { max-width: 46ch; }
+@media (max-width: 760px) { .video-cta::before { background: linear-gradient(180deg, rgba(13,15,14,.55), rgba(13,15,14,.92) 70%); } .video-cta { padding-top: 140px; } }
+@media (prefers-reduced-motion: reduce) { .shot:hover img { transform: none; } }
+
 </style>
 </head>
 <body>
@@ -91,7 +119,8 @@ body { background:
 
 <main id="main">
   <section class="g-hero" aria-labelledby="g-title">
-    <div class="wrap">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
       <p class="eyebrow"><i aria-hidden="true"></i>From the video · GrapheneOS: take your phone back</p>
       <h1 id="g-title">My GrapheneOS setup, <em>all in one place</em>.</h1>
       <p class="lede">You don't have to pause the video. Here's what's actually on my phone, the settings I turn on first, and the install checklist. I only list things I use myself. No sponsors, no affiliate links.</p>
@@ -102,14 +131,24 @@ body { background:
         <li><a href="#install">Install checklist</a></li>
         <li><a href="#honest">The honest catches</a></li>
       </ul>
+      </div>
+      <figure class="hero-shot">
+        <img src="../img/grapheneos/exit-720.webp" srcset="../img/grapheneos/exit-720.webp 720w, ../img/grapheneos/exit-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 560px" width="1400" height="788" alt="A man in an olive sweater walks through a glowing door in a painted sky wall" fetchpriority="high" decoding="async">
+        <figcaption>A still from the video</figcaption>
+      </figure>
     </div>
   </section>
 
   <section class="section g-sec" id="apps" aria-labelledby="apps-title">
     <div class="wrap">
-      <p class="kicker">01 · What's on my phone</p>
-      <h2 id="apps-title">The apps I actually use</h2>
-      <p class="section-lede">This is every app on my clean profile, nothing added for the list. First the swaps I get asked about most, then the whole thing. Almost all of it comes from F-Droid, an app store for free and open-source apps.</p>
+      <div class="sec-head">
+        <div>
+        <p class="kicker">01 · What's on my phone</p>
+        <h2 id="apps-title">The apps I actually use</h2>
+        <p class="section-lede">This is every app on my clean profile, nothing added for the list. First the swaps I get asked about most, then the whole thing. Almost all of it comes from F-Droid, an app store for free and open-source apps.</p>
+        </div>
+        <figure class="shot"><img src="../img/grapheneos/apps-720.webp" srcset="../img/grapheneos/apps-720.webp 720w, ../img/grapheneos/apps-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 560px" width="1400" height="788" alt="A phone with colourful app icons lying on a white step in front of a painted sky wall" loading="lazy" decoding="async"></figure>
+      </div>
       <div class="grid">
         <article class="card panel" style="--zc:var(--c6)">
           <p class="swap">Instead of Instagram</p>
@@ -142,51 +181,51 @@ body { background:
         <div class="group panel">
           <h4>App stores</h4>
           <ul>
-            <li><a href="https://f-droid.org/" target="_blank" rel="noopener">F-Droid</a><span>Free, open-source apps only. Tells you up front about trackers and ads.</span></li>
-            <li><a href="https://accrescent.app/" target="_blank" rel="noopener">Accrescent</a><span>A newer, security-focused store. The GrapheneOS team recommends it.</span></li>
+            <li><i class="ic" aria-hidden="true">F</i><div><a href="https://f-droid.org/" target="_blank" rel="noopener">F-Droid</a><span>Free, open-source apps only. Tells you up front about trackers and ads.</span></div></li>
+            <li><i class="ic" aria-hidden="true">A</i><div><a href="https://accrescent.app/" target="_blank" rel="noopener">Accrescent</a><span>A newer, security-focused store. The GrapheneOS team recommends it.</span></div></li>
           </ul>
         </div>
         <div class="group panel">
           <h4>Social and messaging</h4>
           <ul>
-            <li><a href="https://joinmastodon.org/" target="_blank" rel="noopener">Mastodon</a><span>Social media without a feed algorithm.</span></li>
-            <li><a href="https://github.com/LemmyNet/jerboa" target="_blank" rel="noopener">Jerboa</a><span>App for Lemmy, an open alternative to Reddit.</span></li>
-            <li><a href="https://molly.im/" target="_blank" rel="noopener">Molly</a><span>A hardened version of the Signal app, works with normal Signal contacts.</span></li>
-            <li><a href="https://proton.me/mail" target="_blank" rel="noopener">Proton Mail</a><span>End-to-end encrypted email.</span></li>
+            <li><i class="ic" aria-hidden="true">M</i><div><a href="https://joinmastodon.org/" target="_blank" rel="noopener">Mastodon</a><span>Social media without a feed algorithm.</span></div></li>
+            <li><i class="ic" aria-hidden="true">J</i><div><a href="https://github.com/LemmyNet/jerboa" target="_blank" rel="noopener">Jerboa</a><span>App for Lemmy, an open alternative to Reddit.</span></div></li>
+            <li><i class="ic" aria-hidden="true">M</i><div><a href="https://molly.im/" target="_blank" rel="noopener">Molly</a><span>A hardened version of the Signal app, works with normal Signal contacts.</span></div></li>
+            <li><i class="ic" aria-hidden="true">P</i><div><a href="https://proton.me/mail" target="_blank" rel="noopener">Proton Mail</a><span>End-to-end encrypted email.</span></div></li>
           </ul>
         </div>
         <div class="group panel">
           <h4>Browsing and search</h4>
           <ul>
-            <li><a href="https://duckduckgo.com/" target="_blank" rel="noopener">DuckDuckGo</a><span>Search and AI chat without an account.</span></li>
-            <li><a href="https://www.torproject.org/" target="_blank" rel="noopener">Tor Browser</a><span>Hides where you are and what you visit, even from your internet provider.</span></li>
-            <li><a href="https://grapheneos.org/features#vanadium" target="_blank" rel="noopener">Vanadium</a><span>The built-in browser. Think Chrome, but locked down.</span></li>
+            <li><i class="ic" aria-hidden="true">D</i><div><a href="https://duckduckgo.com/" target="_blank" rel="noopener">DuckDuckGo</a><span>Search and AI chat without an account.</span></div></li>
+            <li><i class="ic" aria-hidden="true">T</i><div><a href="https://www.torproject.org/" target="_blank" rel="noopener">Tor Browser</a><span>Hides where you are and what you visit, even from your internet provider.</span></div></li>
+            <li><i class="ic" aria-hidden="true">V</i><div><a href="https://grapheneos.org/features#vanadium" target="_blank" rel="noopener">Vanadium</a><span>The built-in browser. Think Chrome, but locked down.</span></div></li>
           </ul>
         </div>
         <div class="group panel">
           <h4>Privacy and security</h4>
           <ul>
-            <li><a href="https://nordvpn.com/" target="_blank" rel="noopener">NordVPN</a><span>VPN, see above.</span></li>
-            <li><a href="https://bitwarden.com/" target="_blank" rel="noopener">Bitwarden</a><span>Open-source password manager.</span></li>
-            <li><a href="https://attestation.app/about" target="_blank" rel="noopener">Auditor</a><span>Built in. Checks that the system hasn't been tampered with.</span></li>
+            <li><i class="ic" aria-hidden="true">N</i><div><a href="https://nordvpn.com/" target="_blank" rel="noopener">NordVPN</a><span>VPN, see above.</span></div></li>
+            <li><i class="ic" aria-hidden="true">B</i><div><a href="https://bitwarden.com/" target="_blank" rel="noopener">Bitwarden</a><span>Open-source password manager.</span></div></li>
+            <li><i class="ic" aria-hidden="true">A</i><div><a href="https://attestation.app/about" target="_blank" rel="noopener">Auditor</a><span>Built in. Checks that the system hasn't been tampered with.</span></div></li>
           </ul>
         </div>
         <div class="group panel">
           <h4>Photos, music and video</h4>
           <ul>
-            <li><a href="https://immich.app/" target="_blank" rel="noopener">Immich</a><span>Photo backup to a server you run yourself, instead of a cloud.</span></li>
-            <li><a href="https://github.com/OxygenCobalt/Auxio" target="_blank" rel="noopener">Auxio</a><span>A simple, fast music player for my own files.</span></li>
-            <li><a href="https://newpipe.net/" target="_blank" rel="noopener">NewPipe</a><span>Watch YouTube without an account or the Google app.</span></li>
+            <li><i class="ic" aria-hidden="true">I</i><div><a href="https://immich.app/" target="_blank" rel="noopener">Immich</a><span>Photo backup to a server you run yourself, instead of a cloud.</span></div></li>
+            <li><i class="ic" aria-hidden="true">A</i><div><a href="https://github.com/OxygenCobalt/Auxio" target="_blank" rel="noopener">Auxio</a><span>A simple, fast music player for my own files.</span></div></li>
+            <li><i class="ic" aria-hidden="true">N</i><div><a href="https://newpipe.net/" target="_blank" rel="noopener">NewPipe</a><span>Watch YouTube without an account or the Google app.</span></div></li>
           </ul>
         </div>
         <div class="group panel">
           <h4>Everyday tools</h4>
           <ul>
-            <li><a href="https://f-droid.org/packages/de.jeanlucmakiola.calendula/" target="_blank" rel="noopener">Calendula</a><span>A calendar with no BS.</span></li>
-            <li><a href="https://organicmaps.app/" target="_blank" rel="noopener">Organic Maps</a><span>Offline maps, no tracking.</span></li>
-            <li><a href="https://heliboard.github.io/" target="_blank" rel="noopener">HeliBoard</a><span>A keyboard that never connects to the internet.</span></li>
-            <li><a href="https://ankidroid.org/" target="_blank" rel="noopener">AnkiDroid</a><span>Flashcards for learning anything.</span></li>
-            <li><a href="https://f-droid.org/packages/com.astroloop.game/" target="_blank" rel="noopener">Astro Loop</a><span>A little game. Phones are allowed to be fun.</span></li>
+            <li><i class="ic" aria-hidden="true">C</i><div><a href="https://f-droid.org/packages/de.jeanlucmakiola.calendula/" target="_blank" rel="noopener">Calendula</a><span>A calendar with no BS.</span></div></li>
+            <li><i class="ic" aria-hidden="true">O</i><div><a href="https://organicmaps.app/" target="_blank" rel="noopener">Organic Maps</a><span>Offline maps, no tracking.</span></div></li>
+            <li><i class="ic" aria-hidden="true">H</i><div><a href="https://heliboard.github.io/" target="_blank" rel="noopener">HeliBoard</a><span>A keyboard that never connects to the internet.</span></div></li>
+            <li><i class="ic" aria-hidden="true">A</i><div><a href="https://ankidroid.org/" target="_blank" rel="noopener">AnkiDroid</a><span>Flashcards for learning anything.</span></div></li>
+            <li><i class="ic" aria-hidden="true">A</i><div><a href="https://f-droid.org/packages/com.astroloop.game/" target="_blank" rel="noopener">Astro Loop</a><span>A little game. Phones are allowed to be fun.</span></div></li>
           </ul>
         </div>
       </div>
@@ -196,9 +235,14 @@ body { background:
   </section>
   <section class="section g-sec" id="settings" aria-labelledby="set-title">
     <div class="wrap">
-      <p class="kicker">02 · First thing after install</p>
-      <h2 id="set-title">The settings I turn on first</h2>
-      <p class="section-lede">Small things on their own. Together, a whole different level. Menu names can shift a bit between versions, so if a path doesn't match, use the search in Settings.</p>
+      <div class="sec-head">
+        <div>
+        <p class="kicker">02 · First thing after install</p>
+        <h2 id="set-title">The settings I turn on first</h2>
+        <p class="section-lede">Small things on their own. Together, a whole different level. Menu names can shift a bit between versions, so if a path doesn't match, use the search in Settings.</p>
+        </div>
+        <figure class="shot"><img src="../img/grapheneos/pin-720.webp" srcset="../img/grapheneos/pin-720.webp 720w, ../img/grapheneos/pin-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 560px" width="1400" height="788" alt="A hand holding a phone with a scrambled PIN pad in front of a painted sky wall" loading="lazy" decoding="async"></figure>
+      </div>
       <ol class="steps">
         <li class="panel">
           <h3>Scramble the PIN pad</h3>
@@ -242,9 +286,14 @@ body { background:
 
   <section class="section g-sec" id="profiles" aria-labelledby="prof-title">
     <div class="wrap">
-      <p class="kicker">03 · The setup that made it work</p>
-      <h2 id="prof-title">The two-profile trick</h2>
-      <p class="section-lede">A profile is like a second phone inside your phone, with its own apps and data. Here's how I split mine.</p>
+      <div class="sec-head">
+        <div>
+        <p class="kicker">03 · The setup that made it work</p>
+        <h2 id="prof-title">The two-profile trick</h2>
+        <p class="section-lede">A profile is like a second phone inside your phone, with its own apps and data. Here's how I split mine.</p>
+        </div>
+        <figure class="shot"><img src="../img/grapheneos/profiles-720.webp" srcset="../img/grapheneos/profiles-720.webp 720w, ../img/grapheneos/profiles-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 560px" width="1400" height="788" alt="Two doors in a painted sky wall, one open with warm light, one closed inside a glass box" loading="lazy" decoding="async"></figure>
+      </div>
       <div class="split">
         <article class="card panel" style="--zc:var(--c4)">
           <p class="swap">Profile 1 · Clean</p>
@@ -276,9 +325,14 @@ body { background:
 
   <section class="section g-sec" id="install" aria-labelledby="inst-title">
     <div class="wrap">
-      <p class="kicker">04 · Install it</p>
-      <h2 id="inst-title">The install checklist</h2>
-      <p class="section-lede">The official web installer does the heavy lifting. Follow <a href="https://grapheneos.org/install/web" target="_blank" rel="noopener">grapheneos.org/install/web</a> side by side with this list. If anything here differs, trust the official guide.</p>
+      <div class="sec-head">
+        <div>
+        <p class="kicker">04 · Install it</p>
+        <h2 id="inst-title">The install checklist</h2>
+        <p class="section-lede">The official web installer does the heavy lifting. Follow <a href="https://grapheneos.org/install/web" target="_blank" rel="noopener">grapheneos.org/install/web</a> side by side with this list. If anything here differs, trust the official guide.</p>
+        </div>
+        <figure class="shot"><img src="../img/grapheneos/install-720.webp" srcset="../img/grapheneos/install-720.webp 720w, ../img/grapheneos/install-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 560px" width="1400" height="788" alt="A laptop with a progress bar, a phone on a USB-C cable and a cup of coffee on a white step" loading="lazy" decoding="async"></figure>
+      </div>
       <ul class="need">
         <li class="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>A supported Pixel</b>I use the 10a. Check the <a href="https://grapheneos.org/faq#supported-devices" target="_blank" rel="noopener">device list</a>. Carrier-locked phones won't work.</span></li>
         <li class="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>A computer</b>With a Chromium browser, like Chrome or Brave.</span></li>
@@ -299,8 +353,14 @@ body { background:
 
   <section class="section g-sec" id="honest" aria-labelledby="hon-title">
     <div class="wrap">
-      <p class="kicker">05 · Before you start</p>
-      <h2 id="hon-title">The honest catches</h2>
+      <div class="sec-head">
+        <div>
+        <p class="kicker">05 · Before you start</p>
+        <h2 id="hon-title">The honest catches</h2>
+          <p class="section-lede">None of these are a dealbreaker for me. But they might be for you, so here they are before you wipe anything.</p>
+        </div>
+        <figure class="shot"><img src="../img/grapheneos/evening-720.webp" srcset="../img/grapheneos/evening-720.webp 720w, ../img/grapheneos/evening-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 560px" width="1400" height="788" alt="A man reading a book in an armchair at dusk while his phone lies face down on the side table" loading="lazy" decoding="async"></figure>
+      </div>
       <div class="split">
         <article class="card panel" style="--zc:var(--c2)">
           <p class="swap">Good to know</p>
@@ -325,6 +385,7 @@ body { background:
       </div>
 
       <div class="video-cta panel">
+        <img class="cta-bg" src="../img/grapheneos/meadow-720.webp" srcset="../img/grapheneos/meadow-720.webp 720w, ../img/grapheneos/meadow-1400.webp 1400w" sizes="(max-width: 1200px) 100vw, 1160px" width="1400" height="788" alt="" loading="lazy" decoding="async">
         <div>
           <h3>Watch the full video</h3>
           <p>The whole story, the live demos, and why I switched. Tell me in the comments which feature you'd turn on first.</p>
