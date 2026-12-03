@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My GrapheneOS setup · Christoph Kopka</title>
+<meta name="description" content="The apps I actually use on GrapheneOS, the settings I turn on first, and the install checklist from my video. No tracking, no sign-up.">
+<meta name="author" content="Christoph Kopka">
+<meta property="og:type" content="article">
+<meta property="og:title" content="My GrapheneOS setup: apps, day-one settings, install checklist">
+<meta property="og:description" content="Everything from the video in one place: the apps on my phone, the settings I turn on first, and how to install it.">
+<meta property="og:url" content="https://kopkascanvas.com/grapheneos/">
+<meta property="og:image" content="https://kopkascanvas.com/img/og.jpg">
+<link rel="canonical" href="https://kopkascanvas.com/grapheneos/">
+<meta name="theme-color" content="#0d0f0e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2334c6b8'/%3E%3Ctext x='16' y='21.5' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='14' text-anchor='middle' fill='%230e4a44'%3ECK%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../fonts/inter-latin.woff2) format("woff2"); }
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 600 800; font-display: swap; src: url(../fonts/bricolage-grotesque-latin.woff2) format("woff2"); }
+@font-face { font-family: "Press Start 2P"; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/press-start-2p-latin.woff2) format("woff2"); }
+</style>
+<link rel="stylesheet" href="../style.css">
+<style>
+/* page-only styles for /grapheneos, on top of the site's style.css */
+body { background:
+  radial-gradient(60vw 50vh at 85% 0%, rgba(119,160,234,.13), transparent 70%),
+  radial-gradient(50vw 50vh at 0% 30%, rgba(52,198,184,.09), transparent 70%),
+  var(--night); background-attachment: fixed; }
+.g-hero { padding: 130px max(var(--gut), 6vw) 30px; }
+.g-hero h1 { font-size: clamp(38px, 5.4vw, 70px); max-width: 16ch; }
+.g-hero .lede { max-width: 58ch; }
+.g-hero .eyebrow i { background: var(--c5); box-shadow: 0 0 0 4px rgba(119,160,234,.2); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 30px 0 0; padding: 0; list-style: none; }
+.toc a { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--text-2); text-decoration: none; font-size: 14.5px; font-weight: 500; transition: color .2s, background .2s; }
+.toc a:hover { color: var(--text); background: rgba(255,255,255,.06); }
+.g-sec { padding-top: 80px; padding-bottom: 0; scroll-margin-top: 60px; }
+.g-sec:last-of-type { padding-bottom: 90px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 36px; }
+.card { padding: 24px 24px 22px; display: flex; flex-direction: column; gap: 10px; border-top: 3px solid var(--zc, var(--c5)); }
+.card h3 { margin: 0; font: 800 22px/1.15 var(--f-head); letter-spacing: -.02em; }
+.card .swap { margin: -4px 0 0; font: 400 10px/1.5 var(--f-px); letter-spacing: .06em; color: var(--zc, var(--c5)); }
+.card p { margin: 0; color: var(--text-2); font-size: 15.5px; line-height: 1.55; }
+.card .where { margin-top: auto; padding-top: 6px; font-size: 14px; color: var(--text-3); }
+.card .where a { color: var(--text); }
+.card q { color: var(--text); font-style: italic; quotes: "\201C" "\201D"; }
+.steps { margin: 36px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; }
+.steps > li { counter-increment: s; position: relative; padding: 22px 24px 22px 76px; }
+.steps > li::before { content: counter(s); position: absolute; left: 22px; top: 20px; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: linear-gradient(135deg, var(--shell-hi), var(--shell-lo)); color: var(--shell-ink); font: 800 17px/1 var(--f-head); }
+.steps h3 { margin: 0 0 6px; font: 700 18px/1.3 var(--f-body); }
+.steps p { margin: 0; color: var(--text-2); font-size: 15.5px; }
+.steps p + p { margin-top: 8px; }
+.path { display: inline; padding: 1px 7px; border-radius: 6px; background: rgba(255,255,255,.07); color: var(--text); font-size: 14px; white-space: normal; }
+.need { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 36px 0 0; padding: 0; list-style: none; }
+.need li { padding: 16px 18px; display: flex; gap: 12px; align-items: flex-start; font-size: 15.5px; color: var(--text-2); }
+.need li b { color: var(--text); display: block; font-size: 16px; }
+.need svg { flex: none; width: 22px; height: 22px; margin-top: 2px; color: var(--c4); }
+.warn { margin: 18px 0 0; padding: 14px 18px; border-radius: 14px; border: 1px solid rgba(240,164,111,.35); background: rgba(240,164,111,.08); color: var(--text); font-size: 15.5px; }
+.warn b { color: var(--c2); }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 36px; }
+.split .card ul { margin: 0; padding: 0 0 0 20px; color: var(--text-2); font-size: 15.5px; display: grid; gap: 6px; }
+@media (max-width: 760px) { .split { grid-template-columns: 1fr; } .steps > li { padding: 18px 18px 18px 62px; } .steps > li::before { left: 16px; top: 18px; width: 32px; height: 32px; font-size: 15px; } }
+.video-cta { margin-top: 44px; padding: 34px max(22px, 4vw); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+.video-cta h3 { margin: 0; font: 800 clamp(22px, 2.4vw, 30px)/1.15 var(--f-head); letter-spacing: -.02em; }
+.video-cta p { margin: 6px 0 0; color: var(--text-2); }
+.small { color: var(--text-3); font-size: 14px; }
+.list-h { margin: 48px 0 0; font: 800 26px/1.15 var(--f-head); letter-spacing: -.02em; }
+.apps-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-top: 20px; }
+.group { padding: 20px 22px; }
+.group h4 { margin: 0 0 12px; font: 400 10px/1.5 var(--f-px); letter-spacing: .08em; color: var(--c5); text-transform: uppercase; }
+.group ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.group li { display: grid; gap: 1px; font-size: 15px; line-height: 1.45; }
+.group li a { font-weight: 600; color: var(--text); }
+.group li span { color: var(--text-2); }
+@media (max-width: 400px) { .apps-list { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="nav solid">
+  <a class="brand" href="/" aria-label="Christoph Kopka, home page"><b aria-hidden="true">CK</b><span>Christoph Kopka</span></a>
+  <nav aria-label="Page sections">
+    <a href="#apps">Apps</a>
+    <a href="#settings">Settings</a>
+    <a href="#install">Install</a>
+    <a class="cta" href="https://www.youtube.com/channel/UC9QzZz_5uR1fZrsX0mTiWyA" target="_blank" rel="noopener">Watch the video</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="g-hero" aria-labelledby="g-title">
+    <div class="wrap">
+      <p class="eyebrow"><i aria-hidden="true"></i>From the video · GrapheneOS: take your phone back</p>
+      <h1 id="g-title">My GrapheneOS setup, <em>all in one place</em>.</h1>
+      <p class="lede">You don't have to pause the video. Here's what's actually on my phone, the settings I turn on first, and the install checklist. I only list things I use myself. No sponsors, no affiliate links.</p>
+      <ul class="toc">
+        <li><a href="#apps">My apps</a></li>
+        <li><a href="#settings">Day-one settings</a></li>
+        <li><a href="#profiles">The two-profile trick</a></li>
+        <li><a href="#install">Install checklist</a></li>
+        <li><a href="#honest">The honest catches</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section g-sec" id="apps" aria-labelledby="apps-title">
+    <div class="wrap">
+      <p class="kicker">01 · What's on my phone</p>
+      <h2 id="apps-title">The apps I actually use</h2>
+      <p class="section-lede">This is every app on my clean profile, nothing added for the list. First the swaps I get asked about most, then the whole thing. Almost all of it comes from F-Droid, an app store for free and open-source apps.</p>
+      <div class="grid">
+        <article class="card panel" style="--zc:var(--c6)">
+          <p class="swap">Instead of Instagram</p>
+          <h3>Mastodon</h3>
+          <p>A social network that no single company owns, without an algorithm built to keep me scrolling. <q>Never missed Instagram, and it saves me so much time.</q></p>
+          <p class="where"><a href="https://f-droid.org/packages/org.joinmastodon.android/" target="_blank" rel="noopener">On F-Droid</a> · <a href="https://joinmastodon.org/" target="_blank" rel="noopener">joinmastodon.org</a></p>
+        </article>
+        <article class="card panel" style="--zc:var(--c3)">
+          <p class="swap">Instead of Google Calendar</p>
+          <h3>Calendula</h3>
+          <p><q>A calendar with no BS.</q> Clean, open source, and it does exactly what a calendar should do.</p>
+          <p class="where"><a href="https://f-droid.org/packages/de.jeanlucmakiola.calendula/" target="_blank" rel="noopener">On F-Droid</a></p>
+        </article>
+        <article class="card panel" style="--zc:var(--c2)">
+          <p class="swap">Instead of Google Search + AI</p>
+          <h3>DuckDuckGo</h3>
+          <p>For search, and for asking AI chatbots questions without an account. For me, it's the best option next to hosting an AI model yourself.</p>
+          <p class="where"><a href="https://f-droid.org/packages/com.duckduckgo.mobile.android/" target="_blank" rel="noopener">On F-Droid</a> · <a href="https://duckduckgo.com/" target="_blank" rel="noopener">duckduckgo.com</a></p>
+        </article>
+        <article class="card panel" style="--zc:var(--c5)">
+          <p class="swap">VPN</p>
+          <h3>NordVPN</h3>
+          <p>A VPN hides what I do from the Wi-Fi I'm on and from my internet provider. It doesn't stop apps from tracking me, that's what the rest of this page is for. Full disclosure: I get it for free, so that's the one I use. It's not open source.</p>
+          <p class="where">Tip: <span class="path">Settings → Network &amp; internet → VPN</span>, gear icon, turn on <b>Always-on VPN</b> and <b>Block connections without VPN</b>.</p>
+        </article>
+      </div>
+
+      <h3 class="list-h">The full list</h3>
+      <div class="apps-list">
+        <div class="group panel">
+          <h4>App stores</h4>
+          <ul>
+            <li><a href="https://f-droid.org/" target="_blank" rel="noopener">F-Droid</a><span>Free, open-source apps only. Tells you up front about trackers and ads.</span></li>
+            <li><a href="https://accrescent.app/" target="_blank" rel="noopener">Accrescent</a><span>A newer, security-focused store. The GrapheneOS team recommends it.</span></li>
+          </ul>
+        </div>
+        <div class="group panel">
+          <h4>Social and messaging</h4>
+          <ul>
+            <li><a href="https://joinmastodon.org/" target="_blank" rel="noopener">Mastodon</a><span>Social media without a feed algorithm.</span></li>
+            <li><a href="https://github.com/LemmyNet/jerboa" target="_blank" rel="noopener">Jerboa</a><span>App for Lemmy, an open alternative to Reddit.</span></li>
+            <li><a href="https://molly.im/" target="_blank" rel="noopener">Molly</a><span>A hardened version of the Signal app, works with normal Signal contacts.</span></li>
+            <li><a href="https://proton.me/mail" target="_blank" rel="noopener">Proton Mail</a><span>End-to-end encrypted email.</span></li>
+          </ul>
+        </div>
+        <div class="group panel">
+          <h4>Browsing and search</h4>
+          <ul>
+            <li><a href="https://duckduckgo.com/" target="_blank" rel="noopener">DuckDuckGo</a><span>Search and AI chat without an account.</span></li>
+            <li><a href="https://www.torproject.org/" target="_blank" rel="noopener">Tor Browser</a><span>Hides where you are and what you visit, even from your internet provider.</span></li>
+            <li><a href="https://grapheneos.org/features#vanadium" target="_blank" rel="noopener">Vanadium</a><span>The built-in browser. Think Chrome, but locked down.</span></li>
+          </ul>
+        </div>
+        <div class="group panel">
+          <h4>Privacy and security</h4>
+          <ul>
+            <li><a href="https://nordvpn.com/" target="_blank" rel="noopener">NordVPN</a><span>VPN, see above.</span></li>
+            <li><a href="https://bitwarden.com/" target="_blank" rel="noopener">Bitwarden</a><span>Open-source password manager.</span></li>
+            <li><a href="https://attestation.app/about" target="_blank" rel="noopener">Auditor</a><span>Built in. Checks that the system hasn't been tampered with.</span></li>
+          </ul>
+        </div>
+        <div class="group panel">
+          <h4>Photos, music and video</h4>
+          <ul>
+            <li><a href="https://immich.app/" target="_blank" rel="noopener">Immich</a><span>Photo backup to a server you run yourself, instead of a cloud.</span></li>
+            <li><a href="https://github.com/OxygenCobalt/Auxio" target="_blank" rel="noopener">Auxio</a><span>A simple, fast music player for my own files.</span></li>
+            <li><a href="https://newpipe.net/" target="_blank" rel="noopener">NewPipe</a><span>Watch YouTube without an account or the Google app.</span></li>
+          </ul>
+        </div>
+        <div class="group panel">
+          <h4>Everyday tools</h4>
+          <ul>
+            <li><a href="https://f-droid.org/packages/de.jeanlucmakiola.calendula/" target="_blank" rel="noopener">Calendula</a><span>A calendar with no BS.</span></li>
+            <li><a href="https://organicmaps.app/" target="_blank" rel="noopener">Organic Maps</a><span>Offline maps, no tracking.</span></li>
+            <li><a href="https://heliboard.github.io/" target="_blank" rel="noopener">HeliBoard</a><span>A keyboard that never connects to the internet.</span></li>
+            <li><a href="https://ankidroid.org/" target="_blank" rel="noopener">AnkiDroid</a><span>Flashcards for learning anything.</span></li>
+            <li><a href="https://f-droid.org/packages/com.astroloop.game/" target="_blank" rel="noopener">Astro Loop</a><span>A little game. Phones are allowed to be fun.</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="note" style="margin-top:16px">Also on the phone, built into GrapheneOS: App Store, Camera, Gallery, Files, PDF Viewer, Phone, Messaging, Contacts, Clock, Calculator and Info.</p>
+      <p class="note" style="margin-top:12px">Good to know: the GrapheneOS team prefers <a href="https://accrescent.app/" target="_blank" rel="noopener">Accrescent</a> over F-Droid, mainly because of how F-Droid signs and builds apps. I have both installed.</p>
+    </div>
+  </section>
+  <section class="section g-sec" id="settings" aria-labelledby="set-title">
+    <div class="wrap">
+      <p class="kicker">02 · First thing after install</p>
+      <h2 id="set-title">The settings I turn on first</h2>
+      <p class="section-lede">Small things on their own. Together, a whole different level. Menu names can shift a bit between versions, so if a path doesn't match, use the search in Settings.</p>
+      <ol class="steps">
+        <li class="panel">
+          <h3>Scramble the PIN pad</h3>
+          <p>The numbers move every time you unlock, so nobody learns your PIN by watching your fingers.</p>
+          <p class="small">Settings, <span class="path">Security &amp; privacy → Device unlock → Screen lock</span>, then the gear next to it: <span class="path">Scramble PIN input layout</span>.</p>
+        </li>
+        <li class="panel">
+          <h3>Check auto-reboot</h3>
+          <p>If the phone sits locked for a while, it restarts on its own, and your data is fully encrypted again. It's on by default. I like a shorter timer.</p>
+          <p class="small"><span class="path">Security &amp; privacy → Exploit protection → Auto reboot</span></p>
+        </li>
+        <li class="panel">
+          <h3>Make USB-C charging-only while locked</h3>
+          <p>A locked phone shouldn't talk to whatever cable it gets plugged into. Check that the port only charges while the phone is locked.</p>
+          <p class="small"><span class="path">Security &amp; privacy → Exploit protection → USB-C port</span></p>
+        </li>
+        <li class="panel">
+          <h3>Turn off Network for apps that don't need it</h3>
+          <p>On normal Android, every app gets internet access automatically and there's no switch. On GrapheneOS there is. A gallery or a notes app has no reason to phone home.</p>
+          <p class="small">Long-press an app, <span class="path">App info → Permissions → Network</span>. GrapheneOS also asks you when you install an app.</p>
+        </li>
+        <li class="panel">
+          <h3>Switch off Sensors per app</h3>
+          <p>Motion sensors, compass and so on. This switch only exists on GrapheneOS. Most apps work fine without it.</p>
+          <p class="small"><span class="path">App info → Permissions → Sensors → Don't allow</span></p>
+        </li>
+        <li class="panel">
+          <h3>Use Storage Scopes and Contact Scopes</h3>
+          <p>When an app wants your files or contacts, give it only the one folder or the few contacts you pick. The app thinks it has access, but it only sees what you chose.</p>
+          <p class="small"><span class="path">App info → Permissions → Photos and videos / Files / Contacts</span>, then the Scopes option.</p>
+        </li>
+        <li class="panel">
+          <h3>Optional: set a duress PIN</h3>
+          <p>A second PIN that wipes the whole phone when you type it in. Handy if you're ever forced to unlock it.</p>
+          <p class="small"><span class="path">Security &amp; privacy → Device unlock → Duress Password</span></p>
+          <p class="warn"><b>Careful:</b> this wipe can't be undone. Only set it up if you have a backup and you'll remember which PIN is which.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section g-sec" id="profiles" aria-labelledby="prof-title">
+    <div class="wrap">
+      <p class="kicker">03 · The setup that made it work</p>
+      <h2 id="prof-title">The two-profile trick</h2>
+      <p class="section-lede">A profile is like a second phone inside your phone, with its own apps and data. Here's how I split mine.</p>
+      <div class="split">
+        <article class="card panel" style="--zc:var(--c4)">
+          <p class="swap">Profile 1 · Clean</p>
+          <h3>No Google at all</h3>
+          <ul>
+            <li>Apps from F-Droid</li>
+            <li>Organic Maps, Bitwarden, Auxio</li>
+            <li>Mastodon, Calendula, DuckDuckGo, Molly, NordVPN</li>
+          </ul>
+          <p>Honestly? These days I barely leave this one.</p>
+        </article>
+        <article class="card panel" style="--zc:var(--c6)">
+          <p class="swap">Profile 2 · Compromise</p>
+          <h3>Sandboxed Google Play</h3>
+          <ul>
+            <li>Banking, investing and messaging apps that need Google's services</li>
+            <li>Google Play runs like a normal app here, with the same limits as every other app and no special powers</li>
+          </ul>
+          <p>When I'm done, I end the session, and it shuts down completely.</p>
+        </article>
+      </div>
+      <ol class="steps">
+        <li class="panel"><h3>Add the second profile</h3><p><span class="path">Settings → System → Users → Add user</span>. Turn on <span class="path">Show end session button</span> too, so you can close it with one tap.</p></li>
+        <li class="panel"><h3>Install Google Play only in that profile</h3><p>Switch to the new profile, open the built-in <b>App Store</b> and install Google Play from there. Your main profile never sees it.</p></li>
+        <li class="panel"><h3>End the session when you're done</h3><p>Switch back from the quick settings and tap <b>End session</b>. Everything in that profile stops running.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section g-sec" id="install" aria-labelledby="inst-title">
+    <div class="wrap">
+      <p class="kicker">04 · Install it</p>
+      <h2 id="inst-title">The install checklist</h2>
+      <p class="section-lede">The official web installer does the heavy lifting. Follow <a href="https://grapheneos.org/install/web" target="_blank" rel="noopener">grapheneos.org/install/web</a> side by side with this list. If anything here differs, trust the official guide.</p>
+      <ul class="need">
+        <li class="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>A supported Pixel</b>I use the 10a. Check the <a href="https://grapheneos.org/faq#supported-devices" target="_blank" rel="noopener">device list</a>. Carrier-locked phones won't work.</span></li>
+        <li class="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>A computer</b>With a Chromium browser, like Chrome or Brave.</span></li>
+        <li class="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>A good USB cable</b>My first try took forever because of a bad one.</span></li>
+        <li class="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>A backup</b>Installing wipes your phone.</span></li>
+        <li class="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>About an hour</b>And a coffee.</span></li>
+      </ul>
+      <ol class="steps">
+        <li class="panel"><h3>Turn on OEM unlocking</h3><p>On the phone: <span class="path">Settings → About phone</span>, tap <b>Build number</b> seven times. Then in <span class="path">System → Developer options</span>, turn on <b>OEM unlocking</b>. That's what lets you put a new system on it. The phone needs to be online once for this.</p></li>
+        <li class="panel"><h3>Boot into the bootloader</h3><p>Turn the phone off, then hold <b>volume down</b> while you press <b>power</b>. The bootloader is what starts the system, and right now it's locked.</p></li>
+        <li class="panel"><h3>Plug in and unlock the bootloader</h3><p>Open the official web installer on your computer, connect the phone, click <b>Unlock bootloader</b> and confirm on the phone with the volume and power buttons. This step wipes everything.</p></li>
+        <li class="panel"><h3>Download and flash</h3><p>Click <b>Download release</b>, then <b>Flash release</b>. "Flash" just means installing it. The phone restarts a few times on its own. Don't unplug it.</p></li>
+        <li class="panel"><h3>Lock the bootloader again</h3><p>The most important click: <b>Lock bootloader</b>, and confirm on the phone. That's what turns all the security back on.</p></li>
+        <li class="panel"><h3>First boot, then OEM unlocking off</h3><p>You'll see a yellow warning that the phone runs a different operating system. That's expected. After setup, go back to Developer options and switch <b>OEM unlocking</b> off.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section g-sec" id="honest" aria-labelledby="hon-title">
+    <div class="wrap">
+      <p class="kicker">05 · Before you start</p>
+      <h2 id="hon-title">The honest catches</h2>
+      <div class="split">
+        <article class="card panel" style="--zc:var(--c2)">
+          <p class="swap">Good to know</p>
+          <h3>What can get in the way</h3>
+          <ul>
+            <li>It only runs on Pixels.</li>
+            <li>You have to unlock the bootloader. Sounds scarier than it is.</li>
+            <li>Tap-to-pay with Google Wallet doesn't work.</li>
+            <li>Some banking apps only work with Google Play installed. That's what my second profile is for.</li>
+            <li>The first week has a learning curve.</li>
+          </ul>
+        </article>
+        <article class="card panel" style="--zc:var(--c4)">
+          <p class="swap">Who it's for</p>
+          <h3>Try it if…</h3>
+          <ul>
+            <li>you care about privacy, or like a bit of tinkering,</li>
+            <li>or want your phone to feel like yours again.</li>
+          </ul>
+          <p>If you tap to pay every day, or never want to touch a setting: maybe not yet. For me? Totally worth it.</p>
+        </article>
+      </div>
+
+      <div class="video-cta panel">
+        <div>
+          <h3>Watch the full video</h3>
+          <p>The whole story, the live demos, and why I switched. Tell me in the comments which feature you'd turn on first.</p>
+        </div>
+        <a class="btn primary" href="https://www.youtube.com/channel/UC9QzZz_5uR1fZrsX0mTiWyA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Watch on YouTube</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><a href="/">Christoph Kopka</a> · Vienna, Austria · <a href="mailto:Christoph@kopkascanvas.com">Christoph@kopkascanvas.com</a></p>
+    <p>No cookies, no tracking, no affiliate links. Last updated December 2026.</p>
+  </div>
+</footer>
+</body>
+</html>
