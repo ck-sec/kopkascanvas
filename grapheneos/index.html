@@ -37,7 +37,7 @@ body { background:
 .toc a:hover { color: var(--text); background: rgba(255,255,255,.06); }
 .g-sec { padding-top: 80px; padding-bottom: 0; scroll-margin-top: 60px; }
 .g-sec:last-of-type { padding-bottom: 90px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 36px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin-top: 36px; }
 .card { padding: 24px 24px 22px; display: flex; flex-direction: column; gap: 10px; border-top: 3px solid var(--zc, var(--c5)); }
 .card h3 { margin: 0; font: 800 22px/1.15 var(--f-head); letter-spacing: -.02em; }
 .card .swap { margin: -4px 0 0; font: 400 10px/1.5 var(--f-px); letter-spacing: .06em; color: var(--zc, var(--c5)); }
@@ -65,6 +65,15 @@ body { background:
 .video-cta h3 { margin: 0; font: 800 clamp(22px, 2.4vw, 30px)/1.15 var(--f-head); letter-spacing: -.02em; }
 .video-cta p { margin: 6px 0 0; color: var(--text-2); }
 .small { color: var(--text-3); font-size: 14px; }
+.list-h { margin: 48px 0 0; font: 800 26px/1.15 var(--f-head); letter-spacing: -.02em; }
+.apps-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-top: 20px; }
+.group { padding: 20px 22px; }
+.group h4 { margin: 0 0 12px; font: 400 10px/1.5 var(--f-px); letter-spacing: .08em; color: var(--c5); text-transform: uppercase; }
+.group ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.group li { display: grid; gap: 1px; font-size: 15px; line-height: 1.45; }
+.group li a { font-weight: 600; color: var(--text); }
+.group li span { color: var(--text-2); }
+@media (max-width: 400px) { .apps-list { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -85,7 +94,7 @@ body { background:
     <div class="wrap">
       <p class="eyebrow"><i aria-hidden="true"></i>From the video · GrapheneOS: take your phone back</p>
       <h1 id="g-title">My GrapheneOS setup, <em>all in one place</em>.</h1>
-      <p class="lede">You don't have to pause the video. Here's what's actually on my phone, the settings I turn on first, and the install checklist. I only list things I use myself, and nobody paid to be on this page.</p>
+      <p class="lede">You don't have to pause the video. Here's what's actually on my phone, the settings I turn on first, and the install checklist. I only list things I use myself. No sponsors, no affiliate links.</p>
       <ul class="toc">
         <li><a href="#apps">My apps</a></li>
         <li><a href="#settings">Day-one settings</a></li>
@@ -100,14 +109,8 @@ body { background:
     <div class="wrap">
       <p class="kicker">01 · What's on my phone</p>
       <h2 id="apps-title">The apps I actually use</h2>
-      <p class="section-lede">Almost all of it comes from F-Droid, an app store for free and open-source apps. So many good options in there.</p>
+      <p class="section-lede">This is every app on my clean profile, nothing added for the list. First the swaps I get asked about most, then the whole thing. Almost all of it comes from F-Droid, an app store for free and open-source apps.</p>
       <div class="grid">
-        <article class="card panel" style="--zc:var(--c4)">
-          <p class="swap">App store</p>
-          <h3>F-Droid</h3>
-          <p>A store with only free, open-source apps. Each listing tells you up front if an app has trackers, ads or other "anti-features". This is where most of my apps come from.</p>
-          <p class="where"><a href="https://f-droid.org/" target="_blank" rel="noopener">f-droid.org</a></p>
-        </article>
         <article class="card panel" style="--zc:var(--c6)">
           <p class="swap">Instead of Instagram</p>
           <h3>Mastodon</h3>
@@ -127,22 +130,70 @@ body { background:
           <p class="where"><a href="https://f-droid.org/packages/com.duckduckgo.mobile.android/" target="_blank" rel="noopener">On F-Droid</a> · <a href="https://duckduckgo.com/" target="_blank" rel="noopener">duckduckgo.com</a></p>
         </article>
         <article class="card panel" style="--zc:var(--c5)">
-          <p class="swap">Instead of a tracker-heavy weather app</p>
-          <h3>Breezy Weather</h3>
-          <p>The one from the video. Same forecasts, zero known trackers, and it doesn't even need my location. I just type in a city.</p>
-          <p class="where"><a href="https://f-droid.org/packages/org.breezyweather/" target="_blank" rel="noopener">On F-Droid</a></p>
-        </article>
-        <article class="card panel" style="--zc:var(--shell-hi)">
-          <p class="swap">Comes with GrapheneOS</p>
-          <h3>Vanadium</h3>
-          <p>The built-in browser. Think Chrome, but locked down. Nothing to install, it's there on first boot.</p>
-          <p class="where"><a href="https://grapheneos.org/features#vanadium" target="_blank" rel="noopener">grapheneos.org</a></p>
+          <p class="swap">VPN</p>
+          <h3>NordVPN</h3>
+          <p>A VPN hides what I do from the Wi-Fi I'm on and from my internet provider. It doesn't stop apps from tracking me, that's what the rest of this page is for. Full disclosure: I get it for free, so that's the one I use. It's not open source.</p>
+          <p class="where">Tip: <span class="path">Settings → Network &amp; internet → VPN</span>, gear icon, turn on <b>Always-on VPN</b> and <b>Block connections without VPN</b>.</p>
         </article>
       </div>
-      <p class="note" style="margin-top:20px">Good to know: the GrapheneOS team itself prefers <a href="https://accrescent.app/" target="_blank" rel="noopener">Accrescent</a> or <a href="https://github.com/ImranR98/Obtainium" target="_blank" rel="noopener">Obtainium</a> over F-Droid, mainly because of how F-Droid signs and builds apps. I use F-Droid because the selection is great, but if you want the strictest setup, look at those two.</p>
+
+      <h3 class="list-h">The full list</h3>
+      <div class="apps-list">
+        <div class="group panel">
+          <h4>App stores</h4>
+          <ul>
+            <li><a href="https://f-droid.org/" target="_blank" rel="noopener">F-Droid</a><span>Free, open-source apps only. Tells you up front about trackers and ads.</span></li>
+            <li><a href="https://accrescent.app/" target="_blank" rel="noopener">Accrescent</a><span>A newer, security-focused store. The GrapheneOS team recommends it.</span></li>
+          </ul>
+        </div>
+        <div class="group panel">
+          <h4>Social and messaging</h4>
+          <ul>
+            <li><a href="https://joinmastodon.org/" target="_blank" rel="noopener">Mastodon</a><span>Social media without a feed algorithm.</span></li>
+            <li><a href="https://github.com/LemmyNet/jerboa" target="_blank" rel="noopener">Jerboa</a><span>App for Lemmy, an open alternative to Reddit.</span></li>
+            <li><a href="https://molly.im/" target="_blank" rel="noopener">Molly</a><span>A hardened version of the Signal app, works with normal Signal contacts.</span></li>
+            <li><a href="https://proton.me/mail" target="_blank" rel="noopener">Proton Mail</a><span>End-to-end encrypted email.</span></li>
+          </ul>
+        </div>
+        <div class="group panel">
+          <h4>Browsing and search</h4>
+          <ul>
+            <li><a href="https://duckduckgo.com/" target="_blank" rel="noopener">DuckDuckGo</a><span>Search and AI chat without an account.</span></li>
+            <li><a href="https://www.torproject.org/" target="_blank" rel="noopener">Tor Browser</a><span>Hides where you are and what you visit, even from your internet provider.</span></li>
+            <li><a href="https://grapheneos.org/features#vanadium" target="_blank" rel="noopener">Vanadium</a><span>The built-in browser. Think Chrome, but locked down.</span></li>
+          </ul>
+        </div>
+        <div class="group panel">
+          <h4>Privacy and security</h4>
+          <ul>
+            <li><a href="https://nordvpn.com/" target="_blank" rel="noopener">NordVPN</a><span>VPN, see above.</span></li>
+            <li><a href="https://bitwarden.com/" target="_blank" rel="noopener">Bitwarden</a><span>Open-source password manager.</span></li>
+            <li><a href="https://attestation.app/about" target="_blank" rel="noopener">Auditor</a><span>Built in. Checks that the system hasn't been tampered with.</span></li>
+          </ul>
+        </div>
+        <div class="group panel">
+          <h4>Photos, music and video</h4>
+          <ul>
+            <li><a href="https://immich.app/" target="_blank" rel="noopener">Immich</a><span>Photo backup to a server you run yourself, instead of a cloud.</span></li>
+            <li><a href="https://github.com/OxygenCobalt/Auxio" target="_blank" rel="noopener">Auxio</a><span>A simple, fast music player for my own files.</span></li>
+            <li><a href="https://newpipe.net/" target="_blank" rel="noopener">NewPipe</a><span>Watch YouTube without an account or the Google app.</span></li>
+          </ul>
+        </div>
+        <div class="group panel">
+          <h4>Everyday tools</h4>
+          <ul>
+            <li><a href="https://f-droid.org/packages/de.jeanlucmakiola.calendula/" target="_blank" rel="noopener">Calendula</a><span>A calendar with no BS.</span></li>
+            <li><a href="https://organicmaps.app/" target="_blank" rel="noopener">Organic Maps</a><span>Offline maps, no tracking.</span></li>
+            <li><a href="https://heliboard.github.io/" target="_blank" rel="noopener">HeliBoard</a><span>A keyboard that never connects to the internet.</span></li>
+            <li><a href="https://ankidroid.org/" target="_blank" rel="noopener">AnkiDroid</a><span>Flashcards for learning anything.</span></li>
+            <li><a href="https://f-droid.org/packages/com.astroloop.game/" target="_blank" rel="noopener">Astro Loop</a><span>A little game. Phones are allowed to be fun.</span></li>
+          </ul>
+        </div>
+      </div>
+      <p class="note" style="margin-top:16px">Also on the phone, built into GrapheneOS: App Store, Camera, Gallery, Files, PDF Viewer, Phone, Messaging, Contacts, Clock, Calculator and Info.</p>
+      <p class="note" style="margin-top:12px">Good to know: the GrapheneOS team prefers <a href="https://accrescent.app/" target="_blank" rel="noopener">Accrescent</a> over F-Droid, mainly because of how F-Droid signs and builds apps. I have both installed.</p>
     </div>
   </section>
-
   <section class="section g-sec" id="settings" aria-labelledby="set-title">
     <div class="wrap">
       <p class="kicker">02 · First thing after install</p>
@@ -200,8 +251,8 @@ body { background:
           <h3>No Google at all</h3>
           <ul>
             <li>Apps from F-Droid</li>
-            <li>Open maps, my authenticator, my music player</li>
-            <li>Mastodon, Calendula, DuckDuckGo, Breezy Weather</li>
+            <li>Organic Maps, Bitwarden, Auxio</li>
+            <li>Mastodon, Calendula, DuckDuckGo, Molly, NordVPN</li>
           </ul>
           <p>Honestly? These days I barely leave this one.</p>
         </article>
