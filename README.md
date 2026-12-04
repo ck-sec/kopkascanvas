@@ -11,7 +11,7 @@ Christoph Kopka's portfolio. The page opens with the CK-1 Pocket Lab, a handheld
 - **Videos have one source.** Every `a.vid[data-yt]` on the page (optional `data-start` in seconds, `data-vertical` for Shorts) shows up in the game's video channel, with its `.cap` title and its poster. On the page they play in a youtube-nocookie player only after a click.
 - Video posters are self-hosted in `img/posters/` (drawn with the site's pixel kit) or photos in `img/photos/`, so no request goes to YouTube before a click.
 - Fonts are self-hosted in `fonts/` (Inter, Bricolage Grotesque, Press Start 2P, all SIL Open Font License), so no request goes to Google.
-- `grapheneos/index.html` is the page from the GrapheneOS video (kopkascanvas.com/grapheneos). It is self-contained (no `style.css`, no JS) and is built for readability with a few elements from the video's Astral look: purple accents and Young Serif lead-ins (SIL Open Font License, in `fonts/`). Headlines use the site's Bricolage Grotesque. Its images are in `img/grapheneos/`.
+- `grapheneos/index.html` is the page from the GrapheneOS video (kopkascanvas.com/grapheneos). It is self-contained (no `style.css`, no JS) and has a light look matched to the stills from the video, with a few Astral accents: purples, sparkles and Young Serif lead-ins (SIL Open Font License, in `fonts/`). Headlines use the site's Bricolage Grotesque. Its images are in `img/grapheneos/`.
 - `cv/Christoph-Kopka-CV.pdf` is the public CV (no phone number). `img/og.jpg` is the link preview image.
 - All pixel art is original and drawn in code; sprite strings are in `main.js`.
 
