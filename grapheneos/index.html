@@ -196,6 +196,8 @@ h3 { margin: 0; }
 .video-cta h3 { font: 800 clamp(28px, 3vw, 38px)/1.08 var(--f-display); letter-spacing: -.025em; color: #fff; }
 .video-cta p { margin: 12px 0 0; max-width: 40ch; color: #e3d9ec; }
 @media (max-width: 760px) { .video-cta::before { background: linear-gradient(180deg, rgba(26, 5, 45, .2), rgba(26, 5, 45, .94) 60%); } .video-cta { padding-top: 180px; } }
+.video-cta .btn.ghost { margin-top: -10px; background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.7); }
+.video-cta .btn.ghost:hover { background: rgba(255,255,255,.14); }
 
 footer { padding: 34px max(var(--gut), 6vw) max(34px, env(safe-area-inset-bottom, 0px)); color: var(--text-3); font-size: 14px; }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 24px; }
@@ -498,9 +500,10 @@ footer a { color: var(--text-2); }
         <div>
           <span class="lead-in">now grab your phone, and let's take it back</span>
           <h3>Watch the full video</h3>
-          <p>The whole story, the live demos, and why I switched. Tell me in the comments which feature you'd turn on first.</p>
+          <p>The whole story, the live demos, and why I switched. Tell me in the comments which feature you'd turn on first. Next up: the apps I actually kept.</p>
         </div>
         <a class="btn" href="https://www.youtube.com/watch?v=o-AZYvDTENI" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Watch on YouTube</a>
+        <a class="btn ghost" href="https://www.youtube.com/@christophkopka?sub_confirmation=1" target="_blank" rel="noopener">Subscribe for the next one</a>
       </div>
     </div>
   </section>
