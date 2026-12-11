@@ -199,6 +199,17 @@ h3 { margin: 0; }
 .video-cta .btn.ghost { margin-top: -10px; background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.7); }
 .video-cta .btn.ghost:hover { background: rgba(255,255,255,.14); }
 
+.signup { margin-top: 24px; padding: 32px max(24px, 4vw); border-radius: 26px; background: #fff; border: 1px solid rgba(99, 52, 132, .14); display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 420px); gap: 24px 40px; align-items: center; }
+.signup h3 { margin: 0; font: 800 clamp(24px, 2.4vw, 30px)/1.1 var(--f-display); letter-spacing: -.02em; color: var(--haiti); }
+.signup p { margin: 10px 0 0; color: var(--text-2); max-width: 46ch; }
+.signup-form { display: flex; flex-wrap: wrap; gap: 10px; }
+.signup-form input[type=email] { flex: 1 1 200px; min-height: 50px; padding: 0 18px; border-radius: 999px; border: 1.5px solid rgba(99, 52, 132, .3); font: 400 16px/1 var(--f-body); color: var(--haiti); background: #faf7fd; }
+.signup-form input[type=email]:focus { outline: none; border-color: var(--anastasia); box-shadow: 0 0 0 4px rgba(157, 106, 191, .2); }
+.signup-form .btn { background: var(--anastasia); color: #fff; }
+.signup-form .btn:hover { background: var(--haiti); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 760px) { .signup { grid-template-columns: 1fr; } }
+
 footer { padding: 34px max(var(--gut), 6vw) max(34px, env(safe-area-inset-bottom, 0px)); color: var(--text-3); font-size: 14px; }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 24px; }
 footer p { margin: 0; }
@@ -216,6 +227,7 @@ footer a { color: var(--text-2); }
     <a href="#apps">Apps</a>
     <a href="#settings">Settings</a>
     <a href="#install">Install</a>
+    <a href="#updates">Updates</a>
     <a class="cta" href="https://www.youtube.com/watch?v=o-AZYvDTENI" target="_blank" rel="noopener">Watch the video</a>
   </nav>
 </header>
@@ -232,6 +244,7 @@ footer a { color: var(--text-2); }
           <li><a href="#profiles">the two-profile trick</a></li>
           <li><a href="#install">install checklist</a></li>
           <li><a href="#honest">the honest catches</a></li>
+          <li><a href="#updates">get the next video</a></li>
         </ul>
         <p class="disclose">No sponsors, no affiliate links, no tracking.</p>
       </div>
@@ -504,6 +517,20 @@ footer a { color: var(--text-2); }
         </div>
         <a class="btn" href="https://www.youtube.com/watch?v=o-AZYvDTENI" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Watch on YouTube</a>
         <a class="btn ghost" href="https://www.youtube.com/@christophkopka?sub_confirmation=1" target="_blank" rel="noopener">Subscribe for the next one</a>
+      </div>
+
+      <div class="signup" id="updates">
+        <div>
+          <span class="lead-in">no algorithm in between</span>
+          <h3>Get the next video by email</h3>
+          <p>One short email when a new video or guide is out. Next up: the apps I actually kept. No tracking, unsubscribe in one click. Sent with Buttondown.</p>
+        </div>
+        <form class="signup-form" action="https://buttondown.com/api/emails/embed-subscribe/christophkopka" method="post" target="_blank">
+          <label class="sr" for="su-email">Your email address</label>
+          <input id="su-email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+          <input type="hidden" name="tag" value="grapheneos-page">
+          <button class="btn" type="submit">Send me the next one</button>
+        </form>
       </div>
     </div>
   </section>
