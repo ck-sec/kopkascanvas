@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>My GrapheneOS setup · Christoph Kopka</title>
-<meta name="description" content="The apps I actually use on GrapheneOS, the settings I turn on first, and the install checklist from my video. No tracking, no sign-up.">
+<meta name="description" content="The free and open-source apps I use instead of Google, with alternatives for every category, plus my GrapheneOS settings and install checklist. No tracking, no sign-up.">
 <meta name="author" content="Christoph Kopka">
 <meta property="og:type" content="article">
-<meta property="og:title" content="My GrapheneOS setup: apps, day-one settings, install checklist">
-<meta property="og:description" content="Everything from the video in one place: the apps on my phone, the settings I turn on first, and how to install it.">
+<meta property="og:title" content="My GrapheneOS setup: 10 open-source apps, settings, install checklist">
+<meta property="og:description" content="Everything from my videos in one place: the open-source apps I use instead of Google and the alternatives, the settings I turn on first, and how to install GrapheneOS.">
 <meta property="og:url" content="https://kopkascanvas.com/grapheneos/">
 <meta property="og:image" content="https://kopkascanvas.com/img/grapheneos/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -154,9 +154,30 @@ h3 { margin: 0; }
 .group li span { color: var(--text-2); }
 .ic { flex: none; width: 30px; height: 30px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; font: 600 13px/1 var(--f-body); font-style: normal; color: var(--anastasia); background: var(--tint); }
 @media (max-width: 400px) { .apps-list { grid-template-columns: 1fr; } }
+.note b { color: var(--ink); font-weight: 600; }
 .note { margin: 16px 0 0; color: var(--text-3); font-size: 15px; }
 .note a { color: var(--accent); text-underline-offset: 3px; }
 
+/* the one rule, parts, category cards */
+.test { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; margin-top: 56px; padding: 28px clamp(20px, 3vw, 36px); border-radius: 24px; background: var(--paper); border: 1px solid var(--line); box-shadow: var(--lift); scroll-margin-top: 80px; }
+.test h3 { font: 800 clamp(22px, 2.2vw, 28px)/1.15 var(--f-display); letter-spacing: -.02em; color: var(--ink); }
+.test p { margin: 10px 0 0; color: var(--text-2); font-size: 16px; }
+.test-q { margin: 0; padding: 0; list-style: none; counter-reset: q; display: grid; gap: 10px; }
+.test-q li { counter-increment: q; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 16px; background: var(--tint); color: var(--ink); font-size: 16.5px; line-height: 1.4; }
+.test-q li::before { content: counter(q); flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--anastasia); color: #fff; font: 700 14px/1 var(--f-body); }
+.test-q b { font-weight: 600; }
+@media (max-width: 760px) { .test { grid-template-columns: 1fr; gap: 20px; } }
+.part-h { margin: 72px 0 0; font: 800 clamp(24px, 2.4vw, 30px)/1.1 var(--f-display); letter-spacing: -.02em; color: var(--ink); }
+.part-h .num { display: block; margin-bottom: 6px; font: 400 16px/1.3 var(--f-serif); color: var(--accent); }
+.part-lede { margin: 10px 0 0; max-width: 60ch; color: var(--text-2); font-size: 16.5px; }
+.grid.cats { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 24px; }
+.card .catch { padding: 10px 12px; border-radius: 12px; background: #f6f3fa; font-size: 15px; }
+.card .also { padding-top: 10px; border-top: 1px solid var(--line); font-size: 15px; }
+.card .where + .also { margin-top: -2px; }
+.card .catch + .also { margin-top: auto; }
+.steps p a, .warn a { color: var(--accent); text-underline-offset: 3px; }
+.sec-intro { max-width: 72ch; }
+.sec-intro + .warn { margin-top: 32px; }
 /* numbered steps, on one white panel */
 .steps { margin: 44px 0 0; padding: 4px 26px; list-style: none; counter-reset: s; display: grid; gap: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--lift); }
 .steps > li { counter-increment: s; position: relative; padding: 22px 8px 22px 60px; }
@@ -212,6 +233,7 @@ footer a { color: var(--text-2); }
   <a class="brand" href="/" aria-label="Christoph Kopka, home page"><b aria-hidden="true">CK</b><span>Christoph Kopka</span></a>
   <nav aria-label="Page sections">
     <a href="#apps">Apps</a>
+    <a href="#checks">Checks</a>
     <a href="#settings">Settings</a>
     <a href="#install">Install</a>
     <a class="cta" href="https://www.youtube.com/channel/UC9QzZz_5uR1fZrsX0mTiWyA" target="_blank" rel="noopener">Watch the video</a>
@@ -222,10 +244,12 @@ footer a { color: var(--text-2); }
   <section class="g-hero" aria-labelledby="g-title">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <h1 id="g-title"><span class="lead-in">everything from the video, all in one place</span>My GrapheneOS setup</h1>
-        <p class="lede">You don't have to pause the video. Here's what's actually on my phone, the settings I turn on first, and the install checklist. I only list things I use myself.</p>
+        <h1 id="g-title"><span class="lead-in">everything from my videos, all in one place</span>My GrapheneOS setup</h1>
+        <p class="lede">You don't have to pause the video. Here's the full list of apps from my open-source apps video, with all the alternatives, plus the GrapheneOS settings I turn on first and the install checklist. I only recommend things I use myself, or that I'd happily point a friend to.</p>
         <ul class="toc">
-          <li><a href="#apps">my apps</a></li>
+          <li><a href="#test">the one rule</a></li>
+          <li><a href="#apps">10 app categories</a></li>
+          <li><a href="#checks">3 quick checks</a></li>
           <li><a href="#settings">day-one settings</a></li>
           <li><a href="#profiles">the two-profile trick</a></li>
           <li><a href="#install">install checklist</a></li>
@@ -247,94 +271,163 @@ footer a { color: var(--text-2); }
       <div class="sec-head">
         <div>
           <h2 id="apps-title"><span class="lead-in"><span class="num">01</span> what's on my phone</span>The apps I actually use</h2>
-          <p class="section-lede">This is every app on my clean profile, nothing added for the list. First the swaps I get asked about most, then the whole thing. Almost all of it comes from F-Droid, an app store for free and open-source apps.</p>
+          <p class="section-lede">Ten categories, the app I use for each one, the honest catch, and the alternatives worth a look. Almost all of them are free and open source, and every single one also runs on a normal Android phone. You don't need GrapheneOS to start.</p>
         </div>
         <figure class="frame">
           <div class="pic"><img src="../img/grapheneos/apps-720.webp" srcset="../img/grapheneos/apps-720.webp 720w, ../img/grapheneos/apps-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 560px" width="1400" height="788" alt="A phone with colourful app icons lying on a white step in front of a painted sky wall" loading="lazy" decoding="async"></div>
         </figure>
       </div>
-      <div class="grid">
+
+      <div class="test" id="test">
+        <div class="test-intro">
+          <span class="lead-in">the one rule</span>
+          <h3>Every app had to pass one test</h3>
+          <p>The idea comes from <i>Digital Minimalism</i> by Cal Newport. The way I put it for myself: get as much out of my phone as I can, and give it as little as possible back.</p>
+        </div>
+        <ol class="test-q">
+          <li><b>Does it give me what I need?</b></li>
+          <li><b>Does it only take what it really needs?</b></li>
+          <li><b>Does it let me put the phone down when I'm done?</b></li>
+        </ol>
+      </div>
+
+      <h3 class="part-h"><span class="num">part 1</span> Tools that just work</h3>
+      <p class="part-lede">The ones you use every day. They should do their job and then get out of your way.</p>
+      <div class="grid cats">
         <article class="card light">
-          <p class="tag">instead of Instagram</p>
-          <h3>Mastodon</h3>
-          <p>A social network that no single company owns, without an algorithm built to keep me scrolling. <q>Never missed Instagram, and it saves me so much time.</q></p>
-          <p class="where"><a href="https://f-droid.org/packages/org.joinmastodon.android/" target="_blank" rel="noopener">On F-Droid</a> · <a href="https://joinmastodon.org/" target="_blank" rel="noopener">joinmastodon.org</a></p>
+          <p class="tag">1 · app store</p>
+          <h3>F-Droid</h3>
+          <p>An app store with only free and open-source apps in it. The first time I scrolled through it, I was surprised how much is in there. My rule of thumb: whatever you're looking for, there's probably an open-source alternative, and it's probably on F-Droid.</p>
+          <p class="catch"><b>The catch:</b> F-Droid builds each app from its published code, so updates can show up later than on the Play Store. If an app looks outdated, check the project's own page (often GitHub) for a newer version.</p>
+          <p class="where"><a href="https://f-droid.org/" target="_blank" rel="noopener">f-droid.org</a></p>
+          <p class="also"><b>Also good:</b> <a href="https://obtainium.imranr.dev/" target="_blank" rel="noopener">Obtainium</a> (pulls updates straight from the developer's page), <a href="https://accrescent.app/" target="_blank" rel="noopener">Accrescent</a> (a newer store built with security in mind)</p>
         </article>
         <article class="card light">
-          <p class="tag">instead of Google Calendar</p>
+          <p class="tag">2 · calendar</p>
           <h3>Calendula</h3>
-          <p><q>A calendar with no BS.</q> Clean, open source, and it does exactly what a calendar should do.</p>
+          <p>You open it, and it's just your calendar. No account, no sign-up, and it doesn't even have internet access. It does one thing, and it does it well.</p>
+          <p class="catch"><b>Sync?</b> It uses the calendars already on your phone, so with <a href="https://www.davx5.com/" target="_blank" rel="noopener">DAVx⁵</a> you can still sync with your own server.</p>
           <p class="where"><a href="https://f-droid.org/packages/de.jeanlucmakiola.calendula/" target="_blank" rel="noopener">On F-Droid</a></p>
+          <p class="also"><b>Also good:</b> <a href="https://f-droid.org/packages/org.fossify.calendar/" target="_blank" rel="noopener">Fossify Calendar</a>, <a href="https://f-droid.org/packages/ws.xsoh.etar/" target="_blank" rel="noopener">Etar</a></p>
         </article>
         <article class="card light">
-          <p class="tag">instead of Google Search + AI</p>
-          <h3>DuckDuckGo</h3>
-          <p>For search, and for asking AI chatbots questions without an account. For me, it's the best option next to hosting an AI model yourself.</p>
-          <p class="where"><a href="https://f-droid.org/packages/com.duckduckgo.mobile.android/" target="_blank" rel="noopener">On F-Droid</a> · <a href="https://duckduckgo.com/" target="_blank" rel="noopener">duckduckgo.com</a></p>
+          <p class="tag">3 · VPN</p>
+          <h3>NordVPN, honestly</h3>
+          <p>A VPN sends your traffic through an encrypted tunnel, so your internet provider or the café Wi-Fi can't see which sites you visit. Mine is NordVPN, which isn't open source. I get it for free through my banking app, and for what I need, it does the job.</p>
+          <p class="catch"><b>What really matters:</b> turn on <b>Always-on VPN</b> and <b>Block connections without VPN</b> (<span class="path">Settings → Network &amp; internet → VPN</span>, gear icon). A VPN only protects you while it's on.</p>
+          <p class="also"><b>For more privacy:</b> <a href="https://mullvad.net/" target="_blank" rel="noopener">Mullvad</a> (no email, just an account number, you can even pay with cash), <a href="https://protonvpn.com/" target="_blank" rel="noopener">Proton VPN</a> (free plan, open-source apps), <a href="https://www.ivpn.net/" target="_blank" rel="noopener">IVPN</a></p>
         </article>
         <article class="card light">
-          <p class="tag">VPN</p>
-          <h3>NordVPN</h3>
-          <p>A VPN hides what I do from the Wi-Fi I'm on and from my internet provider. It doesn't stop apps from tracking me, that's what the rest of this page is for. Full disclosure: I get it for free, so that's the one I use. It's not open source.</p>
-          <p class="where">Tip: <span class="path">Settings → Network &amp; internet → VPN</span>, gear icon, turn on <b>Always-on VPN</b> and <b>Block connections without VPN</b>.</p>
+          <p class="tag">4 · maps</p>
+          <h3>Organic Maps</h3>
+          <p>Works offline, no tracking, and for walking and hiking it's great. But it's an alternative, not a replacement. Google Maps still lives in my second profile for when I really need it.</p>
+          <p class="catch"><b>The catch:</b> no live traffic, no reviews or photos, and places come from OpenStreetMap, so a new café or the right opening hours aren't always in there. Search works best when you know what you're looking for.</p>
+          <p class="where"><a href="https://organicmaps.app/" target="_blank" rel="noopener">organicmaps.app</a></p>
+          <p class="also"><b>Also good:</b> <a href="https://www.comaps.app/" target="_blank" rel="noopener">CoMaps</a> (a community fork of Organic Maps), <a href="https://osmand.net/" target="_blank" rel="noopener">OsmAnd</a> (every feature you could want). Know a better one? Tell me in the comments.</p>
+        </article>
+        <article class="card light">
+          <p class="tag">5 · email</p>
+          <h3>Proton Mail</h3>
+          <p>Encrypted, and when you write to another Proton user it's end-to-end encrypted, so only the two of you can read it.</p>
+          <p class="catch"><b>The catch:</b> the free plan is pretty small, and the nicer features cost money.</p>
+          <p class="where"><a href="https://proton.me/mail" target="_blank" rel="noopener">proton.me/mail</a></p>
+          <p class="also"><b>Keep your address:</b> <a href="https://email.faircode.eu/" target="_blank" rel="noopener">FairEmail</a> or <a href="https://www.thunderbird.net/" target="_blank" rel="noopener">Thunderbird</a> work with pretty much any account. <a href="https://tuta.com/" target="_blank" rel="noopener">Tuta</a> is another encrypted option.</p>
+        </article>
+        <article class="card light">
+          <p class="tag">6 · passwords + 2FA</p>
+          <h3>Bitwarden</h3>
+          <p>Open source, works on every device I have, and fills in my passwords and passkeys pretty much everywhere. The vault is stored encrypted in their cloud, or you can host it yourself.</p>
+          <p class="where"><a href="https://bitwarden.com/" target="_blank" rel="noopener">bitwarden.com</a></p>
+          <p class="also"><b>Fully offline:</b> <a href="https://www.keepassdx.com/" target="_blank" rel="noopener">KeePassDX</a>. <b>For 2FA codes:</b> <a href="https://getaegis.app/" target="_blank" rel="noopener">Aegis</a> or <a href="https://ente.io/auth/" target="_blank" rel="noopener">Ente Auth</a></p>
         </article>
       </div>
 
-      <h3 class="list-h">The full list</h3>
+      <h3 class="part-h"><span class="num">part 2</span> Information, no rabbit hole</h3>
+      <div class="grid cats">
+        <article class="card light">
+          <p class="tag">7 · search + AI</p>
+          <h3>DuckDuckGo + Duck.ai</h3>
+          <p>For everyday search, DuckDuckGo is great. The results are less personalized than Google's, and for me that's an easy trade for keeping my data. The real game changer is Duck.ai: chat with some of the big AI models without an account, and your chats aren't used to train them.</p>
+          <p class="catch">Next to running AI locally on your own machine, it's the best option I've found.</p>
+          <p class="where"><a href="https://duckduckgo.com/" target="_blank" rel="noopener">duckduckgo.com</a> · <a href="https://duck.ai/" target="_blank" rel="noopener">duck.ai</a></p>
+        </article>
+        <article class="card light">
+          <p class="tag">8 · video</p>
+          <h3>NewPipe</h3>
+          <p>Watch YouTube without an account. It plays in the background and can download videos for later. No account means no algorithm: your feed is just the channels you subscribed to. It reminds me of the old days of YouTube.</p>
+          <p class="catch"><b>The catch:</b> every now and then YouTube changes something, and NewPipe breaks for a day or two until it's fixed.</p>
+          <p class="where"><a href="https://newpipe.net/" target="_blank" rel="noopener">newpipe.net</a></p>
+          <p class="also"><b>Also good:</b> <a href="https://github.com/polymorphicshade/Tubular" target="_blank" rel="noopener">Tubular</a>, NewPipe with SponsorBlock built in</p>
+        </article>
+      </div>
+
+      <h3 class="part-h"><span class="num">part 3</span> People, not feeds</h3>
+      <div class="grid cats">
+        <article class="card light">
+          <p class="tag">9 · social media</p>
+          <h3>Mastodon</h3>
+          <p>No algorithm. You see the people you follow, in the order they posted, and at some point it just ends. It saves me a lot of time every day. For comparison: Instagram asks for 77 permissions on your phone, Mastodon for 9.</p>
+          <p class="catch"><b>The catch:</b> the communities are smaller, so I still switch back and forth a bit. It runs on thousands of independent servers that all talk to each other, a bit like email.</p>
+          <p class="where"><a href="https://joinmastodon.org/" target="_blank" rel="noopener">joinmastodon.org</a></p>
+          <p class="also"><b>Instead of Reddit:</b> <a href="https://github.com/LemmyNet/jerboa" target="_blank" rel="noopener">Jerboa</a>, an app for <a href="https://join-lemmy.org/" target="_blank" rel="noopener">Lemmy</a></p>
+        </article>
+        <article class="card light">
+          <p class="tag">10 · messaging</p>
+          <h3>Molly</h3>
+          <p>A free, open-source version of Signal on the same network, so you keep all your Signal contacts and chats. On top: chats locked behind a passphrase, the app locks itself after a while, and the FOSS version has no Google code at all, with notifications still working.</p>
+          <p class="catch"><b>The catch:</b> it's not the app. Your friends still need to be on Signal.</p>
+          <p class="where"><a href="https://molly.im/" target="_blank" rel="noopener">molly.im</a></p>
+          <p class="also"><b>Also good:</b> <a href="https://signal.org/" target="_blank" rel="noopener">Signal</a> itself, <a href="https://simplex.chat/" target="_blank" rel="noopener">SimpleX Chat</a></p>
+        </article>
+      </div>
+
+      <h3 class="list-h">A few more worth a look</h3>
       <div class="apps-list">
         <div class="group">
-          <h4>app stores</h4>
+          <h4>bonus round</h4>
           <ul>
-            <li><i class="ic" aria-hidden="true">F</i><div><a href="https://f-droid.org/" target="_blank" rel="noopener">F-Droid</a><span>Free, open-source apps only. Tells you up front about trackers and ads.</span></div></li>
-            <li><i class="ic" aria-hidden="true">A</i><div><a href="https://accrescent.app/" target="_blank" rel="noopener">Accrescent</a><span>A newer, security-focused store. The GrapheneOS team recommends it.</span></div></li>
+            <li><i class="ic" aria-hidden="true">H</i><div><a href="https://heliboard.github.io/" target="_blank" rel="noopener">HeliBoard</a><span>My keyboard. It sees every message and password you type, so pick one that sends none of it anywhere.</span></div></li>
+            <li><i class="ic" aria-hidden="true">A</i><div><a href="https://antennapod.org/" target="_blank" rel="noopener">AntennaPod</a><span>Podcasts.</span></div></li>
+            <li><i class="ic" aria-hidden="true">L</i><div><a href="https://localsend.org/" target="_blank" rel="noopener">LocalSend</a><span>Send files to your laptop without going through the cloud.</span></div></li>
+            <li><i class="ic" aria-hidden="true">A</i><div><a href="https://f-droid.org/packages/deckers.thibault.aves.libre/" target="_blank" rel="noopener">Aves Libre</a><span>A gallery for your photos.</span></div></li>
+            <li><i class="ic" aria-hidden="true">C</i><div><a href="https://catima.app/" target="_blank" rel="noopener">Catima</a><span>All your loyalty cards in one place.</span></div></li>
+            <li><i class="ic" aria-hidden="true">I</i><div><a href="https://immich.app/" target="_blank" rel="noopener">Immich</a><span>Run your own Google Photos at home.</span></div></li>
           </ul>
         </div>
         <div class="group">
-          <h4>social and messaging</h4>
+          <h4>also on my phone</h4>
           <ul>
-            <li><i class="ic" aria-hidden="true">M</i><div><a href="https://joinmastodon.org/" target="_blank" rel="noopener">Mastodon</a><span>Social media without a feed algorithm.</span></div></li>
-            <li><i class="ic" aria-hidden="true">J</i><div><a href="https://github.com/LemmyNet/jerboa" target="_blank" rel="noopener">Jerboa</a><span>App for Lemmy, an open alternative to Reddit.</span></div></li>
-            <li><i class="ic" aria-hidden="true">M</i><div><a href="https://molly.im/" target="_blank" rel="noopener">Molly</a><span>A hardened version of the Signal app, works with normal Signal contacts.</span></div></li>
-            <li><i class="ic" aria-hidden="true">P</i><div><a href="https://proton.me/mail" target="_blank" rel="noopener">Proton Mail</a><span>End-to-end encrypted email.</span></div></li>
-          </ul>
-        </div>
-        <div class="group">
-          <h4>browsing and search</h4>
-          <ul>
-            <li><i class="ic" aria-hidden="true">D</i><div><a href="https://duckduckgo.com/" target="_blank" rel="noopener">DuckDuckGo</a><span>Search and AI chat without an account.</span></div></li>
             <li><i class="ic" aria-hidden="true">T</i><div><a href="https://www.torproject.org/" target="_blank" rel="noopener">Tor Browser</a><span>Hides where you are and what you visit, even from your internet provider.</span></div></li>
-            <li><i class="ic" aria-hidden="true">V</i><div><a href="https://grapheneos.org/features#vanadium" target="_blank" rel="noopener">Vanadium</a><span>The built-in browser. Think Chrome, but locked down.</span></div></li>
-          </ul>
-        </div>
-        <div class="group">
-          <h4>privacy and security</h4>
-          <ul>
-            <li><i class="ic" aria-hidden="true">N</i><div><a href="https://nordvpn.com/" target="_blank" rel="noopener">NordVPN</a><span>VPN, see above.</span></div></li>
-            <li><i class="ic" aria-hidden="true">B</i><div><a href="https://bitwarden.com/" target="_blank" rel="noopener">Bitwarden</a><span>Open-source password manager.</span></div></li>
-            <li><i class="ic" aria-hidden="true">A</i><div><a href="https://attestation.app/about" target="_blank" rel="noopener">Auditor</a><span>Built in. Checks that the system hasn't been tampered with.</span></div></li>
-          </ul>
-        </div>
-        <div class="group">
-          <h4>photos, music and video</h4>
-          <ul>
-            <li><i class="ic" aria-hidden="true">I</i><div><a href="https://immich.app/" target="_blank" rel="noopener">Immich</a><span>Photo backup to a server you run yourself, instead of a cloud.</span></div></li>
             <li><i class="ic" aria-hidden="true">A</i><div><a href="https://github.com/OxygenCobalt/Auxio" target="_blank" rel="noopener">Auxio</a><span>A simple, fast music player for my own files.</span></div></li>
-            <li><i class="ic" aria-hidden="true">N</i><div><a href="https://newpipe.net/" target="_blank" rel="noopener">NewPipe</a><span>Watch YouTube without an account or the Google app.</span></div></li>
-          </ul>
-        </div>
-        <div class="group">
-          <h4>everyday tools</h4>
-          <ul>
-            <li><i class="ic" aria-hidden="true">C</i><div><a href="https://f-droid.org/packages/de.jeanlucmakiola.calendula/" target="_blank" rel="noopener">Calendula</a><span>A calendar with no BS.</span></div></li>
-            <li><i class="ic" aria-hidden="true">O</i><div><a href="https://organicmaps.app/" target="_blank" rel="noopener">Organic Maps</a><span>Offline maps, no tracking.</span></div></li>
-            <li><i class="ic" aria-hidden="true">H</i><div><a href="https://heliboard.github.io/" target="_blank" rel="noopener">HeliBoard</a><span>A keyboard that never connects to the internet.</span></div></li>
             <li><i class="ic" aria-hidden="true">A</i><div><a href="https://ankidroid.org/" target="_blank" rel="noopener">AnkiDroid</a><span>Flashcards for learning anything.</span></div></li>
             <li><i class="ic" aria-hidden="true">A</i><div><a href="https://f-droid.org/packages/com.astroloop.game/" target="_blank" rel="noopener">Astro Loop</a><span>A little game. Phones are allowed to be fun.</span></div></li>
           </ul>
         </div>
+        <div class="group">
+          <h4>built into GrapheneOS</h4>
+          <ul>
+            <li><i class="ic" aria-hidden="true">V</i><div><a href="https://grapheneos.org/features#vanadium" target="_blank" rel="noopener">Vanadium</a><span>The built-in browser. Think Chrome, but locked down.</span></div></li>
+            <li><i class="ic" aria-hidden="true">A</i><div><a href="https://attestation.app/about" target="_blank" rel="noopener">Auditor</a><span>Checks that the system hasn't been tampered with.</span></div></li>
+            <li><i class="ic" aria-hidden="true">+</i><div><b>And the basics</b><span>App Store, Camera, Gallery, Files, PDF Viewer, Phone, Messaging, Contacts, Clock, Calculator.</span></div></li>
+          </ul>
+        </div>
       </div>
-      <p class="note">Also on the phone, built into GrapheneOS: App Store, Camera, Gallery, Files, PDF Viewer, Phone, Messaging, Contacts, Clock, Calculator and Info.</p>
-      <p class="note">Good to know: the GrapheneOS team prefers <a href="https://accrescent.app/" target="_blank" rel="noopener">Accrescent</a> over F-Droid, mainly because of how F-Droid signs and builds apps. I have both installed.</p>
+      <p class="note"><b>What I couldn't replace: tap to pay.</b> I just pay with a real bank card and carry a bit of cash, so how I pay doesn't depend on my phone. Banking and Google Maps live in my <a href="#profiles">second profile</a>. You don't have to go all in on day one. Every app you swap is already a win.</p>
+    </div>
+  </section>
+
+  <section class="g-sec" id="checks" aria-labelledby="checks-title">
+    <div class="wrap">
+      <div class="sec-intro">
+          <h2 id="checks-title"><span class="lead-in"><span class="num">02</span> before you install anything</span>Free and open source, in one minute</h2>
+          <p class="section-lede">"Free" here is about freedom more than price: you're allowed to use the app, change it and share it, and that's written in its license. "Open source" means the code, the recipe of the app, is public, so anyone can check what it really does. Most of these apps live on donations, public funding (the EU has programs for this) or paid plans on top, like Proton and Bitwarden. No ads means no reason to track you.</p>
+        </div>
+      <p class="warn"><b>Open source doesn't automatically mean safe.</b> So before I install something new, I do three quick checks.</p>
+      <ol class="steps">
+        <li><h3>Is it still being updated?</h3><p>If the last update was three years ago, I'd keep looking.</p></li>
+        <li><h3>Who's behind it?</h3><p>A known team, a company, a single developer? You can usually find out in a few seconds.</p></li>
+        <li><h3>What does it ask for?</h3><p>Look it up on <a href="https://reports.exodus-privacy.eu.org/" target="_blank" rel="noopener">Exodus</a>, which shows the permissions and known trackers in any Android app. F-Droid also labels apps with "anti-features" like tracking or ads. One step further: <a href="https://trackercontrol.org/" target="_blank" rel="noopener">TrackerControl</a> shows you live which companies your apps talk to.</p></li>
+      </ol>
     </div>
   </section>
 
@@ -342,7 +435,7 @@ footer a { color: var(--text-2); }
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <h2 id="set-title"><span class="lead-in"><span class="num">02</span> first thing after install</span>The settings I turn on first</h2>
+          <h2 id="set-title"><span class="lead-in"><span class="num">03</span> first thing after install</span>The settings I turn on first</h2>
           <p class="section-lede">Small things on their own. Together, a whole different level. Menu names can shift a bit between versions, so if a path doesn't match, use the search in Settings.</p>
         </div>
         <figure class="frame">
@@ -394,7 +487,7 @@ footer a { color: var(--text-2); }
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <h2 id="prof-title"><span class="lead-in"><span class="num">03</span> the setup that made it work</span>The two-profile trick</h2>
+          <h2 id="prof-title"><span class="lead-in"><span class="num">04</span> the setup that made it work</span>The two-profile trick</h2>
           <p class="section-lede">A profile is like a second phone inside your phone, with its own apps and data. Here's how I split mine.</p>
         </div>
         <figure class="frame">
@@ -407,7 +500,7 @@ footer a { color: var(--text-2); }
           <h3>No Google at all</h3>
           <ul>
             <li>Apps from F-Droid</li>
-            <li>Organic Maps, Bitwarden, Auxio</li>
+            <li>Organic Maps, Bitwarden, Proton Mail, NewPipe</li>
             <li>Mastodon, Calendula, DuckDuckGo, Molly, NordVPN</li>
           </ul>
           <p>Honestly? These days I barely leave this one.</p>
@@ -416,7 +509,7 @@ footer a { color: var(--text-2); }
           <p class="tag">profile 2 · compromise</p>
           <h3>Sandboxed Google Play</h3>
           <ul>
-            <li>Banking, investing and messaging apps that need Google's services</li>
+            <li>Banking, Google Maps, and the apps that need Google's services</li>
             <li>Google Play runs like a normal app here, with the same limits as every other app and no special powers</li>
           </ul>
           <p>When I'm done, I end the session, and it shuts down completely.</p>
@@ -434,7 +527,7 @@ footer a { color: var(--text-2); }
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <h2 id="inst-title"><span class="lead-in"><span class="num">04</span> install it</span>The install checklist</h2>
+          <h2 id="inst-title"><span class="lead-in"><span class="num">05</span> install it</span>The install checklist</h2>
           <p class="section-lede">The official web installer does the heavy lifting. Follow <a href="https://grapheneos.org/install/web" target="_blank" rel="noopener">grapheneos.org/install/web</a> side by side with this list. If anything here differs, trust the official guide.</p>
         </div>
         <figure class="frame">
@@ -463,7 +556,7 @@ footer a { color: var(--text-2); }
     <div class="wrap">
       <div class="sec-head">
         <div>
-          <h2 id="hon-title"><span class="lead-in"><span class="num">05</span> before you start</span>The honest catches</h2>
+          <h2 id="hon-title"><span class="lead-in"><span class="num">06</span> before you start</span>The honest catches</h2>
           <p class="section-lede">None of these are a dealbreaker for me. But they might be for you, so here they are before you wipe anything.</p>
         </div>
         <figure class="frame">
@@ -477,7 +570,7 @@ footer a { color: var(--text-2); }
           <ul>
             <li>It only runs on Pixels.</li>
             <li>You have to unlock the bootloader. Sounds scarier than it is.</li>
-            <li>Tap-to-pay with Google Wallet doesn't work.</li>
+            <li>Tap-to-pay with Google Wallet doesn't work. I just pay with my card.</li>
             <li>Some banking apps only work with Google Play installed. That's what my second profile is for.</li>
             <li>The first week has a learning curve.</li>
           </ul>
