@@ -270,6 +270,9 @@ h3 { margin: 0; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--violet); color: var(--haiti); font: 600 16px/1 var(--f-body); text-decoration: none; cursor: pointer; transition: background .2s, transform .2s var(--ease); }
 .btn:hover { background: #fff; transform: translateY(-1px); }
 .btn svg { width: 17px; height: 17px; flex: none; }
+.cta-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn-ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55); }
+.btn-ghost:hover { background: rgba(255, 255, 255, .12); color: #fff; }
 
 /* video call to action: the one deep Astral block, over the meadow still */
 .video-cta { position: relative; margin-top: 64px; padding: 40px max(24px, 4vw); min-height: 340px; border-radius: 26px; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 22px; box-shadow: 0 30px 60px -30px rgba(26, 5, 45, .55); }
@@ -300,7 +303,7 @@ footer a { color: var(--text-2); }
     <a href="#checks">Checks</a>
     <a href="#settings">Settings</a>
     <a href="#install">Install</a>
-    <a class="cta" href="https://www.youtube.com/channel/UC9QzZz_5uR1fZrsX0mTiWyA" target="_blank" rel="noopener">Watch the video</a>
+    <a class="cta" href="https://youtu.be/nWlePTmlk80" target="_blank" rel="noopener">Watch the video</a>
   </nav>
 </header>
 
@@ -608,10 +611,13 @@ footer a { color: var(--text-2); }
         <img class="cta-bg" src="../img/grapheneos/meadow-720.webp" srcset="../img/grapheneos/meadow-720.webp 720w, ../img/grapheneos/meadow-1400.webp 1400w" sizes="(max-width: 1200px) 100vw, 1160px" width="1400" height="788" alt="" loading="lazy" decoding="async">
         <div>
           <span class="lead-in">now grab your phone, and let's take it back</span>
-          <h3>Watch the full video</h3>
-          <p>The whole story, the live demos, and why I switched. Tell me in the comments which feature you'd turn on first.</p>
+          <h3>Watch the full videos</h3>
+          <p>The ten open-source apps that replaced Google on my phone, and the GrapheneOS review with the live demos and why I switched. Tell me in the comments which app or setting you'd try first.</p>
         </div>
-        <a class="btn" href="https://www.youtube.com/channel/UC9QzZz_5uR1fZrsX0mTiWyA" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Watch on YouTube</a>
+        <div class="cta-btns">
+          <a class="btn" href="https://youtu.be/nWlePTmlk80" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>10 open-source apps</a>
+          <a class="btn btn-ghost" href="https://youtu.be/o-AZYvDTENI" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>The GrapheneOS review</a>
+        </div>
       </div>
     </div>
   </section>
