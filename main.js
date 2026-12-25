@@ -138,7 +138,7 @@
     $$('.rv').forEach(el => {
       const sibs = [...el.parentElement.children].filter(c => c.classList.contains('rv'));
       const k = sibs.indexOf(el);
-      if (el.matches('.stat, .tile, .vid, .life')) el.style.transitionDelay = (k % 4 * 70) + 'ms';
+      if (el.matches('.stat, .tile, .proj, .vid, .life')) el.style.transitionDelay = (k % 4 * 70) + 'ms';
       io.observe(el);
     });
   } else $$('.rv').forEach(el => el.classList.add('in'));
@@ -158,6 +158,7 @@
       const title = $('.cap b', a);
       frameBox.innerHTML = ytFrame(a.dataset.yt, a.dataset.start, title ? title.textContent : 'Video');
       player.showModal();
+      $('#close').focus(); // otherwise the video frame takes the focus and swallows Escape
     });
   });
 
