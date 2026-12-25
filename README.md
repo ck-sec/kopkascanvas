@@ -16,6 +16,13 @@ Christoph Kopka's portfolio. The page opens with the CK-1 Pocket Lab, a handheld
 - `cv/Christoph-Kopka-CV.pdf` is the public CV (no phone number). `img/og.jpg` is the link preview image.
 - All pixel art is original and drawn in code; sprite strings are in `main.js`.
 
+## Security
+
+- `index.html`, `grapheneos/index.html` and the goal planner each carry a Content-Security-Policy in a `<meta>` tag. It blocks inline scripts, scripts and requests to other servers, and forms. The home page may only frame `www.youtube-nocookie.com`. The planner's policy is written by its build.
+- Something new that needs another server, a form or an inline script has to be allowed in that page's policy first, or the browser blocks it. Put scripts in `main.js`, not in the HTML.
+- `.well-known/security.txt` says where to report a problem (RFC 9116). Move its `Expires` date forward once a year.
+- Link apps to their official site or their F-Droid page, and check now and then that the links still lead there.
+
 Domain: kopkascanvas.com (registered at Porkbun, DNS managed at Hostinger; `CNAME` file is for GitHub Pages).
 
 Hosting: GitHub Pages from `main`. Pushing to `main` publishes the site.
