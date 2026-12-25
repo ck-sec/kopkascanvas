@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ow3TQUELPqDtlaltIJPGnzcrVUnuh2c+GDlACmGLt/k='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-itde1Bs0xFkvj8lOgD62mHcxYhjIOdX115zMK76wr7U='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Goal Planner 2027 · Christoph Kopka</title>
 <meta name="description" content="A free, open-source goal planner that works offline and keeps your goals on your own device. Collect ideas, choose one main goal, plan your week and look back.">
 <meta name="author" content="Christoph Kopka">
@@ -1562,6 +1562,8 @@ const Stage = (() => {
 /* Everything on the screen: one box that shows one step at a time. The logic is in core.js, the world behind the box in stage.js.
    A screen is an entry in SC with its text, its buttons and what the penguin does there. go("name") shows it, draw() paints it again. */
 (() => {
+/* Opened without https, the browser would neither work offline nor see the goals saved in the safe version. So everyone goes there. */
+if (location.protocol === "http:" && location.hostname === "kopkascanvas.com") location.replace("https:" + location.href.slice(5));
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement;
 /* The eight areas use the seven lane colours and ink. First the ground, then the text on it, then the wool. */
 const COL = [["#4d92df", "#14284b"], ["#27804a", "#fff"], ["#fe7400", "#14284b"], ["#ffce00", "#14284b"], ["#fff", "#14284b"], ["#ff6ea3", "#14284b"], ["#2d4bd7", "#fff"], ["#14284b", "#fff"]];

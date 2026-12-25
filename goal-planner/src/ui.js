@@ -1,6 +1,8 @@
 /* Everything on the screen: one box that shows one step at a time. The logic is in core.js, the world behind the box in stage.js.
    A screen is an entry in SC with its text, its buttons and what the penguin does there. go("name") shows it, draw() paints it again. */
 (() => {
+/* Opened without https, the browser would neither work offline nor see the goals saved in the safe version. So everyone goes there. */
+if (location.protocol === "http:" && location.hostname === "kopkascanvas.com") location.replace("https:" + location.href.slice(5));
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement;
 /* The eight areas use the seven lane colours and ink. First the ground, then the text on it, then the wool. */
 const COL = [["#4d92df", "#14284b"], ["#27804a", "#fff"], ["#fe7400", "#14284b"], ["#ffce00", "#14284b"], ["#fff", "#14284b"], ["#ff6ea3", "#14284b"], ["#2d4bd7", "#fff"], ["#14284b", "#fff"]];
