@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NVi9cjjUEo/w7d3Pg330U4BiQpM+o5IGepgwZGkrmKA='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GLGFiEou9DVD2e4CoJIzC0UR34QFRk2A+KeNHXM6+3A='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Goal Planner 2027 · Christoph Kopka</title>
 <meta name="description" content="A free goal planner that works offline and keeps your goals on your own device. Collect ideas, choose one main goal, plan your week and look back.">
 <meta name="author" content="Christoph Kopka">
@@ -234,12 +234,14 @@ textarea.f-in { min-height: 76px; resize: none; field-sizing: content; display: 
 :root[data-tight] .btn { min-height: 44px; } :root[data-tight] .btn.little { min-height: 40px; } :root[data-tight] .f-in { min-height: 45px; padding-block: 8px; } :root[data-tight] textarea.f-in { min-height: 66px; } :root[data-tight] .timeline .f-in { min-height: 50px; }
 :root[data-tight] .chips { gap: 8px 6px; } :root[data-tight] .chips .chip { min-height: 41px; padding: 6px 12px; font-size: 15.5px; } :root[data-tight] .card { padding: 9px 13px; } :root[data-tight] .ticket { padding-block: 8px 10px; }
 :root[data-tight] .f.by { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; } :root[data-tight] .say label { grid-template-columns: 52px minmax(0, 1fr); align-items: center; font-size: 19px; }
+:root[data-tight] .did { gap: 6px; } :root[data-tight] .did li, :root[data-tight] .did .name { min-height: 49px; } :root[data-tight] .did .tick { height: 49px; } :root[data-tight] .did .tick i { width: 30px; height: 30px; } :root:is([data-tight="2"], [data-tight="3"]) .did { gap: 5px; } :root:is([data-tight="2"], [data-tight="3"]) .did li, :root:is([data-tight="2"], [data-tight="3"]) .did .name { min-height: 43px; line-height: 1.14; } :root:is([data-tight="2"], [data-tight="3"]) .did .tick { height: 43px; } :root:is([data-tight="2"], [data-tight="3"]) .did .name span { margin-top: 0; font-size: 13.5px; }
 :root[data-tight] .fixes button { min-height: 48px; padding-block: 5px; } :root[data-tight][data-side="1"] .fixes { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); } :root[data-tight] .dayp button { min-height: 48px; }
 :root[data-tight] .menu button { min-height: 76px; padding: 9px 12px 10px; } :root[data-tight][data-side="1"] .menu button { flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; } :root[data-tight][data-side="1"] .menu .pic { height: 44px; width: 52px; flex: none; }
 :root[data-tight] .menu.m9 button { min-height: 74px; flex-direction: column; justify-content: center; text-align: center; gap: 6px; padding: 8px 6px 9px; } :root[data-tight] .menu.m9 .pic { height: 38px; } :root[data-tight] .menu.m9 small { display: none; } :root[data-tight] .steps { gap: 7px; } :root[data-tight] .facts { gap: 7px; font-size: 15.5px; line-height: 1.36; }
 :root:is([data-tight="2"], [data-tight="3"]) #page { padding-top: 11px; gap: 7px; } :root:is([data-tight="2"], [data-tight="3"]) #box { padding: 11px 9px 14px; } :root:is([data-tight="2"], [data-tight="3"]) .chips .chip { min-height: 38px; font-size: 15px; } :root:is([data-tight="2"], [data-tight="3"]) .seven7 { min-height: 76px; }
 :root:is([data-tight="2"], [data-tight="3"]) .steps { font-size: 15.5px; line-height: 1.36; } :root:is([data-tight="2"], [data-tight="3"]) .card.file { padding: 9px 13px 11px; } :root:is([data-tight="2"], [data-tight="3"]) .card.file .pic { width: 54px; height: 69px; } :root:is([data-tight="2"], [data-tight="3"]) .card > div { gap: 5px; } :root:is([data-tight="2"], [data-tight="3"]) .card p { font-size: 15.5px; line-height: 1.32; }
 :root:is([data-tight="2"], [data-tight="3"]) .why { top: 3px; right: 9px; } :root:is([data-tight="2"], [data-tight="3"]) .why i { width: 29px; height: 29px; font-size: 16px; } :root[data-tight] .sums { gap: 5px; font-size: 15px; } :root[data-tight] .sums li { padding-block: 5px; } :root[data-tight] .yrwrap { gap: 9px; } :root[data-tight] .quart { gap: 6px; }
+:root:is([data-tight="2"], [data-tight="3"]) .weekbar .btn { min-height: 38px; width: 42px; }
 :root[data-tight="3"] .opt { display: none; } :root[data-tight="3"] .facts { font-size: 15px; line-height: 1.32; gap: 6px; }
 
 /* while someone types on a phone, the keyboard gets the lower half and the box everything above it */
@@ -1431,7 +1433,7 @@ const Stage = (() => {
       ground = H - (low ? 34 : clamp(H * .11, 66, 120)); zone = [x + w + 14, W - 14]; size = clamp(H * .34, 130, 380);
     } else {
       const bar = tab ? 84 : 58, safe = tab ? 30 : 10, scene = tab ? clamp(H * .2, 170, 300) : k === "wide" ? clamp(H - 700, 88, 170) : clamp(H - 610, 112, 270);
-      w = tab ? clamp(W * .8, 560, 840) : min(W - 20, 660); x = (W - w) / 2; h = k === "poster" ? (tab ? 300 : 252) : H - bar - scene - safe; if (need && k !== "poster") h = clamp(need, 200, k === "wide" ? h : H - bar - safe - (tab ? clamp(H * .16, 150, 230) : clamp(H - 690, tight > 1 ? 82 : 96, 154))); // he makes room for long texts
+      w = tab ? clamp(W * .8, 560, 840) : min(W - 20, 660); x = (W - w) / 2; h = k === "poster" ? (tab ? 300 : 252) : H - bar - scene - safe; if (need && k !== "poster") h = clamp(need, 200, k === "wide" ? h : H - bar - safe - (tab ? clamp(H * .16, 150, 230) : (tight > 1 ? clamp(H - 726, 82, 118) : clamp(H - 690, 96, 154)))); // he makes room for long texts
       y = H - safe - h; ground = y - (tab ? 36 : 25); zone = tab ? [W * .1, W * .94] : [64, W - 14]; size = min((y - bar - 14) * .74, tab ? 460 : 300);
     }
     geo = { W, H, side, low, tab, big: side || tab, x, y, w, h, zone, ground, size, k, land: side ? max(.62, H / 900) : tab ? .92 : .6 };
