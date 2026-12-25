@@ -59,7 +59,7 @@ const Track = (() => {
       }
       this.P = P; this.len = P.at(-1).s; if (!this.rest) this.rest = this.len;
       /* The two edges of every lane at every point of the path */
-      const items = [...LANES]; if (k === "merge" || k === "split") items.splice(4, 0, RED); this.items = items;
+      const items = dayOrder().map(i => LANES[i]); if (k === "merge" || k === "split") items.splice(4, 0, RED); this.items = items;
       this.E = items.map(() => new Float32Array(P.length * 4));
       P.forEach((q, j) => {
         const u = q.s / this.len, one = k === "merge" ? step(.3, .74, u) : k === "split" ? 1 - step(.26, .7, u) : 0, thin = k === "hero" ? 1 - .12 * step(.12, .42, u) : 1;
@@ -93,7 +93,7 @@ const Track = (() => {
           for (let j = m; j >= 0; j--) g.lineTo(e[j * 4 + 2], e[j * 4 + 3]); g.fill();
         }); g.restore();
       }
-      const c = cos(q.a), dir = clamp(c * 6, -1, 1), raw = Math.atan2(sin(q.a), abs(c)), tilt = clamp(raw, -1.2, 1.2) * (1 - .62 * stand) * (dir < 0 ? -1 : 1), steep = step(.16, .6, abs(raw)) * (1 - stand), // when the page stands still, he gets up
+      const c = cos(q.a), dir = clamp(c * 6, -1, 1), raw = Math.atan2(sin(q.a), abs(c)), tilt = clamp(raw, -1.2, 1.2) * (1 - .88 * stand) * (dir < 0 ? -1 : 1), steep = step(.16, .6, abs(raw)) * (1 - stand), // when the page stands still, he gets up
         off = this.hw * 1.05, X = q.x - sin(tilt) * off, Y = q.y + cos(tilt) * off;
       const quick = clamp(this.pace / 260), idle = now / 1000, hero = this.kind === "hero", jog = hero && now && now - this.t0 < 9000 ? 1 : 0, go = max(quick, calm.matches && !hero ? 1 : 0, hero ? jog : 0), blink = idle % 4.3 > 4.15 ? 1 : 0;
       const wave = this.kind === "end" && this.s > this.len - 3 ? 1 : 0; this.waved = mix(this.waved || 0, wave, .12); this.goes = mix(this.goes ?? go, hero && calm.matches ? 1 : go, .14);
@@ -114,10 +114,9 @@ const Track = (() => {
   function loop(now) { const dt = min(50, now - last || 16); last = now; let on = false; for (const p of all) on = p.tick(now, dt) || on; raf = on && !document.hidden && (now - awake < 14000 || now / 1000 % 4.3 > 4) ? requestAnimationFrame(loop) : 0; } // after a while without scrolling he stands still, that saves battery
   const wake = () => { awake = performance.now(); if (!raf && !calm.matches) { last = performance.now(); raf = requestAnimationFrame(loop); } };
   const place = () => { for (const p of all) p.top = p.el.getBoundingClientRect().top + scrollY; };
-  let w0 = 0, h0 = 0;
-  const redo = () => { place(); if (innerWidth !== w0 || abs(innerHeight - h0) > 120) { w0 = innerWidth; h0 = innerHeight; all.forEach(p => p.build()); } wake(); };
+  const redo = () => { place(); for (const p of all) { const r = p.el.getBoundingClientRect(); if (Math.round(r.width) !== p.W || abs(Math.round(r.height) - p.H) > 1) p.build(); } wake(); };
   return {
-    start() { document.querySelectorAll("[data-track]").forEach(el => all.push(new Piece(el))); w0 = innerWidth; h0 = innerHeight; addEventListener("scroll", wake, { passive: true }); addEventListener("resize", redo); document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); }); calm.addEventListener("change", () => all.forEach(p => p.build())); new ResizeObserver(redo).observe(document.body); wake(); },
+    start() { document.querySelectorAll("[data-track]").forEach(el => all.push(new Piece(el))); addEventListener("scroll", wake, { passive: true }); addEventListener("resize", redo); document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); }); calm.addEventListener("change", () => all.forEach(p => p.build())); const size = new ResizeObserver(redo); size.observe(document.body); all.forEach(p => size.observe(p.el)); wake(); },
     all, calm, wake, place
   };
 })();
