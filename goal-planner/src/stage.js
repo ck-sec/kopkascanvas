@@ -44,9 +44,9 @@ const Stage = (() => {
   /* The sun stands behind the ice, above the sea. It gets its colour and its height from the step. */
   let glow = null;
   function shine() {
-    if (!glow) return; const { W, H, side, land: k, ground, zone: z } = geo, sea = ground - 128 * k, top = geo.big ? 84 : 54, poster = kind === "poster", s = $("#sun").style; let r = side ? min((z[1] - z[0]) * .42, (sea - top) * .52, 320) : min(W * .31, (sea - top) * .54, 290), x = (z[0] + z[1]) / 2 + (glow.up - .8) * r * .5 * (side ? 1 : 1.6);
-    if (poster) { r = side ? min(H * .2, W * .13) : W * .165; x = W * (side ? .872 : .27); } else if (!side && r < 24) r = 0; else if (!side && r < geo.size * .56) x += W * .25; // in a narrow strip it stands next to him, on small phones it stays away
-    const y = sea - r * glow.up; s.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(r / 200).toFixed(3)})`; s.setProperty("--sun", glow.c); $("#sun").classList.toggle("rays", !!glow.rays);
+    if (!glow) return; const { W, H, side, land: k, ground, zone: z } = geo, sea = ground - 128 * k, top = geo.big ? 84 : 54, poster = kind === "poster", s = $("#sun").style; let up = glow.up, r = side ? min((z[1] - z[0]) * .42, (sea - top) * .52, 320) : min(W * .31, (sea - top) * .54, 290), x = (z[0] + z[1]) / 2 + (glow.up - .8) * r * .5 * (side ? 1 : 1.6);
+    if (poster) { r = side ? min(H * .2, W * .13) : W * .165; x = W * (side ? .872 : .27); } else if (!side && r < 24) r = 0; else if (!side && r < geo.size * .56) { x += W * .25; r *= .76; up = 1.4; } // in a narrow strip it stands next to him and higher, on small phones it stays away
+    const y = sea - r * up; s.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(r / 200).toFixed(3)})`; s.setProperty("--sun", glow.c); $("#sun").classList.toggle("rays", !!glow.rays);
   }
   const sun = (c, up = .8, rays = false) => { glow = { c, up, rays }; shine(); };
   function spot(name, tall) { tall = tall || TALL[name] || 720; // size and place of a scene, so that everything he uses fits into the free space

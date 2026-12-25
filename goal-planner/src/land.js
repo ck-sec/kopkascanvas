@@ -5,7 +5,8 @@
      land.size(1440, 900, { scale: 1, ground: 800 });   // px. ground = where the penguin's feet are
      land.to(2600);                                     // the camera, in px of the snow in front
 
-   Land.still(w, h, { ground, scale, at }) returns the same picture as one SVG text, for a video or a poster. */
+   Land.still(w, h, { ground, scale, at, sun: { x, y, r, colour, rays } }) returns the same picture as one SVG text, for a video
+   or a poster. The sun gets paler by itself, so its colour is a lane's colour. */
 const Land = (() => {
   const { round, floor, sin, abs, min, max, ceil } = Math, C = Ice.colours, GRID = 64;
   const SKY = "#cfe3fb", RULE = "#b3d0f6", rnd = i => { const v = abs(sin(i * 78.233 + 1.7) * 43758.5453); return v - floor(v); };
@@ -42,7 +43,9 @@ const Land = (() => {
       to(x) { me.at = x; const back = (v, m) => ((v % m) + m) % m; for (const n in L) L[n].style.transform = `translate3d(${(-back(x * SPEED[n], me.len)).toFixed(1)}px,0,0)`; grid.style.transform = `translate3d(${(-back(x * .08, me.cell || 64)).toFixed(1)}px,0,0)`; return me; } };
     return me;
   };
-  land.still = (w, h, { ground = h * .86, scale = 1, at = 0, sky = SKY, rule = RULE, cell = GRID } = {}) => { const l = layers(w / scale + 5200, 700), v = (n, s) => `<g transform="translate(${(-at * 1300 * s - 40).toFixed(1)} ${(ground - 700 * scale).toFixed(1)}) scale(${scale})">${l[n]}</g>`; let g = ""; for (let x = .5; x < w; x += cell) g += `M${x} 0V${h}`; for (let y = .5; y < h; y += cell) g += `M0 ${y}H${w}`;
-    return `<rect width="${w}" height="${h}" fill="${sky}"/><path d="${g}" stroke="${rule}" stroke-width="2.5"/>` + v("far", .16) + v("mid", .34) + v("near", 1); };
+  const pale = c => "#" + [1, 3, 5].map(i => round(parseInt(c.slice(i, i + 2), 16) * .46 + 255 * .54).toString(16).padStart(2, "0")).join("");
+  const disc = ({ x, y, r, colour = "#ffce00", rays = false }) => { let o = ""; if (rays) { for (let i = 0; i < 24; i++) { const a = (i * 15 - 2) * Math.PI / 180, b = a + 7.5 * Math.PI / 180, at = (v, q) => `${(x + Math.cos(v) * r * q).toFixed(1)} ${(y + sin(v) * r * q).toFixed(1)}`; o += `M${at(a, 1.4)}L${at(a, 6)}L${at(b, 6)}L${at(b, 1.4)}Z`; } o = p(o, "#fff", 'opacity=".34"'); } return o + `<circle cx="${x}" cy="${y}" r="${(r * 1.29).toFixed(1)}" fill="#fff" opacity=".34"/><circle cx="${x}" cy="${y}" r="${r}" fill="${pale(colour)}"/>`; };
+  land.still = (w, h, { ground = h * .86, scale = 1, at = 0, sky = SKY, rule = RULE, cell = GRID, sun = null } = {}) => { const l = layers(w / scale + 5200, 700), v = (n, s) => `<g transform="translate(${(-at * 1300 * s - 40).toFixed(1)} ${(ground - 700 * scale).toFixed(1)}) scale(${scale})">${l[n]}</g>`; let g = ""; for (let x = .5; x < w; x += cell) g += `M${x} 0V${h}`; for (let y = .5; y < h; y += cell) g += `M0 ${y}H${w}`;
+    return `<rect width="${w}" height="${h}" fill="${sky}"/>${sun ? disc(sun) : ""}<path d="${g}" stroke="${rule}" stroke-width="2.5"/>` + v("far", .16) + v("mid", .34) + v("near", 1); };
   land.colours = { SKY, RULE }; return land;
 })();

@@ -105,7 +105,7 @@ const SC = {
     foot: () => `${hasData() ? "" : back("hello")}${roomy() ? `<button class="btn" data-a="printgrid">Do it on paper</button>` : ""}${next("Start with " + esc(areaName(0).slice(0, 14)), "area", 0)}` },
 
   area: { step: 1, why: "collect", scene: () => ["fish", { colour: WOOL[V.area], bucket: wishes(), bite: 0 }],
-    html: () => { const a = V.area, first = S.areas[a].steps.findIndex(t => !t.trim()); return `<div class="dots" role="group" aria-label="Areas">${S.areas.map((x, i) => `<button class="${x.steps.some(t => t.trim()) ? "has" : ""}${pale(i)}" style="${tint(i)}" data-a="go" data-k="area" data-n="${i}" aria-label="${esc(areaName(i))}"${i === a ? ' aria-current="true"' : ""}><i></i></button>`).join("")}</div>
+    html: () => { const a = V.area, first = S.areas[a].steps.some(t => t.trim()) ? -1 : 0; return `<div class="dots" role="group" aria-label="Areas">${S.areas.map((x, i) => `<button class="${x.steps.some(t => t.trim()) ? "has" : ""}${pale(i)}" style="${tint(i)}" data-a="go" data-k="area" data-n="${i}" aria-label="${esc(areaName(i))}"${i === a ? ' aria-current="true"' : ""}><i></i></button>`).join("")}</div>
 <h1>${ask(a)[0]}</h1>${wishes().length < 3 ? `<p class="lede">${side() ? "Write down what comes to mind. " : ""}Empty squares are fine.</p>` : ""}<div class="block${pale(a)}" style="${tint(a)}">${nine(p => cell(a, p === 4 ? -1 : at(p), p !== 4 && at(p) === first ? ask(a)[1] : ""))}</div>`; },
     foot: () => `${V.area ? back("area", V.area - 1) : back("areas")}${V.area < 7 ? `<button class="btn" data-a="go" data-k="grid" data-d="1">I’m done</button>` : ""}${V.area < 7 ? next(roomy() ? "Next: " + esc(areaName(V.area + 1).slice(0, 16)) : "Next", "area", V.area + 1) : next("Show me everything", "grid")}`,
     focus: () => { const e = $$("#page .cell:not(.mid) textarea").find(x => !x.value); if (e) e.focus({ preventScroll: true }); } },
@@ -409,8 +409,8 @@ function printWeek() {
 <footer>${[["well", "What went well?", 1], ["dropped", "What got dropped?", 5], ["change", "What do you change next week?", 3]].map(([k, h, c]) => `<div style="${tint(c)}"><b>${h}</b><p>${esc(r[k] || "")}</p></div>`).join("")}</footer>`, { wave: 1, phase: .2 });
 }
 function printGrid() {
-  const n = wishes().length, tiny = t => t.length > 90 ? " class=\"s2\"" : t.length > 44 ? " class=\"s1\"" : "";
-  onPaper("pg", S.year, n ? "All your ideas for the year. One comes first, the others wait." : "Write down what you want from the year. Empty squares are fine. Then circle the one that comes first.", `<div class="p9">${nine(b => b === 4 ? `<div class="home">${nine(q => q === 4 ? `<b>${S.year}</b>` : `<p style="${tint(at(q))}" class="${pale(at(q))}">${esc(areaName(at(q)))}</p>`)}</div>` : `<div style="${tint(at(b))}" class="${pale(at(b))}">${nine(q => q === 4 ? `<b>${esc(areaName(at(b)))}</b>` : `<p${tiny(S.areas[at(b)].steps[at(q)])}>${esc(S.areas[at(b)].steps[at(q)])}</p>`)}</div>`)}</div>`, { wave: 1, phase: .2 });
+  const n = wishes().length, tiny = (t, a = 44, b = 90) => t.length > b ? "s2" : t.length > a ? "s1" : "", name = i => tiny(areaName(i), 14, 36);
+  onPaper("pg", S.year, n ? "All your ideas for the year. One comes first, the others wait." : "Write down what you want from the year. Empty squares are fine. Then circle the one that comes first.", `<div class="p9">${nine(b => b === 4 ? `<div class="home">${nine(q => q === 4 ? `<b>${S.year}</b>` : `<p style="${tint(at(q))}" class="${name(at(q))}${pale(at(q))}">${esc(areaName(at(q)))}</p>`)}</div>` : `<div style="${tint(at(b))}" class="${pale(at(b))}">${nine(q => q === 4 ? `<b class="${name(at(b))}">${esc(areaName(at(b)))}</b>` : `<p class="${tiny(S.areas[at(b)].steps[at(q)])}">${esc(S.areas[at(b)].steps[at(q)])}</p>`)}</div>`)}</div>`, { wave: 1, phase: .2 });
 }
 
 /* ---------- what the buttons do ---------- */

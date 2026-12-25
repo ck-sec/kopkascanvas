@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lQ9aS9o30oQ/+spTVartG1oeBnQiSlGJjPuQyR/8/58='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-28mqd8t/bcWSHZ+vkuiAcZxYzDxGZTPXQF0t6/xa5yQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Goal Planner 2027 · Christoph Kopka</title>
 <meta name="description" content="A free goal planner that works offline and keeps your goals on your own device. Collect ideas, choose one main goal, plan your week and look back.">
 <meta name="author" content="Christoph Kopka">
@@ -104,7 +104,7 @@ h1.long { font-size: 21.5px; } [data-side="1"] h1.long { font-size: clamp(24px, 
 h2 { font-size: 25px; line-height: 1.12; } h3 { font-size: 18px; line-height: 1.2; }
 #page > h1, .top { padding-right: 36px; } [data-side="1"] #page > h1, [data-side="1"] .top { padding-right: 52px; }
 .lede { font-size: 16.5px; line-height: 1.42; color: var(--ink2); font-weight: 500; text-wrap: pretty; max-width: 40em; } [data-side="1"] .lede { font-size: 18px; } [data-low="1"] .lede { font-size: 15.5px; }
-.small { font-size: 14.5px; line-height: 1.42; color: var(--ink2); }
+.small { font-size: 14.5px; line-height: 1.42; color: var(--ink2); } .lede, .small, .card p { overflow-wrap: anywhere; }
 .over { font-weight: 700; color: var(--ink2); font-size: 15.5px; }
 .stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; } .row:empty { display: none; }
@@ -157,7 +157,7 @@ textarea.f-in { min-height: 76px; resize: none; field-sizing: content; display: 
 :root:not([data-side="1"]) .chip { padding: 8px 12px; font-size: 15.5px; } .chips { display: flex; flex-wrap: wrap; gap: 9px 7px; padding-bottom: 4px; } .chip { min-height: 45px; padding: 9px 15px; border-radius: 14px; background: var(--c, var(--ice)); color: var(--t, var(--ink)); font-weight: 750; line-height: 1.15; text-align: left; max-width: 100%; overflow-wrap: anywhere; box-shadow: 0 4px 0 color-mix(in srgb, var(--c, var(--frame)) 76%, #14284b); transition: opacity .3s, transform .15s; }
 .chip.w { box-shadow: inset 0 0 0 2.5px var(--ice2), 0 4px 0 var(--frame); } .chip:active { transform: translateY(3px); box-shadow: 0 1px 0 color-mix(in srgb, var(--c, var(--frame)) 76%, #14284b); } .chip.plain { box-shadow: 0 4px 0 var(--frame); }
 .chip.main { --c: var(--red); --t: #fff; font: 400 20px/1.1 Display, sans-serif; padding: 13px 18px; box-shadow: 0 5px 0 #9c1016; } .chips.wait .chip:not(.main) { opacity: .62; }
-.ticket { background: var(--red); color: #fff; border-radius: 18px; padding: 14px 18px 17px; box-shadow: inset 0 -6px 0 #b5161d; display: grid; gap: 4px; } .ticket b { font: 400 22px/1.1 Display, sans-serif; overflow-wrap: anywhere; } [data-side="1"] .ticket b { font-size: 27px; } .ticket span { font-weight: 600; } .ticket.slim { padding: 8px 14px 12px; border-radius: 13px; align-self: flex-start; max-width: calc(100% - 44px); box-shadow: inset 0 -4px 0 #b5161d; } .ticket.slim b, [data-side="1"] .ticket.slim b { font-size: 18px; }
+.ticket { background: var(--red); color: #fff; border-radius: 18px; padding: 14px 18px 17px; box-shadow: inset 0 -6px 0 #b5161d; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; overflow-wrap: anywhere; } .ticket b { font: 400 22px/1.1 Display, sans-serif; overflow-wrap: anywhere; } [data-side="1"] .ticket b { font-size: 27px; } .ticket span { font-weight: 600; } .ticket.slim { padding: 8px 14px 12px; border-radius: 13px; align-self: flex-start; max-width: calc(100% - 44px); box-shadow: inset 0 -4px 0 #b5161d; } .ticket.slim b, [data-side="1"] .ticket.slim b { font-size: 18px; }
 .group { display: grid; gap: 8px; } .group h3 { font: 700 15.5px/1.2 Text, sans-serif; color: var(--ink2); letter-spacing: 0; }
 .addrow { display: flex; gap: 8px; } .addrow .f-in { flex: 1; min-width: 0; }
 
@@ -243,7 +243,7 @@ textarea.f-in { min-height: 76px; resize: none; field-sizing: content; display: 
   .pl > div > div, #paper footer p { background: linear-gradient(#dfeafb .25mm, transparent .25mm) 0 2.2mm / 4.4mm 4.4mm, linear-gradient(90deg, #dfeafb .25mm, transparent .25mm) 2.2mm 0 / 4.4mm 4.4mm, #fff; color: var(--ink); } .pl > div > div { border-radius: 2mm; display: flex; flex-wrap: wrap; gap: 1mm 2mm; align-items: center; align-content: center; padding: 1mm 2.4mm; overflow: hidden; }
   .pl p { display: inline-flex; align-items: center; gap: 1.6mm; background: #fff; box-shadow: inset 0 0 0 .4mm var(--ink); border-radius: 1.7mm; padding: 1.1mm 2.6mm 1.1mm 1.8mm; font-weight: 700; } .pl .m { background: var(--red); color: #fff; box-shadow: none; } .pl .x { background: var(--ice); box-shadow: none; font-weight: 600; padding-left: 2.6mm; } .pl i { width: 3.6mm; height: 3.6mm; border-radius: 1mm; background: #fff; box-shadow: inset 0 0 0 .4mm var(--ink); color: var(--ink); font: 800 8pt/3.6mm sans-serif; text-align: center; } .pl .m i { box-shadow: none; }
   #paper footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6mm; } #paper footer div { background: var(--c); color: var(--t); border-radius: 2.6mm; padding: .8mm; } #paper footer b { display: block; font-weight: 800; padding: .6mm 2.4mm 1mm; } #paper footer p { height: 23mm; border-radius: 2mm; padding: 1.4mm 2.4mm; overflow: hidden; font-size: 8.5pt; }
-  .p9 { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 2.2mm; } .p9 > div { background: var(--c); color: var(--t); border-radius: 3.2mm; padding: 1.3mm; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: .9mm; } .p9 p, .p9 b { display: grid; place-items: center; text-align: center; overflow: hidden; overflow-wrap: anywhere; } .p9 p { background: #fff; color: var(--ink); border-radius: 1.5mm; padding: .6mm 1mm; font-size: 8.5pt; line-height: 1.12; font-weight: 600; } .p9 .s1 { font-size: 7pt; } .p9 .s2 { font-size: 5.6pt; } .p9 b { font: 400 10.5pt/1.05 Display, sans-serif; } .p9 > .home { background: none; padding: 1.3mm 0; } .p9 .home p { background: var(--c); color: var(--t); font-weight: 800; } .p9 .home .w { box-shadow: inset 0 0 0 .7mm var(--ice2); } .p9 .home b { font-size: 17pt; }
+  .p9 { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 2.2mm; } .p9 > div { background: var(--c); color: var(--t); border-radius: 3.2mm; padding: 1.3mm; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: .9mm; } .p9 p, .p9 b { display: grid; place-items: center; text-align: center; overflow: hidden; overflow-wrap: anywhere; } .p9 p { background: #fff; color: var(--ink); border-radius: 1.5mm; padding: .6mm 1mm; font-size: 8.5pt; line-height: 1.12; font-weight: 600; } .p9 b { font: 400 10.5pt/1.05 Display, sans-serif; } .p9 .s1 { font-size: 7pt; } .p9 .s2 { font-size: 5.6pt; } .p9 > .home { background: none; padding: 1.3mm 0; } .p9 .home p { background: var(--c); color: var(--t); font-weight: 800; } .p9 .home .w { box-shadow: inset 0 0 0 .7mm var(--ice2); } .p9 .home b { font-size: 17pt; }
 }
 </style>
 </head>
@@ -1243,7 +1243,8 @@ const Scene = (() => {
      land.size(1440, 900, { scale: 1, ground: 800 });   // px. ground = where the penguin's feet are
      land.to(2600);                                     // the camera, in px of the snow in front
 
-   Land.still(w, h, { ground, scale, at }) returns the same picture as one SVG text, for a video or a poster. */
+   Land.still(w, h, { ground, scale, at, sun: { x, y, r, colour, rays } }) returns the same picture as one SVG text, for a video
+   or a poster. The sun gets paler by itself, so its colour is a lane's colour. */
 const Land = (() => {
   const { round, floor, sin, abs, min, max, ceil } = Math, C = Ice.colours, GRID = 64;
   const SKY = "#cfe3fb", RULE = "#b3d0f6", rnd = i => { const v = abs(sin(i * 78.233 + 1.7) * 43758.5453); return v - floor(v); };
@@ -1280,8 +1281,10 @@ const Land = (() => {
       to(x) { me.at = x; const back = (v, m) => ((v % m) + m) % m; for (const n in L) L[n].style.transform = `translate3d(${(-back(x * SPEED[n], me.len)).toFixed(1)}px,0,0)`; grid.style.transform = `translate3d(${(-back(x * .08, me.cell || 64)).toFixed(1)}px,0,0)`; return me; } };
     return me;
   };
-  land.still = (w, h, { ground = h * .86, scale = 1, at = 0, sky = SKY, rule = RULE, cell = GRID } = {}) => { const l = layers(w / scale + 5200, 700), v = (n, s) => `<g transform="translate(${(-at * 1300 * s - 40).toFixed(1)} ${(ground - 700 * scale).toFixed(1)}) scale(${scale})">${l[n]}</g>`; let g = ""; for (let x = .5; x < w; x += cell) g += `M${x} 0V${h}`; for (let y = .5; y < h; y += cell) g += `M0 ${y}H${w}`;
-    return `<rect width="${w}" height="${h}" fill="${sky}"/><path d="${g}" stroke="${rule}" stroke-width="2.5"/>` + v("far", .16) + v("mid", .34) + v("near", 1); };
+  const pale = c => "#" + [1, 3, 5].map(i => round(parseInt(c.slice(i, i + 2), 16) * .46 + 255 * .54).toString(16).padStart(2, "0")).join("");
+  const disc = ({ x, y, r, colour = "#ffce00", rays = false }) => { let o = ""; if (rays) { for (let i = 0; i < 24; i++) { const a = (i * 15 - 2) * Math.PI / 180, b = a + 7.5 * Math.PI / 180, at = (v, q) => `${(x + Math.cos(v) * r * q).toFixed(1)} ${(y + sin(v) * r * q).toFixed(1)}`; o += `M${at(a, 1.4)}L${at(a, 6)}L${at(b, 6)}L${at(b, 1.4)}Z`; } o = p(o, "#fff", 'opacity=".34"'); } return o + `<circle cx="${x}" cy="${y}" r="${(r * 1.29).toFixed(1)}" fill="#fff" opacity=".34"/><circle cx="${x}" cy="${y}" r="${r}" fill="${pale(colour)}"/>`; };
+  land.still = (w, h, { ground = h * .86, scale = 1, at = 0, sky = SKY, rule = RULE, cell = GRID, sun = null } = {}) => { const l = layers(w / scale + 5200, 700), v = (n, s) => `<g transform="translate(${(-at * 1300 * s - 40).toFixed(1)} ${(ground - 700 * scale).toFixed(1)}) scale(${scale})">${l[n]}</g>`; let g = ""; for (let x = .5; x < w; x += cell) g += `M${x} 0V${h}`; for (let y = .5; y < h; y += cell) g += `M0 ${y}H${w}`;
+    return `<rect width="${w}" height="${h}" fill="${sky}"/>${sun ? disc(sun) : ""}<path d="${g}" stroke="${rule}" stroke-width="2.5"/>` + v("far", .16) + v("mid", .34) + v("near", 1); };
   land.colours = { SKY, RULE }; return land;
 })();
 
@@ -1379,9 +1382,9 @@ const Stage = (() => {
   /* The sun stands behind the ice, above the sea. It gets its colour and its height from the step. */
   let glow = null;
   function shine() {
-    if (!glow) return; const { W, H, side, land: k, ground, zone: z } = geo, sea = ground - 128 * k, top = geo.big ? 84 : 54, poster = kind === "poster", s = $("#sun").style; let r = side ? min((z[1] - z[0]) * .42, (sea - top) * .52, 320) : min(W * .31, (sea - top) * .54, 290), x = (z[0] + z[1]) / 2 + (glow.up - .8) * r * .5 * (side ? 1 : 1.6);
-    if (poster) { r = side ? min(H * .2, W * .13) : W * .165; x = W * (side ? .872 : .27); } else if (!side && r < 24) r = 0; else if (!side && r < geo.size * .56) x += W * .25; // in a narrow strip it stands next to him, on small phones it stays away
-    const y = sea - r * glow.up; s.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(r / 200).toFixed(3)})`; s.setProperty("--sun", glow.c); $("#sun").classList.toggle("rays", !!glow.rays);
+    if (!glow) return; const { W, H, side, land: k, ground, zone: z } = geo, sea = ground - 128 * k, top = geo.big ? 84 : 54, poster = kind === "poster", s = $("#sun").style; let up = glow.up, r = side ? min((z[1] - z[0]) * .42, (sea - top) * .52, 320) : min(W * .31, (sea - top) * .54, 290), x = (z[0] + z[1]) / 2 + (glow.up - .8) * r * .5 * (side ? 1 : 1.6);
+    if (poster) { r = side ? min(H * .2, W * .13) : W * .165; x = W * (side ? .872 : .27); } else if (!side && r < 24) r = 0; else if (!side && r < geo.size * .56) { x += W * .25; r *= .76; up = 1.4; } // in a narrow strip it stands next to him and higher, on small phones it stays away
+    const y = sea - r * up; s.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(r / 200).toFixed(3)})`; s.setProperty("--sun", glow.c); $("#sun").classList.toggle("rays", !!glow.rays);
   }
   const sun = (c, up = .8, rays = false) => { glow = { c, up, rays }; shine(); };
   function spot(name, tall) { tall = tall || TALL[name] || 720; // size and place of a scene, so that everything he uses fits into the free space
@@ -1571,7 +1574,7 @@ const SC = {
     foot: () => `${hasData() ? "" : back("hello")}${roomy() ? `<button class="btn" data-a="printgrid">Do it on paper</button>` : ""}${next("Start with " + esc(areaName(0).slice(0, 14)), "area", 0)}` },
 
   area: { step: 1, why: "collect", scene: () => ["fish", { colour: WOOL[V.area], bucket: wishes(), bite: 0 }],
-    html: () => { const a = V.area, first = S.areas[a].steps.findIndex(t => !t.trim()); return `<div class="dots" role="group" aria-label="Areas">${S.areas.map((x, i) => `<button class="${x.steps.some(t => t.trim()) ? "has" : ""}${pale(i)}" style="${tint(i)}" data-a="go" data-k="area" data-n="${i}" aria-label="${esc(areaName(i))}"${i === a ? ' aria-current="true"' : ""}><i></i></button>`).join("")}</div>
+    html: () => { const a = V.area, first = S.areas[a].steps.some(t => t.trim()) ? -1 : 0; return `<div class="dots" role="group" aria-label="Areas">${S.areas.map((x, i) => `<button class="${x.steps.some(t => t.trim()) ? "has" : ""}${pale(i)}" style="${tint(i)}" data-a="go" data-k="area" data-n="${i}" aria-label="${esc(areaName(i))}"${i === a ? ' aria-current="true"' : ""}><i></i></button>`).join("")}</div>
 <h1>${ask(a)[0]}</h1>${wishes().length < 3 ? `<p class="lede">${side() ? "Write down what comes to mind. " : ""}Empty squares are fine.</p>` : ""}<div class="block${pale(a)}" style="${tint(a)}">${nine(p => cell(a, p === 4 ? -1 : at(p), p !== 4 && at(p) === first ? ask(a)[1] : ""))}</div>`; },
     foot: () => `${V.area ? back("area", V.area - 1) : back("areas")}${V.area < 7 ? `<button class="btn" data-a="go" data-k="grid" data-d="1">I’m done</button>` : ""}${V.area < 7 ? next(roomy() ? "Next: " + esc(areaName(V.area + 1).slice(0, 16)) : "Next", "area", V.area + 1) : next("Show me everything", "grid")}`,
     focus: () => { const e = $$("#page .cell:not(.mid) textarea").find(x => !x.value); if (e) e.focus({ preventScroll: true }); } },
@@ -1875,8 +1878,8 @@ function printWeek() {
 <footer>${[["well", "What went well?", 1], ["dropped", "What got dropped?", 5], ["change", "What do you change next week?", 3]].map(([k, h, c]) => `<div style="${tint(c)}"><b>${h}</b><p>${esc(r[k] || "")}</p></div>`).join("")}</footer>`, { wave: 1, phase: .2 });
 }
 function printGrid() {
-  const n = wishes().length, tiny = t => t.length > 90 ? " class=\"s2\"" : t.length > 44 ? " class=\"s1\"" : "";
-  onPaper("pg", S.year, n ? "All your ideas for the year. One comes first, the others wait." : "Write down what you want from the year. Empty squares are fine. Then circle the one that comes first.", `<div class="p9">${nine(b => b === 4 ? `<div class="home">${nine(q => q === 4 ? `<b>${S.year}</b>` : `<p style="${tint(at(q))}" class="${pale(at(q))}">${esc(areaName(at(q)))}</p>`)}</div>` : `<div style="${tint(at(b))}" class="${pale(at(b))}">${nine(q => q === 4 ? `<b>${esc(areaName(at(b)))}</b>` : `<p${tiny(S.areas[at(b)].steps[at(q)])}>${esc(S.areas[at(b)].steps[at(q)])}</p>`)}</div>`)}</div>`, { wave: 1, phase: .2 });
+  const n = wishes().length, tiny = (t, a = 44, b = 90) => t.length > b ? "s2" : t.length > a ? "s1" : "", name = i => tiny(areaName(i), 14, 36);
+  onPaper("pg", S.year, n ? "All your ideas for the year. One comes first, the others wait." : "Write down what you want from the year. Empty squares are fine. Then circle the one that comes first.", `<div class="p9">${nine(b => b === 4 ? `<div class="home">${nine(q => q === 4 ? `<b>${S.year}</b>` : `<p style="${tint(at(q))}" class="${name(at(q))}${pale(at(q))}">${esc(areaName(at(q)))}</p>`)}</div>` : `<div style="${tint(at(b))}" class="${pale(at(b))}">${nine(q => q === 4 ? `<b class="${name(at(b))}">${esc(areaName(at(b)))}</b>` : `<p class="${tiny(S.areas[at(b)].steps[at(q)])}">${esc(S.areas[at(b)].steps[at(q)])}</p>`)}</div>`)}</div>`, { wave: 1, phase: .2 });
 }
 
 /* ---------- what the buttons do ---------- */
