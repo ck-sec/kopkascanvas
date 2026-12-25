@@ -5,6 +5,7 @@
      Stage.set({ bucket: [...] })                  changes something in the scene that is on
      Stage.play("pull", 1500, { colour }, 0)       lets a value run from 0 to 1 once, then leaves it at the last number
      Stage.scarf([...colours])
+     Stage.sun("#ffce00", .8, true)                a big winter sun behind him: colour, how high, with rays
      Stage.layout("normal" | "wide" | "poster", h) where the box is and how high it has to be (0 = as high as possible);
                                                    writes --bx --by --bw --bh for the styles */
 const LANES = ["#4d92df", "#319156", "#fe7400", "#ffce00", "#ffffff", "#ff6ea3", "#2d4bd7"], RED = "#e5232a";
@@ -21,7 +22,7 @@ const Stage = (() => {
 
   /* ---------- where everything is ---------- */
   function layout(k = kind, high = need) {
-    kind = k; need = high; const W = innerWidth, H = innerHeight, side = W >= 1000 || (W >= 640 && W > H * 1.25), low = H < 560, css = (n, v) => document.documentElement.style.setProperty(n, round(v) + "px"); let x, y, w, h, zone, ground, size;
+    kind = k; need = high; const W = innerWidth, H = innerHeight, side = W >= 1000 && W > H * .9 || W >= 640 && W > H * 1.25, low = H < 560, tab = !side && W >= 640 && H >= 860, css = (n, v) => document.documentElement.style.setProperty(n, round(v) + "px"); let x, y, w, h, zone, ground, size;
     if (side) {
       const bar = low ? 52 : 84, foot = low ? 16 : clamp(H * .05, 30, 60), left = low ? 18 : clamp(W * .1, 116, 196), room = H - bar - foot;
       if (k === "poster") { w = clamp(W * .31, low ? 330 : 380, 470); h = low ? 214 : clamp(H * .39, 326, 362); x = low ? 18 : clamp(W * .05, 48, 110); y = H - foot - h; }
@@ -30,22 +31,31 @@ const Stage = (() => {
       if (k !== "poster") { y = bar + (room + h) / 2; if (need) h = clamp(need, 200, h); y -= h; } // the lower edge stays where it is, so the buttons don't move
       ground = H - (low ? 34 : clamp(H * .11, 66, 120)); zone = [x + w + 14, W - 14]; size = clamp(H * .34, 130, 380);
     } else {
-      const bar = 58, safe = 10, scene = k === "wide" ? clamp(H - 700, 88, 170) : clamp(H - 610, 112, 270);
-      x = max(10, (W - 660) / 2); w = W - 2 * x; h = k === "poster" ? 252 : H - bar - scene - safe; if (need && k !== "poster") h = clamp(need, 200, k === "wide" ? h : H - bar - safe - clamp(H - 690, 96, 154)); y = H - safe - h; ground = y - 25; zone = [64, W - 14]; size = min((y - bar - 14) * .74, 300); // he makes room for long texts
+      const bar = tab ? 84 : 58, safe = tab ? 30 : 10, scene = tab ? clamp(H * .2, 170, 300) : k === "wide" ? clamp(H - 700, 88, 170) : clamp(H - 610, 112, 270);
+      w = tab ? clamp(W * .8, 560, 840) : min(W - 20, 660); x = (W - w) / 2; h = k === "poster" ? (tab ? 300 : 252) : H - bar - scene - safe; if (need && k !== "poster") h = clamp(need, 200, k === "wide" ? h : H - bar - safe - (tab ? clamp(H * .16, 150, 230) : clamp(H - 690, 96, 154))); // he makes room for long texts
+      y = H - safe - h; ground = y - (tab ? 36 : 25); zone = tab ? [W * .1, W * .94] : [64, W - 14]; size = min((y - bar - 14) * .74, tab ? 460 : 300);
     }
-    geo = { W, H, side, low, x, y, w, h, zone, ground, size, k };
+    geo = { W, H, side, low, tab, big: side || tab, x, y, w, h, zone, ground, size, k, land: side ? max(.62, H / 900) : tab ? .92 : .6 };
     css("--bx", x); css("--by", y); css("--bw", w); css("--bh", h); css("--vw", W); css("--vh", H); css("--ground", ground);
-    document.documentElement.dataset.side = side ? "1" : ""; document.documentElement.dataset.low = low && side ? "1" : ""; document.documentElement.dataset.mid = side && !low && H < 800 ? "1" : "";
-    if (scarf) { const sw = side ? (low ? 0 : clamp(W * .058, 66, 104)) : 34, sx = side ? clamp(W * .1, 116, 196) / 2 : 33, long = side ? H * .72 : max(60, y - 40), key = [sw, sx, W, H].join(); if (hung !== key) { hung = key; scarf.size({ x: sx, w: sw || 1, h: H, max: long, calm: calm.matches }); $("#scarf").hidden = !sw; } else scarf.max(long); }
-    return geo;
+    document.documentElement.dataset.side = geo.big ? "1" : ""; document.documentElement.dataset.tab = tab ? "1" : ""; document.documentElement.dataset.low = low && side ? "1" : ""; document.documentElement.dataset.mid = side && !low && H < 800 ? "1" : "";
+    if (scarf) { const sw = side ? (low ? 0 : clamp(W * .058, 66, 104)) : tab ? 48 : 34, sx = side ? clamp(W * .1, 116, 196) / 2 : tab ? x / 2 - 2 : 33, long = side ? H * .72 : max(60, y - 40), key = [sw, sx, W, H].join(); if (hung !== key) { hung = key; scarf.size({ x: sx, w: sw || 1, h: H, max: long, calm: calm.matches }); $("#scarf").hidden = !sw; } else scarf.max(long); }
+    shine(); return geo;
   }
+  /* The sun stands behind the ice, above the sea. It gets its colour and its height from the step. */
+  let glow = null;
+  function shine() {
+    if (!glow) return; const { W, H, side, land: k, ground, zone: z } = geo, sea = ground - 128 * k, top = geo.big ? 84 : 54, poster = kind === "poster", s = $("#sun").style; let r = side ? min((z[1] - z[0]) * .42, (sea - top) * .52, 320) : min(W * .31, (sea - top) * .54, 290), x = (z[0] + z[1]) / 2 + (glow.up - .8) * r * .5 * (side ? 1 : 1.6);
+    if (poster) { r = side ? min(H * .2, W * .13) : W * .165; x = W * (side ? .872 : .27); } else if (!side && r < 24) r = 0; else if (!side && r < geo.size * .56) x += W * .25; // in a narrow strip it stands next to him, on small phones it stays away
+    const y = sea - r * glow.up; s.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${(r / 200).toFixed(3)})`; s.setProperty("--sun", glow.c); $("#sun").classList.toggle("rays", !!glow.rays);
+  }
+  const sun = (c, up = .8, rays = false) => { glow = { c, up, rays }; shine(); };
   function spot(name, tall) { tall = tall || TALL[name] || 720; // size and place of a scene, so that everything he uses fits into the free space
-    const [l, r] = REACH[name] || [-300, 400], z = geo.zone, room = z[1] - z[0], top = geo.side ? 90 : 58, k = min(geo.size / 675, room * .98 / (r - l), (geo.ground - top) / tall); return { size: 675 * k, x: (z[0] + z[1]) / 2 - k * (l + r) / 2, y: geo.ground, k };
+    const [l, r] = REACH[name] || [-300, 400], z = geo.zone, room = z[1] - z[0], top = geo.side ? 90 : geo.tab ? 84 : 58, k = min(geo.size / 675, room * .98 / (r - l), (geo.ground - top) / tall); return { size: 675 * k, x: (z[0] + z[1]) / 2 - k * (l + r) / 2, y: geo.ground, k };
   }
   /* Moves a scene that is already on to where it belongs in the layout of now. */
   const put = (s, p, smooth) => { const k = p.size / s.size; Object.assign(s, { x1: p.x, y1: p.y, k1: k }); s.base = `translate(${(p.x - s.x * k).toFixed(1)}px,${(p.y - s.y * k).toFixed(1)}px) scale(${k.toFixed(4)})`; s.host.style.transition = smooth && !calm.matches ? "transform .6s cubic-bezier(.4,0,.2,1)" : ""; s.host.style.transform = s.base; };
   let later = 0; const settle = tall => { if (!cur || cur.lanes || way) return; put(cur, spot(cur.name, tall), true); if (land.ground === geo.ground) return; const l = $("#land"); if (calm.matches) return lay(); void l.offsetWidth; l.style.transition = "transform .6s cubic-bezier(.4,0,.2,1)"; l.style.transform = `translateY(${geo.ground - land.ground}px)`; clearTimeout(later); later = setTimeout(() => { if (!way) lay(); }, 640); };
-  const lay = (ground = geo.ground) => { clearTimeout(later); $("#land").style.transition = ""; land.ground = ground; $("#land").style.transform = ""; land.size(geo.W, geo.H, { scale: geo.side ? max(.62, geo.H / 900) : .6, ground }); };
+  const lay = (ground = geo.ground) => { clearTimeout(later); $("#land").style.transition = ""; land.ground = ground; $("#land").style.transform = ""; land.size(geo.W, geo.H, { scale: geo.land, ground }); };
   function resize() {
     lay();
     if (cur && cur.lanes) { cur.host.remove(); cur = Intro(); cur.t0 = -1e5; } else if (cur) { const p = state, n = cur.name; cur.host.remove(); cur = make(n); state = p; }
@@ -64,8 +74,8 @@ const Stage = (() => {
     let best = null; for (let d = 100; d < 173; d += 2) { const p = make(d * PI / 180), b = box(p), off = abs(b.hi - b.lo - wide); if (!best || off < best.off) best = { p, b, off }; } return best; }
   function Intro() {
     const { W, H, side, ground, x: bx, w: bw, y: by } = geo, host = document.createElement("div"), cv = document.createElement("canvas"); host.className = "scene"; host.append(cv); $("#pen").append(host);
-    const small = !side, top0 = small ? round(W * .3) + 14 : H * .045, lane = small ? clamp(min((ground - top0) / 24, W / 26), 7, 18) : clamp(min(H / 31, W / 56), 9, 32), gap = max(2, lane * .16), wide = 7 * lane + 6 * gap, hw = wide / 2, foot = lane * .5;
-    const x0 = small ? 50 : bx + clamp(W * .036, 40, 62), y0 = top0 + hw, y1 = ground + foot - hw, R = hw * 1.18 + 4, edge = (small ? W - 12 : W * .74) - hw, left = small ? 12 + hw : bx + bw + 26 + hw, c = curve(R, y1 - y0, max(20, edge - left)), xa = edge - c.b.hi, rest = small ? W - lane * 5.4 : W * .885;
+    const small = !side, top0 = small ? round(W * .3) + 14 : H * .045, lane = small ? clamp(min((ground - top0) / 24, W / 26), 7, geo.tab ? 27 : 18) : clamp(min(H / 31, W / 56), 9, 32), gap = max(2, lane * .16), wide = 7 * lane + 6 * gap, hw = wide / 2, foot = lane * .5;
+    const x0 = small ? (geo.tab ? 74 : 50) : bx + clamp(W * .036, 40, 62), y0 = top0 + hw, y1 = ground + foot - hw, R = hw * 1.18 + 4, edge = (small ? W - 12 : W * .74) - hw, left = small ? 12 + hw : bx + bw + 26 + hw, c = curve(R, y1 - y0, max(20, edge - left)), xa = edge - c.b.hi, rest = small ? W - lane * 5.4 : W * .885;
     const P = walk(x0, y0, 0, [[xa - x0, 0], ...c.p, [max(20, rest - (xa + c.b.end.x)), 0]]), len = P.at(-1).s, d = min(devicePixelRatio || 1, 2), g = cv.getContext("2d"), order = dayOrder(); cv.width = W * d; cv.height = H * d; cv.style.cssText = `width:${W}px;height:${H}px`; g.scale(d, d);
     const E = LANES.map((_, i) => { const a = -hw + i * (lane + gap), b = a + lane; return P.map(q => [q.x - sin(q.a) * a, q.y + cos(q.a) * a, q.x - sin(q.a) * b, q.y + cos(q.a) * b]); });
     const at = s => { let i = 0; while (i < P.length - 2 && P[i + 1].s < s) i++; const a = P[i], b = P[i + 1], u = clamp((s - a.s) / (b.s - a.s)); return { i, x: mix(a.x, b.x, u), y: mix(a.y, b.y, u), a: mix(a.a, b.a, u) }; };
@@ -108,9 +118,9 @@ const Stage = (() => {
   }
   function loop(ms) { requestAnimationFrame(loop); if (calm.matches || (!paint.busy && ms - shown < 31)) return; shown = ms; paint.busy = paint(ms / 1000); }
 
-  function flakes() { const box = $("#snow"), n = geo.side ? 18 : 10; box.innerHTML = Array.from({ length: n }, (_, i) => { const r = 5 + (i * 7 % 11), s = 15 + (i * 5 % 13); return `<svg viewBox="-60 -60 120 120" width="${r * 2.2}" height="${r * 2.2}" style="left:${(i * 61.8) % 100}%;--s:${s}s;--d:-${(i * 3.7) % s}s;--w:${(i % 2 ? 1 : -1) * (14 + i * 3)}px">${Ice.flake(50, r > 10 ? 9 : 13, i % 3)}</svg>`; }).join(""); }
+  function flakes() { const box = $("#snow"), n = geo.side ? 18 : 10; box.innerHTML = Array.from({ length: n }, (_, i) => { const r = 5 + (i * 7 % 11), s = 15 + (i * 5 % 13); return `<svg viewBox="-60 -60 120 120" width="${r * 2.2}" height="${r * 2.2}" style="left:${(i * 61.8) % 100}%;--y:${(i * 37.3 + 9) % 96};--s:${s}s;--d:-${(i * 3.7) % s}s;--w:${(i % 2 ? 1 : -1) * (14 + i * 3)}px">${Ice.flake(50, r > 10 ? 9 : 13, i % 3)}</svg>`; }).join(""); }
 
-  return { calm, layout, show, set, play, get geo() { return geo; }, get name() { return cur && cur.name; }, get walking() { return !!way; },
+  return { calm, layout, show, set, play, sun, get geo() { return geo; }, get name() { return cur && cur.name; }, get walking() { return !!way; },
     hop() { if (cur && !calm.matches) { cur.host.classList.remove("hop"); void cur.host.offsetWidth; cur.host.classList.add("hop"); } },
     scarf: r => { scarf.rows(r); if (calm.matches) scarf.draw(performance.now() / 1000); },
     init() { layout(); land = Land($("#land")); scarf = Scarf($("#scarf")); layout(); const h = document.createElement("div"); h.className = "scene run"; $("#pen").append(h); runner = Penguin(h, { size: 300 }); runner.svg.style.display = "none"; runner.svg.style.transformOrigin = `${runner.x}px ${runner.y}px`; resize(); flakes(); requestAnimationFrame(loop);

@@ -20,7 +20,7 @@ const openAt = () => { const w = weekStart(now()); return S.blocks.some(b => b.d
 const V = { at: "hello", area: 0, ws: openAt(), back: reviewDue() || weekStart(now()), plat: "", ret: "", setup: false, wk: "" };
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, saved = location.protocol === "file:";
 const platform = () => { const u = navigator.userAgent; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iphone" : /Android/.test(u) ? "android" : "computer"; };
-const touch = () => matchMedia("(pointer: coarse)").matches, side = () => Stage.geo.side, roomy = () => side() && !Stage.geo.low;
+const touch = () => matchMedia("(pointer: coarse)").matches, side = () => Stage.geo.big, roomy = () => side() && !Stage.geo.low;
 const day = (d, o = { day: "numeric", month: "long" }) => fmt(d, o), hm = t => clock(t).replace(/^0(\d)/, "$1");
 /* A name for every area, with a question that gets people started. A tile keeps its suggestion while others are typed.
    Only when somebody took that very name does it get another one. */
@@ -90,19 +90,19 @@ function axis(rows, w, tall) {
 }
 const didRow = (b, sub) => `<li class="${isMain(b) ? "m" : ""}${b.done ? " is" : ""}" style="--c:${wool(b) === "#ffffff" ? "var(--frame)" : wool(b)}">${tickBtn({ ...b, title: titleOf(b) })}<button class="name" data-a="block" data-id="${b.id}"><b dir="auto">${esc(titleOf(b))}</b><span>${sub || [b.time && hm(b.time), dur(b.min)].filter(Boolean).join(", ")}</span></button></li>`;
 const ticket = (g, sub = "", slim) => `<div class="ticket${slim ? " slim" : ""}"><b dir="auto">${esc(g.title)}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
-const isWide = () => side() && innerWidth >= 900;
+const isWide = () => Stage.geo.side && innerWidth >= 900;
 
 /* ---------- the screens ---------- */
 const STEPS = ["Collect", "Choose", "Week", "Look back"];
 const LENS = [10, 15, 20, 30, 45, 60], PRE = [["Work", [0, 1, 2, 3, 4], "09:00", 480], ["School", [0, 1, 2, 3, 4], "08:00", 360], ["Training", [1, 3], "18:00", 90], ["Family", [6], "12:00", 180]], CUES = ["the coffee is running", "I’ve brushed my teeth", "I sit on the train", "I get home", "dinner is over"];
 const SC = {
   hello: { kind: "poster", scene: () => ["hello", {}],
-    html: () => `<h1>One goal at a time.</h1><p class="lede">Plan ${S.year} step by step. It’s free, it works offline, and your goals stay on this device.</p>`,
+    html: () => `<h1>One goal at a time.</h1><p class="lede">${Stage.geo.low ? "Free, offline, and your goals stay on this device." : `Plan ${S.year} step by step. It’s free, it works offline, and your goals stay on this device.`}</p>`,
     foot: () => `<button class="btn go" data-a="go" data-k="areas" data-d="1">Start${chev(1)}</button>${!standalone() && !saved && platform() === "iphone" ? `<button class="btn" data-a="go" data-k="install">Install it first</button>` : `<button class="btn bare" data-a="restore">I have a backup</button>`}` },
 
   areas: { step: 1, why: "collect", scene: () => ["scope", {}],
     html: () => `<h1>What do you want from ${S.year}?</h1><p class="lede">You fill this in yourself, without AI.${side() ? " Eight areas, and small steps for each one." : ""}</p>${tiles(true)}`,
-    foot: () => `${hasData() ? "" : back("hello")}${next("Start with " + esc(areaName(0).slice(0, 14)), "area", 0)}` },
+    foot: () => `${hasData() ? "" : back("hello")}${roomy() ? `<button class="btn" data-a="printgrid">Do it on paper</button>` : ""}${next("Start with " + esc(areaName(0).slice(0, 14)), "area", 0)}` },
 
   area: { step: 1, why: "collect", scene: () => ["fish", { colour: WOOL[V.area], bucket: wishes(), bite: 0 }],
     html: () => { const a = V.area, first = S.areas[a].steps.findIndex(t => !t.trim()); return `<div class="dots" role="group" aria-label="Areas">${S.areas.map((x, i) => `<button class="${x.steps.some(t => t.trim()) ? "has" : ""}${pale(i)}" style="${tint(i)}" data-a="go" data-k="area" data-n="${i}" aria-label="${esc(areaName(i))}"${i === a ? ' aria-current="true"' : ""}><i></i></button>`).join("")}</div>
@@ -212,7 +212,7 @@ ${m && m.until >= t ? `<p class="small">Main goal until ${day(m.until)}: <b>${es
     return `<div class="seg" role="group" aria-label="Device">${[["iphone", "iPhone"], ["android", "Android"], ["computer", "Computer"]].map(([k, x]) => `<button data-a="plat" data-k="${k}" aria-pressed="${k === p}">${x}</button>`).join("")}</div>${installEvt ? `<div><button class="btn go" data-a="install">Install now</button></div>` : ""}<ol class="steps">${steps.map(s => `<li><span>${s}</span></li>`).join("")}</ol>
 ${p === "iphone" ? `<p class="small">Do this before you type anything in. The installed planner has its own storage. Already started in Safari? Save a backup here and open it there.</p>` : ""}${saved || p === "iphone" ? "" : `<div><a class="btn little" href="./index.html" download="goal-planner.html">Download the empty planner</a></div>`}`; }),
   backup: sub("Keep a copy.", () => ["chest", {}], () => `<p class="lede">Your plan exists only on this device. If you clear the browser’s data or lose the device, it’s gone.</p><p>${S.saved ? `Last backup: ${day(S.saved, { day: "numeric", month: "long", year: "numeric" })}` : "You haven’t saved a backup yet."}</p><div class="row"><button class="btn go" data-a="backup">Save a backup</button><button class="btn" data-a="restore">Open a backup</button></div>`),
-  paper: sub("On paper and in your calendar.", () => ["clock", { at: timeNow() }], () => `<div class="menu">${[["printweek", "stool", "Print the week", weekName(V.ws)], ["printgrid", "flag", "Print the grid", "All 81 squares"], ["ics", "clock", "Calendar file", "For your calendar app"]].map(([a, p, t, s]) => `<button data-a="${a}">${pic(p)}<span>${t}<small>${s}</small></span></button>`).join("")}</div>`),
+  paper: sub("On paper and in your calendar.", () => ["clock", { at: timeNow() }], () => `<div class="menu">${[["printweek", "stool", "Print the week", weekName(V.ws)], ["printgrid", "flag", "Print the grid", wishes().length ? "All 81 squares" : "To fill in by hand"], ["ics", "clock", "Calendar file", "For your calendar app"]].map(([a, p, t, s]) => `<button data-a="${a}">${pic(p)}<span>${t}<small>${s}</small></span></button>`).join("")}</div>`),
   ai: sub("Let an AI ask you.", () => ["robot", { ask: 1, write: 1 }], () => `<p class="lede">You’ve done the thinking. The AI only asks until “${esc(((mainGoal() || {}).title || "learn Korean").slice(0, 60))}” is something you can put into a week.</p><ol class="steps"><li><span><button class="btn little" data-a="copyai">Copy the questions and my grid</button></span></li><li><span>Paste them into the AI you use, and answer yourself.</span></li><li><span><button class="btn little" data-a="paste">Add what came out of it</button></span></li></ol><p class="small">With an online chatbot, your goals go to its provider. With a model on your own computer, they stay with you.${saved ? "" : ` You can also get the questions as a <a href="skill/goal-planner-skill.zip" download>skill file</a>.`}</p>`),
   research: sub("What we know so far.", () => ["read", {}], () => `<div class="menu m9">${Object.entries(WHY).filter(([k]) => k !== "aim").map(([k, w]) => `<button data-a="why" data-k="${k}">${pic({ collect: "fish", choose: "flag", times: "clock", cue: "mug", miss: "cap", back: "yarn" }[k])}<span>${w[0]}</span></button>`).join("")}</div><p class="small">One more thing: after a year, 59% of people with a resolution to start something called themselves successful, and 47% of those who wanted to stop something. It’s self-reported and the effect is small (${src("start")}).</p>`),
   data: sub("What happens to your goals.", () => ["chest", {}], () => `<ul class="facts"><li>There’s no account, no tracking and no database. The planner saves your goals in this browser, on this device.</li><li>The page has no code that sends your goals, and your browser blocks its requests to other servers.</li><li>The website is hosted on GitHub Pages. GitHub sees that the page was opened, but never your goals.</li><li>The data isn’t encrypted on the device, so anyone who can unlock it can read your goals. A backup can have a password.</li></ul><p><a href="https://github.com/ck-sec/kopkascanvas/tree/main/goal-planner" target="_blank" rel="noopener">Read the source code</a></p>`),
@@ -266,7 +266,7 @@ function bar() {
 }
 /* Snow on top of the box, a little of it piled up at its feet, and icicles underneath. Drawn new for every size. */
 function frost() {
-  const { w, side: big } = Stage.geo, W = w + 28, r = i => { const v = Math.abs(Math.sin(i * 91.7 + 3.1) * 43758.5453); return v - Math.floor(v); }, L = 14, R = L + w, T = 26, B = 50; let top = `M${L - 5} ${T + 25}C${L - 9} ${T + 6} ${L - 1} ${T - 10} ${L + 22} ${T - 12}`, x = L + 22, i = 1;
+  const { w, big } = Stage.geo, W = w + 28, r = i => { const v = Math.abs(Math.sin(i * 91.7 + 3.1) * 43758.5453); return v - Math.floor(v); }, L = 14, R = L + w, T = 26, B = 50; let top = `M${L - 5} ${T + 25}C${L - 9} ${T + 6} ${L - 1} ${T - 10} ${L + 22} ${T - 12}`, x = L + 22, i = 1;
   while (x < R - 60) { const s = 54 + 78 * r(i), e = Math.min(x + s, R - 22), up = T - 13 - 9 * r(i + 5) * (big ? 1.25 : .8); top += `C${(x + (e - x) * .3).toFixed(1)} ${up.toFixed(1)} ${(x + (e - x) * .66).toFixed(1)} ${(up + 1).toFixed(1)} ${e.toFixed(1)} ${(T - 11 - 3 * r(i + 2)).toFixed(1)}`; x = e; i++; }
   let low = `C${R + 3} ${T - 10} ${R + 9} ${T + 8} ${R + 5} ${T + 27}`, y = T + 10; x = R + 5; low += `q-4 9 -10 0`; x -= 10; let j = 1; low += `C${x - 4} ${y + 6} ${x - 8} ${y} ${x - 16} ${y}`; x -= 16;
   while (x > L + 60) { const gap = 22 + 60 * r(j + 30), wd = 11 + 9 * r(j + 40), d = (big ? 7 : 5) + 13 * r(j + 50) * r(j + 7); if (x - gap - wd < L + 30) break; x -= gap; low += `L${x.toFixed(1)} ${y}q-2 0 -2.5 ${(d * .5).toFixed(1)}C${(x - 2.6).toFixed(1)} ${(y + d + 4).toFixed(1)} ${(x - wd + 2.6).toFixed(1)} ${(y + d + 4).toFixed(1)} ${(x - wd + .5).toFixed(1)} ${(y + d * .5).toFixed(1)}q-.5 -${(d * .5).toFixed(1)} -3 -${(d * .5).toFixed(1)}`; x -= wd + 2.5; j++; }
@@ -280,7 +280,7 @@ function draw(d = 0) { // d: 1 slides in from the right, -1 from the left, 0 onl
   const s = SC[V.at], p = $("#page"), f = document.activeElement, id = !d && f && f.closest("#box") ? mark(f) : "", sel = id && f.selectionStart, down = p.scrollTop; if (s.needs === "main" && !mainGoal()) return go("choose");
   document.body.dataset.at = V.at; p.className = d > 0 ? "fwd" : d < 0 ? "bwd" : ""; p.innerHTML = s.html(); $("#foot").innerHTML = s.foot(); $("#help").innerHTML = s.why ? `<button class="why" data-a="why" data-k="${s.why}" aria-label="${WHY[s.why][0]}"><i>?</i></button>` : ""; pics($("#box")); fit(); bar(); if (s.after) s.after(d);
   if (d) { p.scrollTop = 0; const h = p.querySelector("h1"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } if (s.focus && !touch() && V.began) s.focus(); } else { p.scrollTop = down; const e = id && $("#box " + id); if (e) { e.focus({ preventScroll: true }); if (typeof sel === "number") try { e.setSelectionRange(sel, sel); } catch { /* not a text field */ } } }
-  if (room() && !d) Stage.settle(); const now_ = Stage.geo.w + " " + Stage.geo.side; if (now_ !== shape) { shape = now_; frost(); }
+  if (room() && !d) Stage.settle(); const now_ = Stage.geo.w + " " + Stage.geo.big; if (now_ !== shape) { shape = now_; frost(); }
 }
 /* The box is only as high as what's in it. The grids take all the room there is. True if something changed. */
 function room() {
@@ -289,14 +289,21 @@ function room() {
   Object.assign(b.style, was); void b.offsetWidth; for (const k of ["transition", "left", "top", "width", "height"]) b.style[k] = ""; return Stage.geo.y !== y; // it goes on from where it was
 }
 function live(d = 1) { // what the penguin does and how long the scarf is
-  const [n, o] = SC[V.at].scene(); if (Stage.name === n) Stage.set(o); else Stage.show(n, o, d); Stage.scarf(scarf()); return n;
+  const [n, o] = SC[V.at].scene(); if (Stage.name === n) Stage.set(o); else Stage.show(n, o, d); around(); return n;
+}
+/* The scarf and the sun around the box. The sun has the colour of the area or the day and rises from step to step.
+   7 is the night, when everything is done for today. 8 is the red of the main goal. */
+const SUN = { hello: [3, .7], areas: [3, .5], grid: [4, .78], aim: [6, .72], fixed: [4, .84], when: [3, .92], cue: [2, .8], week: [1, .95], ready: [5, 1.02], tick: [2, .9], well: [3, .8], dropped: [0, .7], change: [5, .62], year: [1, .85], over: [8, .85], reached: [3, .95, true], more: [4, .8], install: [5, .8], backup: [0, .7], paper: [3, .8], ai: [6, .8], research: [1, .8], data: [0, .75], settings: [2, .7] };
+function around() {
+  Stage.scarf(scarf()); const k = V.at, h = +timeNow().slice(0, 2), [i, up, rays] = k === "area" ? [V.area, .56 + .05 * V.area] : k === "choose" ? (mainGoal() ? [8, .86] : [5, .66]) : k === "today" ? (Stage.name === "sleep" ? [6, .9] : [dow(now()), Math.max(.5, 1.05 - Math.abs(h - 13) * .075)]) : SUN[k] || [3, .8];
+  Stage.sun(i === 8 ? RED : i === 7 ? "#5c6b8f" : WOOL[i], up, rays);
 }
 function go(k, { n, d, quiet } = {}) {
   if (!SC[k]) k = "today"; if (SC[k].needs === "main" && !mainGoal()) k = "choose"; const was = V.at, a0 = V.area, before = Stage.name; if (k === "area") V.area = n === undefined ? V.area : +n;
   if (SC[k].sub && !SC[was].sub) V.ret = was === "hello" || was === "ready" || was === "aim" ? was : "more"; if (k === "today" || k === "tick") V.setup = false; if (["areas", "area", "aim", "fixed"].includes(k) && !S.blocks.length) V.setup = true;
   if (was === "week" && k !== "week") V.fresh = null; if (k === "week" && (was === "cue" || was === "year") && mainGoal() && !S.blocks.some(b => b.goal === mainGoal().id && weekDays(V.ws).includes(b.date))) { const ids = S.blocks.map(b => b.id); if (place(V.ws, was === "cue" ? mainGoal().id : undefined)) { save(); V.fresh = S.blocks.filter(b => !ids.includes(b.id)).map(b => b.id); } }
   V.at = k; V.began = true; const dir = d || (ORDER.indexOf(k) + V.area / 10 >= ORDER.indexOf(was) + a0 / 10 ? 1 : -1); $("#toast").hidden = true; Stage.layout(SC[k].kind || "normal", 0); draw(dir);
-  const [s, o] = SC[k].scene(), same = Stage.name === s && was !== "hello"; if (same) { Stage.set(o); Stage.settle(k === "choose" ? 700 : 0); if (s === "fish") Stage.set({ colour: WOOL[V.area] }); } else Stage.show(s, o, dir); Stage.scarf(scarf());
+  const [s, o] = SC[k].scene(), same = Stage.name === s && was !== "hello"; if (same) { Stage.set(o); Stage.settle(k === "choose" ? 700 : 0); if (s === "fish") Stage.set({ colour: WOOL[V.area] }); } else Stage.show(s, o, dir); around();
   if (k === "choose" && !mainGoal()) Stage.play("drop", 1700, {}, 1); if (k === "slip" || s === "slip") { V.slipped = true; Stage.play("k", 4200, {}, 1); } if (k === "week" && !same) Stage.play("push", 1500, {}, 1); if (k === "reached") Stage.play("up", 900, {}, 1); if (k === "today" && s === "wave") Stage.play("hello", 5200, { hello: 1 }, 0);
   if (!quiet) try { history.pushState({ at: k, area: V.area }, ""); } catch { /* some frames don't allow it */ }
   return before;
@@ -390,15 +397,25 @@ function icsSheet() {
   const ds = weekDays(V.ws), o = { week: S.blocks.filter(b => ds.includes(b.date)), plan: S.blocks.filter(b => b.date >= now()), did: S.blocks.filter(b => b.done) }, pre = ["week", "plan", "did"].find(k => o[k].length) || "week";
   sheet("Calendar file", `${F("What goes in?", `<select class="f-in" name="k">${[["week", "Week " + weekName(V.ws)], ["plan", "Everything planned from today"], ["did", "Everything I did"]].map(([k, n]) => `<option value="${k}"${k === pre ? " selected" : ""}>${n} (${o[k].length})</option>`).join("")}</select>`)}<label class="check"><input type="checkbox" name="n"><span>Hide the names. Every entry is called “Focus time”.</span></label><p class="small">Open the file with your calendar app. If that calendar syncs online, the entries go to its provider.</p>`, async f => { const b = o[f.get("k")]; if (!b.length) return bad("There is nothing in there yet."); return give(`goal-planner-${f.get("k")}.ics`, "text/calendar", ics(b, !!f.get("n"))); }, "Save the file");
 }
-function printWeek() { const m = mainGoal(); $("#paper").innerHTML = `<h2>${weekName(V.ws)}</h2>${m ? `<p>Main goal: ${esc(m.title)}</p>` : ""}<div class="pw">${weekDays(V.ws).map(d => `<div><h3>${LONG[dow(d)]}</h3>${dayItems(d).map(x => x.kind === "fixed" ? `<p class="x">${hm(x.time)} ${esc(x.title)}</p>` : `<p><i>${x.done ? "✓" : ""}</i><span>${x.time ? hm(x.time) + " " : ""}${esc(x.title)}</span></p>`).join("")}</div>`).join("")}</div>`; print(); }
+/* ---------- on paper ---------- */
+/* One landscape page each: the week with room to write and the three questions, and the grid, also empty to fill in by hand. */
+function onPaper(cls, title, text, body, pose) {
+  const m = mainGoal(), end = day(m ? m.until : phase(now()).until); $("#paper").innerHTML = `<section class="${cls}"><header><div><h2>${title}</h2><p>${text}</p></div>${m ? `<div class="pt"><b>${esc(m.title)}</b><span>Main goal until ${end}</span>${m.if && m.then ? `<span>If ${esc(m.if)}, then ${esc(m.then)}.</span>` : ""}</div>` : `<div class="pt no"><span>This one comes first until ${end}:</span></div>`}<div class="pp"></div></header>${body}</section>`;
+  Penguin($("#paper .pp"), { size: 68 }).draw({ t: 0, ...pose }); print();
+}
+function printWeek() {
+  const r = S.reviews[weekKey(V.ws)] || {}, item = x => x.kind === "fixed" ? `<p class="x">${hm(x.time)} ${esc(x.title)}</p>` : `<p class="${x.main ? "m" : ""}"><i>${x.done ? "✓" : ""}</i>${x.time ? hm(x.time) + " " : ""}${esc(x.title)}</p>`;
+  onPaper("pw", `${weekName(V.ws)} ${add(V.ws, 6).slice(0, 4)}`, "Tick off what you did. A missed day costs you nothing.", `<div class="pl">${weekDays(V.ws).map(d => `<div class="${pale(dow(d))}" style="${tint(dow(d))}"><b>${DAY[dow(d)]}<small>${fmt(d, { day: "numeric", month: "short" })}</small></b><div>${dayItems(d).map(item).join("")}</div></div>`).join("")}</div>
+<footer>${[["well", "What went well?", 1], ["dropped", "What got dropped?", 5], ["change", "What do you change next week?", 3]].map(([k, h, c]) => `<div style="${tint(c)}"><b>${h}</b><p>${esc(r[k] || "")}</p></div>`).join("")}</footer>`, { wave: 1, phase: .2 });
+}
 function printGrid() {
-  let h = ""; for (let r = 0; r < 9; r++) for (let c = 0; c < 9; c++) { const b = Math.floor(r / 3) * 3 + Math.floor(c / 3), p = (r % 3) * 3 + c % 3, mid = p === 4, t = b === 4 ? (mid ? S.year : S.areas[at(p)].name) : mid ? S.areas[at(b)].name : S.areas[at(b)].steps[at(p)]; h += `<div class="${b === 4 && mid ? "y" : b === 4 || mid ? "a" : ""}${c % 3 === 2 ? " r" : ""}${r % 3 === 2 ? " b" : ""}${c ? "" : " l"}${r ? "" : " t"}">${esc(t)}</div>`; }
-  $("#paper").innerHTML = `<div class="pg">${h}</div>`; print();
+  const n = wishes().length, tiny = t => t.length > 90 ? " class=\"s2\"" : t.length > 44 ? " class=\"s1\"" : "";
+  onPaper("pg", S.year, n ? "All your ideas for the year. One comes first, the others wait." : "Write down what you want from the year. Empty squares are fine. Then circle the one that comes first.", `<div class="p9">${nine(b => b === 4 ? `<div class="home">${nine(q => q === 4 ? `<b>${S.year}</b>` : `<p style="${tint(at(q))}" class="${pale(at(q))}">${esc(areaName(at(q)))}</p>`)}</div>` : `<div style="${tint(at(b))}" class="${pale(at(b))}">${nine(q => q === 4 ? `<b>${esc(areaName(at(b)))}</b>` : `<p${tiny(S.areas[at(b)].steps[at(q)])}>${esc(S.areas[at(b)].steps[at(q)])}</p>`)}</div>`)}</div>`, { wave: 1, phase: .2 });
 }
 
 /* ---------- what the buttons do ---------- */
 const plant = () => { if (V.at === "choose") { Stage.show("flag", { plant: 0, label: short(mainGoal().title) }); Stage.play("plant", 1900, {}, 1); } };
-const choose = (g, u) => { setStatus(g.id, "main"); save_(); draw(1); Stage.scarf(scarf()); plant(); toast("Main goal chosen", u); };
+const choose = (g, u) => { setStatus(g.id, "main"); save_(); draw(1); plant(); around(); toast("Main goal chosen", u); };
 const pop = id => { const t = id && $(`.lanes .tag[data-id="${id}"]`); if (t) t.classList.add("pop"); };
 const plan = p => { const m = mainGoal(); if (m) { setPlan(m.id, p); sync(); } };
 const act = {
@@ -441,7 +458,7 @@ document.addEventListener("change", e => {
   if (t.dataset.was) { const to = $("#sheet [name=to]"); if (t.value && to.value > t.dataset.was && to.value <= t.value) { const n = Math.min(mins(t.value) + 60, 1439); to.value = pad(Math.floor(n / 60)) + ":" + pad(n % 60); to.setAttribute("value", to.value); } if (t.value) t.dataset.was = t.value; } // the end never stays behind the start
   if (k === "cell") {
     const n = +t.dataset.n; if (+t.dataset.i >= 0 && t.value.trim() && !S.areas[n].name.trim()) { S.areas[n].name = idea(n); $$(`[data-in=cell][data-n="${n}"][data-i="-1"]`).forEach(x => { x.value = S.areas[n].name; }); } // the suggestion becomes the name
-    leaveSquare(n, +t.dataset.i); save_(); bar(); Stage.scarf(scarf()); Stage.set({ bite: 0 });
+    leaveSquare(n, +t.dataset.i); save_(); bar(); around(); Stage.set({ bite: 0 });
     if (Stage.name === "fish" && V.fishing === n && t.value.trim()) { V.fishing = -1; const all = wishes(), c = WOOL[n]; all.splice(all.lastIndexOf(c), 1); Stage.play("pull", 1700, { colour: c, bucket: all }, 0, () => Stage.set({ bucket: wishes() })); } }
   if (k === "main" && m) { if (t.dataset.k === "if" || t.dataset.k === "then") setPlan(m.id, { [t.dataset.k]: t.value }); syncLater(); }
   if (k === "plan" && m) { setPlan(m.id, { [t.dataset.k]: t.dataset.k === "min" ? +t.value : t.value }); syncLater(); }
@@ -460,7 +477,7 @@ const fit = one => { if (!grow) (one ? [one] : $$("#page .cell textarea")).forEa
 const small = (at = $("#page")) => (at.matches("textarea") ? [at] : at.querySelectorAll(".cell textarea, .tile > span:first-child")).forEach(e => { e.style.fontSize = ""; const c = getComputedStyle(e), text = e.value || e.placeholder || e.textContent, w = Math.max(0, ...text.split(/[\s-]+/).map(x => textWidth(x, `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`))) * (e.value === "" && e.dataset.i >= 0 ? .88 : 1), free = e.parentNode.clientWidth - 2 * parseFloat(getComputedStyle(e.value === undefined ? e.parentNode : e).paddingLeft) - 1; if (w > free) e.style.fontSize = Math.max(9.5, parseFloat(c.fontSize) * free / w).toFixed(1) + "px"; });
 const view = window.visualViewport; let tall = innerHeight;
 function typing() { // the keyboard of a phone is open: the box moves up and gets as high as what's left
-  const f = document.activeElement, h = view ? view.height : innerHeight, on = touch() && !side() && !!f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && !!f.closest("#box") && h < tall * .8, was = root.dataset.typing === "1";
+  const f = document.activeElement, h = view ? view.height : innerHeight, on = touch() && (!Stage.geo.side || h > 300) && !!f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && !!f.closest("#box") && h < tall * .8, was = root.dataset.typing === "1";
   if (on) { root.style.setProperty("--vv", Math.round(h) + "px"); root.style.setProperty("--vt", Math.round(view ? view.offsetTop : 0) + "px"); } if (on === was) return; root.dataset.typing = on ? "1" : ""; if (on) setTimeout(() => { if (document.activeElement === f) f.scrollIntoView({ block: "nearest" }); }, 260); else { scrollTo(0, 0); if (room()) Stage.settle(); }
 }
 if (view) { view.addEventListener("resize", typing); view.addEventListener("scroll", typing); } document.addEventListener("focusin", () => setTimeout(typing, 60)); document.addEventListener("focusout", () => setTimeout(typing, 80));
