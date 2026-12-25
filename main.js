@@ -138,7 +138,7 @@
     $$('.rv').forEach(el => {
       const sibs = [...el.parentElement.children].filter(c => c.classList.contains('rv'));
       const k = sibs.indexOf(el);
-      if (el.matches('.stat, .tile, .vid, .life')) el.style.transitionDelay = (k % 4 * 70) + 'ms';
+      if (el.matches('.stat, .tile, .proj, .vid, .life')) el.style.transitionDelay = (k % 4 * 70) + 'ms';
       io.observe(el);
     });
   } else $$('.rv').forEach(el => el.classList.add('in'));
@@ -147,7 +147,7 @@
   const ytFrame = (id, start, title) => `<iframe src="${ytSrc(id, start)}" title="${esc(title || 'Video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   const player = $('#player'), frameBox = $('#frame');
   function closePlayer() { if (player.open) player.close(); }
-  player.addEventListener('close', () => { frameBox.innerHTML = ''; });
+  player.addEventListener('close', () => { if (!player.open) frameBox.innerHTML = ''; }); // the event can come late, after the next video has opened
   player.addEventListener('click', e => { if (e.target === player) closePlayer(); });
   $('#close').addEventListener('click', closePlayer);
   $$('a.vid[data-yt]').forEach(a => {
@@ -158,6 +158,7 @@
       const title = $('.cap b', a);
       frameBox.innerHTML = ytFrame(a.dataset.yt, a.dataset.start, title ? title.textContent : 'Video');
       player.showModal();
+      $('#close').focus(); // otherwise the video frame takes the focus and swallows Escape
     });
   });
 
