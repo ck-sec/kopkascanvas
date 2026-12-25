@@ -29,7 +29,7 @@ const DAY = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 /* "07:30" or "7:30 AM", whichever the device uses. The words stay English like the rest of the page. */
 const clock = t => {
-  if (!t) return ""; if (core.h12 === undefined) core.h12 = !!new Intl.DateTimeFormat((typeof navigator === "object" && navigator.language) || "en-GB", { hour: "numeric" }).resolvedOptions().hour12;
+  if (!t) return ""; if (core.h12 === undefined) try { core.h12 = !!new Intl.DateTimeFormat((typeof navigator === "object" && navigator.language) || "en-GB", { hour: "numeric" }).resolvedOptions().hour12; } catch { core.h12 = false; } // an odd language setting must not stop the page
   const [h, m] = t.split(":").map(Number); return core.h12 ? new Date(2000, 0, 1, h, m).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : t;
 };
 const dur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + r + " min" : "") : r + " min"; };
