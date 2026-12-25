@@ -1,6 +1,7 @@
 ---
 name: goal-planner
 description: Turns vague wishes for the year into concrete goals by asking short questions, then writes a plan that can be pasted into the Goal Planner at kopkascanvas.com/goal-planner. Use when someone wants to set goals, plan their year, keep a resolution, or make a wish like "learn Korean" specific.
+license: MIT
 ---
 
 # Goal Planner

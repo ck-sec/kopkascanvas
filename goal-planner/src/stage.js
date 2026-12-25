@@ -32,7 +32,7 @@ const Stage = (() => {
       ground = H - (low ? 34 : clamp(H * .11, 66, 120)); zone = [x + w + 14, W - 14]; size = clamp(H * .34, 130, 380);
     } else {
       const bar = tab ? 84 : 58, safe = tab ? 30 : 10, scene = tab ? clamp(H * .2, 170, 300) : k === "wide" ? clamp(H - 700, 88, 170) : clamp(H - 610, 112, 270);
-      w = tab ? clamp(W * .8, 560, 840) : min(W - 20, 660); x = (W - w) / 2; h = k === "poster" ? (tab ? 300 : 252) : H - bar - scene - safe; if (need && k !== "poster") h = clamp(need, 200, k === "wide" ? h : H - bar - safe - (tab ? clamp(H * .16, 150, 230) : (tight > 1 ? clamp(H - 726, 82, 118) : clamp(H - 690, 96, 154)))); // he makes room for long texts
+      w = tab ? clamp(W * .8, 560, 840) : min(W - 20, 660); x = (W - w) / 2; h = k === "poster" ? (tab ? 300 : 262) : H - bar - scene - safe; if (need && k !== "poster") h = clamp(need, 200, k === "wide" ? h : H - bar - safe - (tab ? clamp(H * .16, 150, 230) : (tight > 1 ? clamp(H - 726, 82, 118) : clamp(H - 690, 96, 154)))); // he makes room for long texts
       y = H - safe - h; ground = y - (tab ? 36 : 25); zone = tab ? [W * .1, W * .94] : [64, W - 14]; size = min((y - bar - 14) * .74, tab ? 460 : 300);
     }
     geo = { W, H, side, low, tab, big: side || tab, x, y, w, h, zone, ground, size, k, land: side ? max(.62, H / 900) : tab ? .92 : .6 };

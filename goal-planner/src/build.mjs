@@ -13,6 +13,14 @@ const csp = ["default-src 'none'", `script-src 'sha256-${hash}'`, "style-src 'un
   "manifest-src 'self'", "worker-src 'self'", "connect-src 'none'", "form-action 'none'", "base-uri 'none'"].join("; ");
 const put = (s, mark, v) => { if (!s.includes(mark)) throw new Error("Missing " + mark); return s.replace(mark, () => v); };
 let out = read("page.html");
+out = put(out, "<!--LICENSE-->", `<!--
+Goal Planner, https://kopkascanvas.com/goal-planner/
+Source code: https://github.com/ck-sec/kopkascanvas/tree/main/goal-planner
+
+${read("../LICENSE").trim()}
+
+The fonts Special Gothic Expanded One and Onest are under the SIL Open Font License 1.1, https://openfontlicense.org
+-->`);
 out = put(out, "<!--CSP-->", `<meta http-equiv="Content-Security-Policy" content="${csp}">`);
 out = put(out, "/*CSS*/", "\n" + css);
 out = put(out, "<!--SKILL-->", skill);
