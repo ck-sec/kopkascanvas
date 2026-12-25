@@ -147,7 +147,7 @@
   const ytFrame = (id, start, title) => `<iframe src="${ytSrc(id, start)}" title="${esc(title || 'Video')}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   const player = $('#player'), frameBox = $('#frame');
   function closePlayer() { if (player.open) player.close(); }
-  player.addEventListener('close', () => { frameBox.innerHTML = ''; });
+  player.addEventListener('close', () => { if (!player.open) frameBox.innerHTML = ''; }); // the event can come late, after the next video has opened
   player.addEventListener('click', e => { if (e.target === player) closePlayer(); });
   $('#close').addEventListener('click', closePlayer);
   $$('a.vid[data-yt]').forEach(a => {
