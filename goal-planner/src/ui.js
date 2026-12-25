@@ -101,7 +101,7 @@ const isWide = () => Stage.geo.side && innerWidth >= 900;
 const STEPS = ["Collect", "Choose", "Week", "Look back"];
 const LENS = [10, 15, 20, 30, 45, 60], PRE = [["Work", [0, 1, 2, 3, 4], "09:00", 480], ["School", [0, 1, 2, 3, 4], "08:00", 360], ["Training", [1, 3], "18:00", 90], ["Family", [6], "12:00", 180]], CUES = ["the coffee is running", "I’ve brushed my teeth", "I sit on the train", "I get home", "dinner is over"];
 const SC = {
-  hello: { kind: "poster", scene: () => ["hello", {}],
+  hello: { kind: "poster", scene: () => ["hello", { names: IDEAS }],
     html: () => `<h1>One goal at a time.</h1><p class="lede">${Stage.geo.low ? "Free, offline, and your goals stay on this device." : `Plan ${S.year} step by step. It’s free and open source, it works offline, and your goals stay on this device.`}</p>`,
     foot: () => `<button class="btn go" data-a="go" data-k="areas" data-d="1">Start${chev(1)}</button>${!standalone() && !saved && platform() === "iphone" ? `<button class="btn" data-a="go" data-k="install">Install it first</button>` : `<button class="btn bare" data-a="restore">I have a backup</button>`}` },
 

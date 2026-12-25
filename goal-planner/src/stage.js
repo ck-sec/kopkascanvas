@@ -58,7 +58,7 @@ const Stage = (() => {
   const lay = (ground = geo.ground) => { clearTimeout(later); $("#land").style.transition = ""; land.ground = ground; $("#land").style.transform = ""; land.size(geo.W, geo.H, { scale: geo.land, ground }); };
   function resize() {
     lay();
-    if (cur && cur.lanes) { cur.host.remove(); cur = Intro(); cur.t0 = -1e5; } else if (cur) { const p = state, n = cur.name; cur.host.remove(); cur = make(n); state = p; }
+    if (cur && cur.lanes) { cur.host.remove(); cur = Intro(state.names); cur.t0 = -1e5; } else if (cur) { const p = state, n = cur.name; cur.host.remove(); cur = make(n); state = p; }
     if (old) { old.host.remove(); old = null; } way = 0; runner.svg.style.display = "none"; if (cur) { cur.pen.show(true); hold(cur, true); } paint(performance.now() / 1000);
   }
 
@@ -72,7 +72,7 @@ const Stage = (() => {
   function curve(R, H, wide) { // out of a straight line, round a bend, back round the other one. Fits height and width
     const make = turn => { const B = R * turn, b = walk(0, 0, 0, [[B, turn]]).at(-1), L = max(0, (H - 2 * b.y) / sin(turn)); return [[B, turn], [L, 0], [B, -turn]]; }, box = p => { const w = walk(0, 0, 0, p), xs = w.map(q => q.x); return { lo: min(...xs), hi: max(...xs), end: w.at(-1) }; };
     let best = null; for (let d = 100; d < 173; d += 2) { const p = make(d * PI / 180), b = box(p), off = abs(b.hi - b.lo - wide); if (!best || off < best.off) best = { p, b, off }; } return best; }
-  function Intro() {
+  function Intro(names = []) {
     const { W, H, side, ground, x: bx, w: bw, y: by } = geo, host = document.createElement("div"), cv = document.createElement("canvas"); host.className = "scene"; host.append(cv); $("#pen").append(host);
     const small = !side, top0 = small ? round(W * .3) + 14 : H * .045, lane = small ? clamp(min((ground - top0) / 24, W / 26), 7, geo.tab ? 27 : 18) : clamp(min(H / 31, W / 56), 9, 32), gap = max(2, lane * .16), wide = 7 * lane + 6 * gap, hw = wide / 2, foot = lane * .5;
     const x0 = small ? (geo.tab ? 74 : 50) : bx + clamp(W * .036, 40, 62), y0 = top0 + hw, y1 = ground + foot - hw, R = hw * 1.18 + 4, edge = (small ? W - 12 : W * .74) - hw, left = small ? 12 + hw : bx + bw + 26 + hw, c = curve(R, y1 - y0, max(20, edge - left)), xa = edge - c.b.hi, rest = small ? W - lane * 5.4 : W * .885;
@@ -82,7 +82,7 @@ const Stage = (() => {
     const size = wide * (small ? 1.5 : 1.42), pen = Penguin(host, { size }), me = { host, pen, name: "hello", lanes: true, t0: 0, base: "", x1: rest, y1: ground, k1: 1, x: rest, y: ground, size };
     pen.svg.style.transformOrigin = `${pen.x}px ${pen.y}px`; let drawn = -1;
     const tag = document.createElement("div"); tag.className = "days"; host.append(tag); const f = max(small ? 11 : 0, lane * .8);
-    tag.innerHTML = order.map((k, i) => `<b style="top:${(y0 - hw + i * (lane + gap)).toFixed(1)}px;width:${x0 - 9}px;font-size:${f}px;line-height:${lane}px">${DAY[k]}</b>`).join("") + [0, 1, 2, 3, 4, 5, 6].map(i => `<i style="top:${(y0 - hw + i * (lane + gap) + lane * .06).toFixed(1)}px;left:${x0 + lane * (small ? .5 : 1.4)}px;height:${(lane * .88).toFixed(1)}px;font-size:${max(6.5, lane * .56).toFixed(1)}px;--i:${i}">Korean 7:30</i>`).join("");
+    tag.innerHTML = order.map((k, i) => `<b style="top:${(y0 - hw + i * (lane + gap)).toFixed(1)}px;width:${x0 - 9}px;font-size:${f}px;line-height:${lane}px">${DAY[k]}</b>`).join("") + [0, 1, 2, 3, 4, 5, 6].map(i => `<i${order[i] % 5 === 1 ? ' class="w"' : ""} style="top:${(y0 - hw + i * (lane + gap)).toFixed(1)}px;left:${x0 + lane * (small ? .5 : .8)}px;font-size:${max(8, lane * .78).toFixed(1)}px;line-height:${lane}px;--i:${i}">${names[order[i]] || ""}</i>`).join("");
     me.draw = (t, s) => {
       if (!me.t0) me.t0 = t; const u = calm.matches ? 9 : t - me.t0, k = u / 2.1, head = len * (k >= 1 ? 1 : k < .1 ? k * k * 5 * .9 : clamp(.045 + (k - .1) * 1.0611)), tail = s.tail ? len * soft(s.tail) : 0, q = at(head), stand = soft((u - 1.95) / .45);
       if (head !== drawn || tail) { drawn = tail ? -1 : head; g.clearRect(0, 0, W, H); const a = at(tail).i; E.forEach((e, i) => { g.beginPath(); g.moveTo(e[a][0], e[a][1]); for (let j = a + 1; j <= q.i; j++) g.lineTo(e[j][0], e[j][1]); const o = -hw + i * (lane + gap), n = [-sin(q.a), cos(q.a)]; g.lineTo(q.x + n[0] * o, q.y + n[1] * o); g.lineTo(q.x + n[0] * (o + lane), q.y + n[1] * (o + lane)); for (let j = q.i; j >= a; j--) g.lineTo(e[j][2], e[j][3]); g.closePath(); g.fillStyle = LANES[order[i]]; g.fill(); }); }
@@ -97,7 +97,7 @@ const Stage = (() => {
   function make(name) { const p = spot(name), k = geo.k, host = document.createElement("div"); host.className = "scene"; $("#pen").append(host); const s = Scene(host, name, { size: p.size }); s.pen.svg.style.transform = `translate(${(p.x - s.pen.x).toFixed(1)}px,${(p.y - s.pen.y).toFixed(1)}px)`; const hands = [...host.querySelectorAll("[data-thing], .hand")].filter(n => name === "juggle" || n.matches(".hand") || HAND.includes(n.dataset.thing)); return { host, name, k, base: "", x1: p.x, y1: p.y, k1: 1, pen: s.pen, hands, x: p.x, y: p.y, size: p.size, draw: (t, o) => { s.draw(t, o); return false; } }; }
   function show(name, params = {}, d = 1) {
     if (cur && cur.name === name) { state = { ...params }; tweens = {}; settle(); if (calm.matches) paint(performance.now() / 1000); return; }
-    if (old) old.host.remove(); old = cur; cur = name === "hello" ? Intro() : make(name); was = state; state = { ...params }; tweens = {}; dir = d;
+    if (old) old.host.remove(); old = cur; cur = name === "hello" ? Intro(params.names) : make(name); was = state; state = { ...params }; tweens = {}; dir = d;
     if (!old || calm.matches) { if (old) old.host.remove(); old = null; if (land.ground !== geo.ground) lay(); paint(performance.now() / 1000); return; }
     clearTimeout(later); $("#land").style.transition = old.host.style.transition = ""; start = { x: old.x1, y: old.y1, size: old.size * old.k1 }; from = way ? cam : goal; goal = from + d * max(geo.W * (geo.side ? .72 : 1.05), 460); way = 1; t0 = performance.now(); old.pen.show(false); cur.pen.show(false); hold(old, false); hold(cur, false); runner.svg.style.display = ""; cur.host.style.transform = `translateX(${d * 3000}px)`;
   }
