@@ -25,7 +25,7 @@ const Stage = (() => {
     kind = k; need = high; const W = innerWidth, H = innerHeight, side = W >= 1000 && W > H * .9 || W >= 640 && W > H * 1.25, low = H < 560, tab = !side && W >= 640 && H >= 860, css = (n, v) => document.documentElement.style.setProperty(n, round(v) + "px"); let x, y, w, h, zone, ground, size;
     if (side) {
       const bar = low ? 52 : 84, foot = low ? 16 : clamp(H * .05, 30, 60), left = low ? 18 : clamp(W * .1, 116, 196), room = H - bar - foot;
-      if (k === "poster") { w = clamp(W * .31, low ? 330 : 380, 470); h = low ? 214 : clamp(H * .39, 326, 362); x = low ? 18 : clamp(W * .05, 48, 110); y = H - foot - h; }
+      if (k === "poster") { w = clamp(W * .31, low ? 330 : 380, 470); h = low ? 228 : clamp(H * .39, 326, 362); x = low ? 18 : clamp(W * .05, 48, 110); y = H - foot - h; }
       else if (k === "wide") { x = left; w = min(1240, W - left - clamp(W * .18, low ? 120 : 176, 350)); h = min(room, 780); }
       else { x = left; w = low ? clamp(W * .58, 380, 620) : clamp(W * .47, 560, 760); h = min(room, 690); }
       if (k !== "poster") { y = bar + (room + h) / 2; if (need) h = clamp(need, 200, h); y -= h; } // the lower edge stays where it is, so the buttons don't move
