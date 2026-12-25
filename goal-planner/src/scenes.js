@@ -27,7 +27,7 @@ const Scene = (() => {
   /* He blinks every few seconds, never in step with anything else. */
   const lids = (t, o = 0) => { const u = (t + o) % 3.7; return u < .16 ? sin(u / .16 * PI) : 0; };
   const tilt = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / PI;
-  const LINES = "http://www.w3.org/2000/svg", path = (to, stroke, w) => { const n = document.createElementNS(LINES, "path"); n.setAttribute("fill", "none"); n.setAttribute("stroke", stroke); n.setAttribute("stroke-width", w); n.setAttribute("stroke-linecap", "round"); to.appendChild(n); return n; };
+  const LINES = "http://www.w3.org/2000/svg", path = (to, stroke, w) => { const n = document.createElementNS(LINES, "path"); n.setAttribute("fill", "none"); n.setAttribute("stroke", stroke); n.setAttribute("stroke-width", w); n.setAttribute("stroke-linecap", "round"); n.setAttribute("class", "hand"); to.appendChild(n); return n; };
 
   const S = {
     wave: pen => (t, { hello = 1 } = {}) => pen.draw({ wave: hello, phase: t * 1.15, blink: lids(t), talk: hello * .55 * (sin(t * 5) > .2 ? 1 : .25), t, wind: .12 }),
@@ -94,7 +94,7 @@ const Scene = (() => {
 
     knit: pen => {
       Ice.put(pen.back, "stool").at(-4, 6, 0, 1.12, .9); const bask = Ice.put(pen.back, "basket").at(-300, 12, 0, 1), balls = Ice.wrap(document.createElementNS(LINES, "g")); pen.back.insertBefore(balls, bask); ["#319156", "#ffce00", "#ff6ea3", "#4d92df"].forEach((c, i) => Ice.put(balls, "yarn", c).at(-368 + i * 45, -78 - (i % 2) * 22, i * 30, .92));
-      const strip = Ice.wrap(document.createElementNS(LINES, "g")); pen.front.appendChild(strip); const pins = Ice.put(pen.front, "needles"), a = pins.sub("needleA"), b = pins.sub("needleB"); let had = "";
+      const strip = Ice.wrap(document.createElementNS(LINES, "g")); strip.setAttribute("class", "hand"); pen.front.appendChild(strip); const pins = Ice.put(pen.front, "needles"), a = pins.sub("needleA"), b = pins.sub("needleB"); let had = "";
       return (t, { rows = [], pace = 1 } = {}) => {
         const s = sin(t * 7 * pace), c = cos(t * 7 * pace);
         pen.draw({ perch: 1, knit: 1, aim: { la: 5 * s, ra: -8 + 5 * c, rb: 6 }, look: [.55, .95], blink: lids(t, 2), t, wind: 0 }); const m = [(pen.left[0] + pen.right[0]) / 2 + 16, (pen.left[1] + pen.right[1]) / 2 - 8]; pins.at(m[0], m[1], -2, 1.24); a.setAttribute("transform", `rotate(${(5 * s).toFixed(1)})`); b.setAttribute("transform", `rotate(${(5 * c).toFixed(1)})`);

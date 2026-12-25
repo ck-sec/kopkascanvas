@@ -14,6 +14,8 @@ const Stage = (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), WALK = 1000;
   /* How far each scene reaches to the left and right of him, in his units */
   const REACH = { wave: [-290, 400], fish: [-345, 590], flag: [-300, 640], read: [-290, 340], scope: [-310, 500], clock: [-290, 570], mug: [-290, 480], stack: [-300, 730], knit: [-430, 330], trophy: [-420, 420], slip: [-300, 420], sleep: [-330, 460], juggle: [-460, 520], robot: [-290, 660], phone: [-290, 480], chest: [-300, 340] };
+  /* What he holds or wears is only there while he is. The things on the ground stay. */
+  const HAND = ["rod", "bobber", "scope", "mug", "cover", "book", "needles", "trophy", "cap", "zzz", "phone", "bubble"], hold = (s, on) => { if (s.hands) s.hands.forEach(n => { n.style.opacity = on ? "" : 0; }); };
   const TALL = { trophy: 1130, juggle: 1010, flag: 960, sleep: 620 };
   let land, scarf, runner, hung = "", geo = {}, kind = "poster", need = 0, cur = null, old = null, cam = 0, from = 0, goal = 0, t0 = 0, way = 0, state = {}, was = {}, tweens = {}, shown = 0, dir = 1, start = null;
 
@@ -47,7 +49,7 @@ const Stage = (() => {
   function resize() {
     lay();
     if (cur && cur.lanes) { cur.host.remove(); cur = Intro(); cur.t0 = -1e5; } else if (cur) { const p = state, n = cur.name; cur.host.remove(); cur = make(n); state = p; }
-    if (old) { old.host.remove(); old = null; } way = 0; runner.svg.style.display = "none"; if (cur) cur.pen.show(true); paint(performance.now() / 1000);
+    if (old) { old.host.remove(); old = null; } way = 0; runner.svg.style.display = "none"; if (cur) { cur.pen.show(true); hold(cur, true); } paint(performance.now() / 1000);
   }
 
   /* ---------- the first picture: seven lanes, once ---------- */
@@ -82,12 +84,12 @@ const Stage = (() => {
   }
 
   /* ---------- scenes ---------- */
-  function make(name) { const p = spot(name), k = geo.k, host = document.createElement("div"); host.className = "scene"; $("#pen").append(host); const s = Scene(host, name, { size: p.size }); s.pen.svg.style.transform = `translate(${(p.x - s.pen.x).toFixed(1)}px,${(p.y - s.pen.y).toFixed(1)}px)`; return { host, name, k, base: "", x1: p.x, y1: p.y, k1: 1, pen: s.pen, x: p.x, y: p.y, size: p.size, draw: (t, o) => { s.draw(t, o); return false; } }; }
+  function make(name) { const p = spot(name), k = geo.k, host = document.createElement("div"); host.className = "scene"; $("#pen").append(host); const s = Scene(host, name, { size: p.size }); s.pen.svg.style.transform = `translate(${(p.x - s.pen.x).toFixed(1)}px,${(p.y - s.pen.y).toFixed(1)}px)`; const hands = [...host.querySelectorAll("[data-thing], .hand")].filter(n => name === "juggle" || n.matches(".hand") || HAND.includes(n.dataset.thing)); return { host, name, k, base: "", x1: p.x, y1: p.y, k1: 1, pen: s.pen, hands, x: p.x, y: p.y, size: p.size, draw: (t, o) => { s.draw(t, o); return false; } }; }
   function show(name, params = {}, d = 1) {
     if (cur && cur.name === name) { state = { ...params }; tweens = {}; settle(); if (calm.matches) paint(performance.now() / 1000); return; }
     if (old) old.host.remove(); old = cur; cur = name === "hello" ? Intro() : make(name); was = state; state = { ...params }; tweens = {}; dir = d;
     if (!old || calm.matches) { if (old) old.host.remove(); old = null; if (land.ground !== geo.ground) lay(); paint(performance.now() / 1000); return; }
-    clearTimeout(later); $("#land").style.transition = old.host.style.transition = ""; start = { x: old.x1, y: old.y1, size: old.size * old.k1 }; from = way ? cam : goal; goal = from + d * max(geo.W * (geo.side ? .72 : 1.05), 460); way = 1; t0 = performance.now(); old.pen.show(false); cur.pen.show(false); runner.svg.style.display = ""; cur.host.style.transform = `translateX(${d * 3000}px)`;
+    clearTimeout(later); $("#land").style.transition = old.host.style.transition = ""; start = { x: old.x1, y: old.y1, size: old.size * old.k1 }; from = way ? cam : goal; goal = from + d * max(geo.W * (geo.side ? .72 : 1.05), 460); way = 1; t0 = performance.now(); old.pen.show(false); cur.pen.show(false); hold(old, false); hold(cur, false); runner.svg.style.display = ""; cur.host.style.transform = `translateX(${d * 3000}px)`;
   }
   const set = p => { Object.assign(state, p); if (calm.matches) paint(performance.now() / 1000); };
   const play = (key, ms, p = {}, end = 1, then) => { Object.assign(state, p); if (calm.matches) { state[key] = end; paint(performance.now() / 1000); if (then) then(); return; } tweens[key] = { t0: performance.now() + (way ? max(0, WALK - (performance.now() - t0)) : 0), ms, end, then }; state[key] = 0; };
@@ -100,7 +102,7 @@ const Stage = (() => {
       const level = mix(start.y, cur.y, e), rise = y => (level - y).toFixed(1); $("#land").style.transform = `translateY(${rise(land.ground)}px)`;
       if (old) { old.host.style.transform = `translate(${(from - cam).toFixed(1)}px,${rise(start.y)}px) ${old.base}`; old.draw(t, old.lanes ? { tail: u * 1.25 } : was); } cur.host.style.transform = `translate(${(goal - cam).toFixed(1)}px,${rise(cur.y)}px)`;
       const k = mix(start.size, cur.size, soft(u)) / 300, x = mix(start.x, cur.x, soft(u)), y = level, pace = soft(min(u * 6, (1 - u) * 5)); runner.draw({ run: pace, phase: (cam - from) / (runner.stride * k) * dir * .8, dir, wind: pace, t, blink: 0 }); runner.svg.style.transform = `translate(${(x - runner.x).toFixed(1)}px,${(y - runner.y).toFixed(1)}px) scale(${k.toFixed(3)})`;
-      if (u >= 1) { way = 0; if (old) old.host.remove(); old = null; cur.pen.show(true); runner.svg.style.display = "none"; cur.host.style.transform = cur.base; if (land.ground !== cur.y) lay(cur.y); if (cur.y !== geo.ground) settle(); }
+      if (u >= 1) { way = 0; if (old) old.host.remove(); old = null; cur.pen.show(true); hold(cur, true); runner.svg.style.display = "none"; cur.host.style.transform = cur.base; if (land.ground !== cur.y) lay(cur.y); if (cur.y !== geo.ground) settle(); }
     }
     if (cur && cur.draw(t, state)) busy = true; if (scarf) scarf.draw(t); return busy;
   }

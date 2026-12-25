@@ -25,6 +25,7 @@ ul, ol { list-style: none; }
 .gridpaper { position: absolute; inset: -70px; background-image: linear-gradient(var(--rule) 2px, transparent 2px), linear-gradient(90deg, var(--rule) 2px, transparent 2px); }
 #scarf { position: absolute; top: 0; }
 .scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; } .scene > canvas, .scene > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.scene [data-thing], .scene .hand { transition: opacity .16s; }
 .scene.hop { animation: hop .62s cubic-bezier(.3, 0, .5, 1); } @keyframes hop { 28% { translate: 0 -38px; } 52% { translate: 0 0; } 70% { translate: 0 -12px; } }
 #snow svg { position: absolute; top: -60px; color: #fff; filter: drop-shadow(0 1px 0 #9cc4f3); animation: fall var(--s) linear infinite; animation-delay: var(--d); }
 @keyframes fall { to { transform: translate(var(--w), calc(100vh + 120px)) rotate(210deg); } }

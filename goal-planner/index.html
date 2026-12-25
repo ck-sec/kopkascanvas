@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xhpTQYxbvcmBAELIESmM+P80o1YDBZZm9bm/v71Q1CQ='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-XaC9bYS0bFhG1H2e0LrpuuLvgqAXX5y7VAzy/aAIjEk='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Goal Planner 2027 · Christoph Kopka</title>
 <meta name="description" content="A free goal planner that works offline and keeps your goals on your own device. Collect ideas, choose one main goal, plan your week and look back.">
 <meta name="author" content="Christoph Kopka">
@@ -48,6 +48,7 @@ ul, ol { list-style: none; }
 .gridpaper { position: absolute; inset: -70px; background-image: linear-gradient(var(--rule) 2px, transparent 2px), linear-gradient(90deg, var(--rule) 2px, transparent 2px); }
 #scarf { position: absolute; top: 0; }
 .scene { position: absolute; left: 0; top: 0; transform-origin: 0 0; } .scene > canvas, .scene > svg { position: absolute; left: 0; top: 0; overflow: visible; }
+.scene [data-thing], .scene .hand { transition: opacity .16s; }
 .scene.hop { animation: hop .62s cubic-bezier(.3, 0, .5, 1); } @keyframes hop { 28% { translate: 0 -38px; } 52% { translate: 0 0; } 70% { translate: 0 -12px; } }
 #snow svg { position: absolute; top: -60px; color: #fff; filter: drop-shadow(0 1px 0 #9cc4f3); animation: fall var(--s) linear infinite; animation-delay: var(--d); }
 @keyframes fall { to { transform: translate(var(--w), calc(100vh + 120px)) rotate(210deg); } }
@@ -1102,7 +1103,7 @@ const Scene = (() => {
   /* He blinks every few seconds, never in step with anything else. */
   const lids = (t, o = 0) => { const u = (t + o) % 3.7; return u < .16 ? sin(u / .16 * PI) : 0; };
   const tilt = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / PI;
-  const LINES = "http://www.w3.org/2000/svg", path = (to, stroke, w) => { const n = document.createElementNS(LINES, "path"); n.setAttribute("fill", "none"); n.setAttribute("stroke", stroke); n.setAttribute("stroke-width", w); n.setAttribute("stroke-linecap", "round"); to.appendChild(n); return n; };
+  const LINES = "http://www.w3.org/2000/svg", path = (to, stroke, w) => { const n = document.createElementNS(LINES, "path"); n.setAttribute("fill", "none"); n.setAttribute("stroke", stroke); n.setAttribute("stroke-width", w); n.setAttribute("stroke-linecap", "round"); n.setAttribute("class", "hand"); to.appendChild(n); return n; };
 
   const S = {
     wave: pen => (t, { hello = 1 } = {}) => pen.draw({ wave: hello, phase: t * 1.15, blink: lids(t), talk: hello * .55 * (sin(t * 5) > .2 ? 1 : .25), t, wind: .12 }),
@@ -1169,7 +1170,7 @@ const Scene = (() => {
 
     knit: pen => {
       Ice.put(pen.back, "stool").at(-4, 6, 0, 1.12, .9); const bask = Ice.put(pen.back, "basket").at(-300, 12, 0, 1), balls = Ice.wrap(document.createElementNS(LINES, "g")); pen.back.insertBefore(balls, bask); ["#319156", "#ffce00", "#ff6ea3", "#4d92df"].forEach((c, i) => Ice.put(balls, "yarn", c).at(-368 + i * 45, -78 - (i % 2) * 22, i * 30, .92));
-      const strip = Ice.wrap(document.createElementNS(LINES, "g")); pen.front.appendChild(strip); const pins = Ice.put(pen.front, "needles"), a = pins.sub("needleA"), b = pins.sub("needleB"); let had = "";
+      const strip = Ice.wrap(document.createElementNS(LINES, "g")); strip.setAttribute("class", "hand"); pen.front.appendChild(strip); const pins = Ice.put(pen.front, "needles"), a = pins.sub("needleA"), b = pins.sub("needleB"); let had = "";
       return (t, { rows = [], pace = 1 } = {}) => {
         const s = sin(t * 7 * pace), c = cos(t * 7 * pace);
         pen.draw({ perch: 1, knit: 1, aim: { la: 5 * s, ra: -8 + 5 * c, rb: 6 }, look: [.55, .95], blink: lids(t, 2), t, wind: 0 }); const m = [(pen.left[0] + pen.right[0]) / 2 + 16, (pen.left[1] + pen.right[1]) / 2 - 8]; pins.at(m[0], m[1], -2, 1.24); a.setAttribute("transform", `rotate(${(5 * s).toFixed(1)})`); b.setAttribute("transform", `rotate(${(5 * c).toFixed(1)})`);
@@ -1336,6 +1337,8 @@ const Stage = (() => {
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), WALK = 1000;
   /* How far each scene reaches to the left and right of him, in his units */
   const REACH = { wave: [-290, 400], fish: [-345, 590], flag: [-300, 640], read: [-290, 340], scope: [-310, 500], clock: [-290, 570], mug: [-290, 480], stack: [-300, 730], knit: [-430, 330], trophy: [-420, 420], slip: [-300, 420], sleep: [-330, 460], juggle: [-460, 520], robot: [-290, 660], phone: [-290, 480], chest: [-300, 340] };
+  /* What he holds or wears is only there while he is. The things on the ground stay. */
+  const HAND = ["rod", "bobber", "scope", "mug", "cover", "book", "needles", "trophy", "cap", "zzz", "phone", "bubble"], hold = (s, on) => { if (s.hands) s.hands.forEach(n => { n.style.opacity = on ? "" : 0; }); };
   const TALL = { trophy: 1130, juggle: 1010, flag: 960, sleep: 620 };
   let land, scarf, runner, hung = "", geo = {}, kind = "poster", need = 0, cur = null, old = null, cam = 0, from = 0, goal = 0, t0 = 0, way = 0, state = {}, was = {}, tweens = {}, shown = 0, dir = 1, start = null;
 
@@ -1369,7 +1372,7 @@ const Stage = (() => {
   function resize() {
     lay();
     if (cur && cur.lanes) { cur.host.remove(); cur = Intro(); cur.t0 = -1e5; } else if (cur) { const p = state, n = cur.name; cur.host.remove(); cur = make(n); state = p; }
-    if (old) { old.host.remove(); old = null; } way = 0; runner.svg.style.display = "none"; if (cur) cur.pen.show(true); paint(performance.now() / 1000);
+    if (old) { old.host.remove(); old = null; } way = 0; runner.svg.style.display = "none"; if (cur) { cur.pen.show(true); hold(cur, true); } paint(performance.now() / 1000);
   }
 
   /* ---------- the first picture: seven lanes, once ---------- */
@@ -1404,12 +1407,12 @@ const Stage = (() => {
   }
 
   /* ---------- scenes ---------- */
-  function make(name) { const p = spot(name), k = geo.k, host = document.createElement("div"); host.className = "scene"; $("#pen").append(host); const s = Scene(host, name, { size: p.size }); s.pen.svg.style.transform = `translate(${(p.x - s.pen.x).toFixed(1)}px,${(p.y - s.pen.y).toFixed(1)}px)`; return { host, name, k, base: "", x1: p.x, y1: p.y, k1: 1, pen: s.pen, x: p.x, y: p.y, size: p.size, draw: (t, o) => { s.draw(t, o); return false; } }; }
+  function make(name) { const p = spot(name), k = geo.k, host = document.createElement("div"); host.className = "scene"; $("#pen").append(host); const s = Scene(host, name, { size: p.size }); s.pen.svg.style.transform = `translate(${(p.x - s.pen.x).toFixed(1)}px,${(p.y - s.pen.y).toFixed(1)}px)`; const hands = [...host.querySelectorAll("[data-thing], .hand")].filter(n => name === "juggle" || n.matches(".hand") || HAND.includes(n.dataset.thing)); return { host, name, k, base: "", x1: p.x, y1: p.y, k1: 1, pen: s.pen, hands, x: p.x, y: p.y, size: p.size, draw: (t, o) => { s.draw(t, o); return false; } }; }
   function show(name, params = {}, d = 1) {
     if (cur && cur.name === name) { state = { ...params }; tweens = {}; settle(); if (calm.matches) paint(performance.now() / 1000); return; }
     if (old) old.host.remove(); old = cur; cur = name === "hello" ? Intro() : make(name); was = state; state = { ...params }; tweens = {}; dir = d;
     if (!old || calm.matches) { if (old) old.host.remove(); old = null; if (land.ground !== geo.ground) lay(); paint(performance.now() / 1000); return; }
-    clearTimeout(later); $("#land").style.transition = old.host.style.transition = ""; start = { x: old.x1, y: old.y1, size: old.size * old.k1 }; from = way ? cam : goal; goal = from + d * max(geo.W * (geo.side ? .72 : 1.05), 460); way = 1; t0 = performance.now(); old.pen.show(false); cur.pen.show(false); runner.svg.style.display = ""; cur.host.style.transform = `translateX(${d * 3000}px)`;
+    clearTimeout(later); $("#land").style.transition = old.host.style.transition = ""; start = { x: old.x1, y: old.y1, size: old.size * old.k1 }; from = way ? cam : goal; goal = from + d * max(geo.W * (geo.side ? .72 : 1.05), 460); way = 1; t0 = performance.now(); old.pen.show(false); cur.pen.show(false); hold(old, false); hold(cur, false); runner.svg.style.display = ""; cur.host.style.transform = `translateX(${d * 3000}px)`;
   }
   const set = p => { Object.assign(state, p); if (calm.matches) paint(performance.now() / 1000); };
   const play = (key, ms, p = {}, end = 1, then) => { Object.assign(state, p); if (calm.matches) { state[key] = end; paint(performance.now() / 1000); if (then) then(); return; } tweens[key] = { t0: performance.now() + (way ? max(0, WALK - (performance.now() - t0)) : 0), ms, end, then }; state[key] = 0; };
@@ -1422,7 +1425,7 @@ const Stage = (() => {
       const level = mix(start.y, cur.y, e), rise = y => (level - y).toFixed(1); $("#land").style.transform = `translateY(${rise(land.ground)}px)`;
       if (old) { old.host.style.transform = `translate(${(from - cam).toFixed(1)}px,${rise(start.y)}px) ${old.base}`; old.draw(t, old.lanes ? { tail: u * 1.25 } : was); } cur.host.style.transform = `translate(${(goal - cam).toFixed(1)}px,${rise(cur.y)}px)`;
       const k = mix(start.size, cur.size, soft(u)) / 300, x = mix(start.x, cur.x, soft(u)), y = level, pace = soft(min(u * 6, (1 - u) * 5)); runner.draw({ run: pace, phase: (cam - from) / (runner.stride * k) * dir * .8, dir, wind: pace, t, blink: 0 }); runner.svg.style.transform = `translate(${(x - runner.x).toFixed(1)}px,${(y - runner.y).toFixed(1)}px) scale(${k.toFixed(3)})`;
-      if (u >= 1) { way = 0; if (old) old.host.remove(); old = null; cur.pen.show(true); runner.svg.style.display = "none"; cur.host.style.transform = cur.base; if (land.ground !== cur.y) lay(cur.y); if (cur.y !== geo.ground) settle(); }
+      if (u >= 1) { way = 0; if (old) old.host.remove(); old = null; cur.pen.show(true); hold(cur, true); runner.svg.style.display = "none"; cur.host.style.transform = cur.base; if (land.ground !== cur.y) lay(cur.y); if (cur.y !== geo.ground) settle(); }
     }
     if (cur && cur.draw(t, state)) busy = true; if (scarf) scarf.draw(t); return busy;
   }
