@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WIP3NVKdCU+6ln/uBWnROzJlviPjI6R/uVo1XQX0pXw='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AEpYg11WMYEC3sGdOnsRFFP4/7dGIrKFN53VHfd8huc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Goal Planner 2027 · Christoph Kopka</title>
 <meta name="description" content="A free goal planner that works offline and keeps your goals on your own device. Collect ideas, choose one main goal, plan your week and look back.">
 <meta name="author" content="Christoph Kopka">
@@ -478,7 +478,7 @@ function load() { try { const t = localStorage.getItem(KEY); return clean(t ? JS
 let S = load();
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); canStore = true; } catch { canStore = false; }
-  if (!core.asked && typeof navigator === "object" && navigator.storage && navigator.storage.persist) { core.asked = true; navigator.storage.persist().catch(() => {}); } // so the browser doesn't clear it when space runs out
+  if (!core.asked && S.goals.length && typeof navigator === "object" && navigator.storage && navigator.storage.persist) { core.asked = true; navigator.storage.persist().catch(() => {}); } // so the browser doesn't clear it when space runs out. Firefox asks the person, so not before there is a goal
   if (core.onsave) core.onsave(canStore);
   return canStore;
 }

@@ -110,7 +110,7 @@ function load() { try { const t = localStorage.getItem(KEY); return clean(t ? JS
 let S = load();
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); canStore = true; } catch { canStore = false; }
-  if (!core.asked && typeof navigator === "object" && navigator.storage && navigator.storage.persist) { core.asked = true; navigator.storage.persist().catch(() => {}); } // so the browser doesn't clear it when space runs out
+  if (!core.asked && S.goals.length && typeof navigator === "object" && navigator.storage && navigator.storage.persist) { core.asked = true; navigator.storage.persist().catch(() => {}); } // so the browser doesn't clear it when space runs out. Firefox asks the person, so not before there is a goal
   if (core.onsave) core.onsave(canStore);
   return canStore;
 }

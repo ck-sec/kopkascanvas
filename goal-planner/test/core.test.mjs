@@ -47,7 +47,7 @@ test("a full or blocked storage and a damaged entry don't stop the planner", () 
   const bad = storage(); bad.setItem("goal-planner", '{"goals":[{"tit'); const q = planner("2027-01-06", { localStorage: bad, keep: true }); assert.equal(q.canStore, true); assert.equal(q.S.goals.length, 0);
 });
 test("asks the browser once to keep the data", () => {
-  let n = 0; const p = planner("2027-01-06", { navigator: { language: "en-US", storage: { persist: async () => { n++; } } } }); p.save(); p.save(); assert.equal(n, 1);
+  let n = 0; const p = planner("2027-01-06", { navigator: { language: "en-US", storage: { persist: async () => { n++; } } } }); p.save(); assert.equal(n, 0, "not before there is a goal, because Firefox shows a question"); goalIn(p, { title: "A" }); p.save(); p.save(); assert.equal(n, 1);
 });
 test("from October on the planner is about next year", () => {
   for (const [d, y] of [["2026-09-30", 2026], ["2026-10-01", 2027], ["2026-12-31", 2027], ["2027-01-01", 2027]]) assert.equal(planner(d).blank().year, y, d);
