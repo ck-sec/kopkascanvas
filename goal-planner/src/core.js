@@ -379,8 +379,8 @@ function addPlans(plans) {
   });
   S.started = true; return out;
 }
-const aiText = skill => { const a = S.areas.filter(x => x.name || x.steps.some(Boolean)).map(x => `- ${x.name || "No name yet"}: ${x.steps.filter(Boolean).join("; ") || "empty"}`), f = S.fixed.map(x => `- ${x.title}: ${daysText(x.days)}, ${x.time}, ${x.min} minutes`);
-  return str(skill, 1e5).trim() + `\n\n# My situation\n\nToday is ${now()}. I am planning ${S.year}.\n\nMy grid:\n${a.join("\n") || "- still empty"}\n\nFixed in my week:\n${f.join("\n") || "- nothing entered yet"}\n\nPlease start with step 1 now and ask me your first question.\n`; };
+const aiText = skill => { const m = mainGoal(), a = S.areas.filter(x => x.name || x.steps.some(Boolean)).map(x => `- ${x.name || "No name yet"}: ${x.steps.filter(Boolean).join("; ") || "empty"}`), f = S.fixed.map(x => `- ${x.title}: ${daysText(x.days)}, ${x.time}, ${x.min} minutes`);
+  return str(skill, 1e5).trim() + `\n\n# My situation\n\nToday is ${now()}. I am planning ${S.year}.\n\nMy grid:\n${a.join("\n") || "- still empty"}\n\nFixed in my week:\n${f.join("\n") || "- nothing entered yet"}\n\n${m ? `My main goal for the next three months: ${m.title}\n${[m.measure && "What I want to be able to do: " + m.measure, m.by && "By: " + m.by, whenText(m) && "When: " + whenText(m), m.if && m.then && `If ${m.if}, then ${m.then}.`].filter(Boolean).map(x => `- ${x}\n`).join("")}\nI have already chosen it. Please skip step 1, start with step 2 for this goal and ask me your first question.` : "Please start with step 1 now and ask me your first question."}\n`; };
 
 /* ---------- files ---------- */
 const b64 = b => { let s = ""; new Uint8Array(b).forEach(c => { s += String.fromCharCode(c); }); return btoa(s); }, unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));

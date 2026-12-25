@@ -10,6 +10,14 @@
      dir                     1 looks right, -1 left; values in between turn him like a sheet of paper
      look                    [x, y] from -1 to 1, y down · blink 0 to 1 = eyes closed · squash .9 = flat and wide, 1.1 = tall
      wind, t                 the end of the scarf: 0 hangs, 1 flies behind him; t = seconds, for its waves
+     joy, talk               0 to 1: happy closed eyes, open beak
+     sit, perch, hold, lift, push, read, knit, scope, think, fall, down   0 to 1, how much of that pose, see POSES
+     aim                     { la, lb, ra, rb, hr, br ... } added on top of any pose: that is how the wings knit, fish or juggle
+     move                    [x, y] moves him away from the things around him, for example onto a podium
+
+   Things he uses go into three groups of the same picture, in its units: pen.back is behind him, pen.held is in front of his
+   belly and under his near wing, pen.front is in front of everything. After draw(), pen.left and pen.right are the places [x, y]
+   of the tips of his near and his far wing. pen.show(false) hides him, but not his things.
 
    Where he stands: the point (0, 0) of the viewBox is on the ground, between his feet. In px, measured from the top
    left corner of the svg, that is pen.x and pen.y. So this puts his feet on a lane at X, Y:
@@ -84,14 +92,14 @@ function Penguin(host, { size = 160 } = {}) {
   const curve = (pts, fn) => { let s = ""; for (let i = 0; i < pts.length; i += 2) { const p = fn ? fn(pts[i], pts[i + 1]) : [pts[i], pts[i + 1]]; s += (i ? i % 6 === 2 ? "C" : " " : "M") + f1(p[0]) + " " + f1(p[1]); } return s + "Z"; };
   const pt = p => f1(p[0]) + " " + f1(p[1]);
   const poly = P => P.length ? "M" + P.map(p => f1(p[0]) + " " + f1(p[1])).join("L") + "Z" : "";
-  const wingR = part("wing-right", BLUE), shadeR = part("wing-right", NAVY), footR = part("foot-right", ORANGE), footL = part("foot-left", ORANGE);
-  const bodyG = add(root, "g", {}), body = part("body", BLUE, bodyG), belly = part("belly", WHITE, bodyG), shadeL = part("wing-left", NAVY), wingL = part("wing-left", BLUE);
+  const back = add(root, "g", {}), wingR = part("wing-right", BLUE), shadeR = part("wing-right", NAVY), footR = part("foot-right", ORANGE), footL = part("foot-left", ORANGE);
+  const bodyG = add(root, "g", {}), body = part("body", BLUE, bodyG), belly = part("belly", WHITE, bodyG), shadeL = part("wing-left", NAVY), heldLow = add(root, "g", {}), wingL = part("wing-left", BLUE), heldHigh = add(root, "g", {});
   const nape = part("scarf", RED), headG = add(root, "g", {}), head = part("head", BLUE, headG), end = part("scarf-end", RED), fold = part("scarf-end", DARK), wrap = part("scarf", RED), faceG = add(root, "g", {});
   const z = size < 72 ? 1.18 : 1; // as a small marker he gets slightly bigger eyes
   /* white: middle x, y, half width, half height · pupil: distance from the middle x, y, half width, half height */
   const eyes = [[63, -515.6, 26.3 * z, 28 * z, 5.8, .5, 15.4 * z, 17.6 * z], [z > 1 ? 190 : 192.2, -514.2, 16.7 * z, 26.6 * z, 2.2, .9, 10 * z, 16.7 * z]].map((e, i) => { const g = add(faceG, "g", { "data-part": i ? "eye-right" : "eye-left" });
     return { e, white: add(g, "ellipse", { fill: WHITE }), pupil: add(g, "ellipse", { fill: INK }), lid: add(g, "path", { fill: BLUE }), lash: add(g, "path", { fill: "none", stroke: INK, "stroke-linecap": "round" }) }; });
-  const beak = part("beak", ORANGE, faceG);
+  const jaw = part("beak", "#e86800", faceG), mouth = part("beak", "#7d1a1c", faceG), beak = part("beak", ORANGE, faceG), front = add(root, "g", {});
   head.setAttribute("d", curve(HEAD)); beak.setAttribute("d", curve(BEAK));
   const WR = dots(WING_R, 6).slice(1), DIM = smooth(NEAR, 3, true), SL = dots(SHADE_L, 7), WLOW = dots(WING_L, 6, 4, 7).reverse();
 
@@ -104,6 +112,24 @@ function Penguin(host, { size = 160 } = {}) {
   /* On his belly and in the air the feet hang on the body, so there their places are given in the body's own space. */
   const SLIDE = { ...PIC, bx: -70, br: 78, bl: 1, hx: -20, hy: 0, hr: -82, sx: 0, sy: -12, sr: -34, lx: 97, ly: 8, la: -31, lb: -10, ld: 1, rx: -170, ry: -30, ra: 112, rb: 0, nx: 112, ny: -46, na: 96, np: 1, nh: 95, nv: -90, fx: 48, fy: -44, fa: 108, fp: 1, fh: 60, fv: -92 };
   const HOP = { ...PIC, by: -140, br: -3, bw: .96, bh: 1.05, hy: -6, la: 80, lb: 26, lx: -8, ly: -8, rx: 24, ry: -18, ra: -46, rb: 22, nx: -92, ny: 0, na: 106, np: 1, nh: -66, nv: -80, fx: 70, fy: 4, fa: 74, fp: 1, fh: 50, fv: -80, e: -62 };
+
+  /* The actions. The first group moves the whole figure, the second only wings and head, so one of each can be combined:
+     { perch: 1, read: 1 } = he sits on something and reads. Feet are given on the ground like in STAND. */
+  const POSES = {
+    sit:   { by: 4, br: -9, bh: .97, bw: 1.03, hr: 7, la: -40, lb: 10, ra: 66, nx: 96, ny: -34, na: -58, np: .75, nh: 40, nv: -78, fx: 196, fy: -38, fa: -52, fp: .7, fh: 120, fv: -84 },  // on the ground, feet in front
+    perch: { by: -92, br: -6, bh: .97, bw: 1.03, hr: 5, la: -34, lb: 10, ra: 62, nx: 100, ny: -66, na: 14, np: .25, nh: 62, nv: -84, fx: 190, fy: -76, fa: 4, fp: .15, fh: 134, fv: -92 },   // on something 120 high, feet hanging over the edge
+    push:  { bx: 14, br: 15, hr: -9, sr: -4, la: -142, lb: -14, lx: 66, ly: 34, ld: .1, ra: 22, rb: -26, rx: 8, ry: 10, nx: -150, ny: -56, na: 58, np: .4, nh: -104, nv: -112, fx: 44, fy: -43, fa: 0, fp: 0, fh: 34, fv: -100 }, // leans on something
+    fall:  { bx: -30, by: -46, br: -34, hr: 14, la: 74, lb: 22, ra: -58, rb: 18, rx: 18, ry: -14, nx: 128, ny: -118, na: -64, np: .9, nh: 30, nv: -70, fx: 226, fy: -150, fa: -50, fp: .85, fh: 118, fv: -80 }, // slips, the feet fly forward
+    down:  { bx: -56, by: 18, br: -46, hr: 34, sr: 6, la: 26, lb: 14, ra: 30, rb: 10, nx: 122, ny: -74, na: -84, np: 1, nh: 22, nv: -66, fx: 206, fy: -96, fa: -76, fp: 1, fh: 108, fv: -78 }, // sits there after the fall
+
+    hold:  { la: -30, lb: 8, ra: -6, rb: -18, rx: 6, ry: -4 },                                          // far wing in front of him, something in it
+    lift:  { hr: -3, la: 92, lb: 24, lx: -4, ly: -10, ra: -66, rb: 20, rx: 18, ry: -20 },               // both wings up
+    read:  { hr: 9, la: -118, lb: -16, lx: 44, ly: 34, ld: .1, ra: 78, rb: 30, rx: 0, ry: 6 },          // both wings in front of the belly
+    knit:  { hr: 10, la: -128, lb: -12, lx: 50, ly: 40, ld: .1, ra: 40, rb: 24, rx: 0, ry: 8 },
+    scope: { hr: -2, la: -30, lb: 8, ra: -44, rb: 16, rx: 18, ry: -44 },                                // something at his eye
+    think: { hr: -6, la: -40, lb: 8, ra: -74, rb: -58, rx: -2, ry: -14 }                                // far wing at his chin
+  };
+  const some = (a, b, w) => { const o = { ...a }; for (const q in b) o[q] = mix(a[q], b[q], w); return o; };
 
   const wave = (p, d = 0) => sin(TAU * (p - d)) + sin(TAU * d);        // starts at 0 like the picture; d = how late it follows
   const swing = (p, d = 0) => (cos(TAU * d) - cos(TAU * (p - d))) / 2; // 0 at phase 0, about 1 at phase .5
@@ -139,14 +165,17 @@ function Penguin(host, { size = 160 } = {}) {
   const lay = pts => turn(pts, MID[0] + SLIDE.bx, -209 * sin(SLIDE.br * RAD), -SLIDE.br).map((v, i) => v + MID[i % 2]), BODY_L = lay(LYING), BELLY_L = lay(LYING_BELLY);
   const WRAP_L = (() => { const p = NECK[0] + SLIDE.sx - MID[0], q = NECK[1] + SLIDE.sy - MID[1], c = cos(SLIDE.br * RAD), s = sin(SLIDE.br * RAD);
     return turn(LYING_WRAP, MID[0] + SLIDE.bx + p * c - q * s, -209 * s + p * s + q * c, -SLIDE.br - SLIDE.sr).map((v, i) => v + NECK[i % 2]); })();
-  let lies = -1, rim;
+  let lies = -1, rim; const own_ = [...root.children].filter(n => ![back, heldLow, heldHigh, front].includes(n));
   const last = {}, moved = (what, ...v) => { const o = last[what]; last[what] = v; return !o || v.some((x, i) => x !== o[i]); }; // saves the work for parts that stand still
-  const pen = { svg, x: -VB[0] * k, y: -VB[1] * k, w: VB[2] * k, h: VB[3] * k, stride: CYCLE * k };
-  pen.draw = ({ dir = 1, run = 0, phase = 0, slide = 0, hop = 0, wave: hi = 0, look = [0, 0], blink = 0, squash = 1, wind = 0, t = 0 } = {}) => {
+  const pen = { svg, root, show: v => own_.forEach(n => { n.style.display = v ? "" : "none"; }), back, held: heldLow, over: heldHigh, front, poses: Object.keys(POSES), left: [0, 0], right: [0, 0], x: -VB[0] * k, y: -VB[1] * k, w: VB[2] * k, h: VB[3] * k, stride: CYCLE * k };
+  pen.draw = ({ dir = 1, run = 0, phase = 0, slide = 0, hop = 0, wave: hi = 0, look = [0, 0], blink = 0, joy = 0, talk = 0, squash = 1, wind = 0, t = 0, aim, move, ...more } = {}) => {
     const p = ((phase % 1) + 1) % 1; run = clamp(run); slide = clamp(slide); hop = clamp(hop); hi = clamp(hi); wind = clamp(wind); blink = clamp(blink);
     const lx = clamp(look[0], -1), ly = clamp(look[1], -1);
-    const feet = blend(STAND, running(p), run), q = { ...blend(blend(feet, SLIDE, slide), HOP, hop) }; // stand > run > slide > hop > wave
+    let feet = { ...blend(STAND, running(p), run) }; for (const n in POSES) if (more[n]) feet = some(feet, POSES[n], clamp(more[n]));
+    const q = { ...blend(blend(feet, SLIDE, slide), HOP, hop) }; // stand > run > slide > hop > wave
     if (hi) { q.br -= 2 * hi; q.hr += 4 * hi; q.ra = mix(q.ra, -46 + 19 * sin(TAU * p), hi); q.rb = mix(q.rb, 12 + 22 * sin(TAU * (p - .14)), hi); q.rx = mix(q.rx, 28, hi); q.ry = mix(q.ry, -24, hi); }
+    if (aim) for (const n in aim) { q[n] += aim[n]; if (n in feet && /^[nf]/.test(n)) feet[n] += aim[n]; }
+    if (move) for (const n of ["b", "n", "f"]) { q[n + "x"] += move[0]; q[n + "y"] += move[1]; if (n !== "b") { feet[n + "x"] += move[0]; feet[n + "y"] += move[1]; } }
     set(root, "transform", `scale(${f3(dir / squash)} ${f3(squash)})`);
 
     /* body: turned round its middle. The middle sinks as he lies down, so that the belly ends up on the ground. */
@@ -164,17 +193,19 @@ function Penguin(host, { size = 160 } = {}) {
     const nod = neck(q.hx, q.hy, q.br + q.hr + lx * 1.5 + ly * 2); set(headG, "transform", nod); set(faceG, "transform", nod); const tie = neck(q.sx, q.sy, sr); set(wrap, "transform", tie); set(nape, "transform", tie);
 
     /* face */
-    if (moved("eyes", lx, ly, blink)) eyes.forEach(({ e: [cx, cy, rx, ry, dx, dy, pw, ph], white, pupil, lid, lash }, i) => {
+    const shutBy = max(blink, joy); if (moved("eyes", lx, ly, blink, joy)) eyes.forEach(({ e: [cx, cy, rx, ry, dx, dy, pw, ph], white, pupil, lid, lash }, i) => {
       const X = cx + lx * (i && lx > 0 ? 4 : 9), Y = cy + ly * 7, w = rx - lx * (i ? 3 : -1), r = f1(X - w - 1.5), R = f1(X + w + 1.5), y = f1(Y);
       let u = (dx + lx * rx * .22) / (w - pw - 2.5), v = (dy + ly * ry * .28) / (ry - ph - 2.5); const far = max(1, Math.hypot(u, v)); u *= (w - pw - 2.5) / far; v *= (ry - ph - 2.5) / far; // the pupil stays inside the white
       set(white, "cx", f1(X)); set(white, "cy", y); set(white, "rx", f1(w)); set(white, "ry", f1(ry)); set(pupil, "cx", f1(X + u)); set(pupil, "cy", f1(Y + v)); set(pupil, "rx", f1(pw)); set(pupil, "ry", f1(ph));
-      const h = (ry + 1.5) * 4 / 3, shut = ry * .62, up = f1(Y + mix(-h, shut, blink)), low = f1(Y + mix(h, shut, blink)), arc = (a, b, c) => `M${r} ${y}C${r} ${a} ${R} ${a} ${R} ${y}C${R} ${b} ${r} ${b} ${r} ${y}Z`; // both lids close to one curved line
+      const h = (ry + 1.5) * 4 / 3, shut = ry * .62 * (1 - 2.1 * joy), blink = shutBy, up = f1(Y + mix(-h, shut, blink)), low = f1(Y + mix(h, shut, blink)), arc = (a, b, c) => `M${r} ${y}C${r} ${a} ${R} ${a} ${R} ${y}C${R} ${b} ${r} ${b} ${r} ${y}Z`; // both lids close to one curved line
       set(lid, "d", blink > .01 ? arc(f1(Y - h), up) + arc(low, f1(Y + h)) : ""); set(lash, "d", blink > .5 ? `M${f1(X - w * .92)} ${f1(Y + 2)}C${f1(X - w * .55)} ${up} ${f1(X + w * .55)} ${up} ${f1(X + w * .92)} ${f1(Y + 2)}` : ""); set(lash, "stroke-width", f1(clamp((blink - .5) / .4) * 7 * z * z)); });
-    set(beak, "transform", `translate(${f1(lx * 12)} ${f1(ly * 9)})`);
+    const beakAt = `translate(${f1(lx * 12)} ${f1(ly * 9)})`; set(beak, "transform", beakAt + (talk ? ` rotate(${f1(-7 * talk)} 116 -470)` : "")); // the lower half drops, the upper one lifts a little
+    if (moved("talk", talk)) { const y = 34 * talk; set(jaw, "d", talk > .02 ? `M118 -470C120 ${f1(-452 + y)} 134 ${f1(-438 + y)} 152 ${f1(-437 + y)}C168 ${f1(-437 + y)} 178 ${f1(-446 + y * .8)} 184 -462Z` : ""); set(mouth, "d", talk > .02 ? `M122 -474C126 ${f1(-462 + y * .8)} 138 ${f1(-456 + y * .8)} 152 ${f1(-456 + y * .8)}C165 ${f1(-456 + y * .8)} 172 ${f1(-460 + y * .7)} 179 -468Z` : ""); }
+    set(jaw, "transform", beakAt); set(mouth, "transform", beakAt);
 
     /* near wing and the shadow under it */
     if (moved("left", ...pose, q.lx, q.ly, q.la, q.lb, q.ld)) {
-      const fl = flex(ARM_L, -.888, .46, at(ARM_L[0] + q.lx, ARM_L[1] + q.ly), q.br + q.la, q.lb, 190); set(wingL, "d", curve(WING_L, fl));
+      const fl = flex(ARM_L, -.888, .46, at(ARM_L[0] + q.lx, ARM_L[1] + q.ly), q.br + q.la, q.lb, 190); set(wingL, "d", curve(WING_L, fl)); pen.left = fl(-268, -276);
       const low = WLOW.map(b => own(fl(b[0], b[1]))), sh = SL.map(b => own(fl(b[0], b[1]))).map((b, i, l) => { const c = low[Math.round(i / (l.length - 1) * (low.length - 1))]; return [mix(c[0], b[0], q.ld), mix(c[1], b[1], q.ld)]; });
       const cut = P => { for (let i = 1; i < P.length; i++) for (let j = 1; j < rim.length; j++) { const c = cross(P[i - 1], P[i], rim[j - 1], rim[j]); if (c) return { i, j, p: [mix(P[i - 1][0], P[i][0], c[0]), mix(P[i - 1][1], P[i][1], c[0])] }; } return null; }; // where a line leaves the body
       const c1 = cut(sh), c2 = cut(low); let D = [];
@@ -183,7 +214,7 @@ function Penguin(host, { size = 160 } = {}) {
 
     /* far wing, dark where it is close to the body: the part of its outline inside DIM, closed along DIM */
     if (moved("right", ...pose, q.rx, q.ry, q.ra, q.rb)) {
-      const fr = flex(ARM_R, .97, -.243, at(ARM_R[0] + q.rx, ARM_R[1] + q.ry), q.br + q.ra, q.rb, 160), W = WR.map(b => own(fr(b[0], b[1]))), nW = W.length, nD = DIM.length; set(wingR, "d", curve(WING_R, fr));
+      const fr = flex(ARM_R, .97, -.243, at(ARM_R[0] + q.rx, ARM_R[1] + q.ry), q.br + q.ra, q.rb, 160), W = WR.map(b => own(fr(b[0], b[1]))), nW = W.length, nD = DIM.length; set(wingR, "d", curve(WING_R, fr)); pen.right = fr(336, -338);
       const io = W.map(b => inside(b, DIM)), next = i => (i + 1) % nW, leaves = io.findIndex((v, i) => v && !io[next(i)]), enters = io.findIndex((v, i) => !v && io[next(i)]); let D = [];
       if (leaves < 0) D = io[0] ? W : []; else {
         const hit = i => { for (let j = 0; j < nD; j++) { const c = cross(W[i], W[next(i)], DIM[j], DIM[(j + 1) % nD]); if (c) return [j, mix(W[i][0], W[next(i)][0], c[0]), mix(W[i][1], W[next(i)][1], c[0])]; } return [0, ...W[i]]; }, A = hit(enters), B = hit(leaves);
@@ -209,8 +240,8 @@ function Penguin(host, { size = 160 } = {}) {
     const ctl = (P, i) => { const a = P[max(i - 1, 0)], b = P[i], c = P[i + 1], d = P[min(i + 2, 8)]; return [...b, b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, ...c]; };
     const go = (P, i) => { const c = ctl(P, i); return "C" + c.slice(2).map(f1).join(" "); }, back8 = (P, i) => { const c = ctl(P, i); return "C" + [c[4], c[5], c[2], c[3], c[0], c[1]].map(f1).join(" "); };
     let d = "M" + pt(A[1]); for (let i = 1; i < 8; i++) d += go(A, i); d += "L" + pt(B[8]); for (let i = 7; i > 1; i--) d += back8(B, i);
-    const some = (P, i, u) => { const c = ctl(P, i), l = (k, m) => [mix(c[k], c[m], u), mix(c[k + 1], c[m + 1], u)], a = l(0, 2), b = l(2, 4), e = l(4, 6), n = [mix(a[0], b[0], u), mix(a[1], b[1], u)], o = [mix(b[0], e[0], u), mix(b[1], e[1], u)]; return [a, n, [mix(n[0], o[0], u), mix(n[1], o[1], u)]]; }; // the first part of a link's curve
-    const [a1, a2, pa] = some(A, 1, .35), [b1, b2, pb] = some(B, 2, .15), mx = (pa[0] + pb[0]) / 2 + (pb[1] - pa[1]) * .14, my = (pa[1] + pb[1]) / 2 - (pb[0] - pa[0]) * .14;
+    const cutAt = (P, i, u) => { const c = ctl(P, i), l = (k, m) => [mix(c[k], c[m], u), mix(c[k + 1], c[m + 1], u)], a = l(0, 2), b = l(2, 4), e = l(4, 6), n = [mix(a[0], b[0], u), mix(a[1], b[1], u)], o = [mix(b[0], e[0], u), mix(b[1], e[1], u)]; return [a, n, [mix(n[0], o[0], u), mix(n[1], o[1], u)]]; }; // the first part of a link's curve
+    const [a1, a2, pa] = cutAt(A, 1, .35), [b1, b2, pb] = cutAt(B, 2, .15), mx = (pa[0] + pb[0]) / 2 + (pb[1] - pa[1]) * .14, my = (pa[1] + pb[1]) / 2 - (pb[0] - pa[0]) * .14;
     set(end, "d", d + "Z"); set(fold, "d", "M" + pt(A[0]) + go(A, 0) + `C${pt(a1)} ${pt(a2)} ${pt(pa)}Q${f1(mx)} ${f1(my)} ${pt(pb)}C${pt(b2)} ${pt(b1)} ${pt(B[2])}` + back8(B, 1) + back8(B, 0) + "Z");
     return pen;
   };

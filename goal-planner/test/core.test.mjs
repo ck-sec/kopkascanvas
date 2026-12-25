@@ -394,6 +394,8 @@ test("aiText() gives the AI the grid and what's fixed", () => {
   const p = planner(); p.S.areas[0] = { name: "Health", steps: ["run a half marathon", "sleep earlier", "", "", "", "", "", ""] }; p.S.areas[1].steps[0] = "read more"; p.S.fixed.push(p.newFixed({ title: "Work", days: WD, time: "09:00", min: 480 }));
   assert.equal(p.aiText("  SKILL \n"), "SKILL\n\n# My situation\n\nToday is 2027-01-06. I am planning 2027.\n\nMy grid:\n- Health: run a half marathon; sleep earlier\n- No name yet: read more\n\nFixed in my week:\n- Work: Mon to Fri, 09:00, 480 minutes\n\nPlease start with step 1 now and ask me your first question.\n");
   assert.match(planner().aiText("x"), /- still empty[\s\S]*- nothing entered yet/);
+  const g = goalIn(p, { title: "Run a half marathon" }); p.setStatus(g.id, "main"); assert.match(p.aiText("x"), /minutes\n\nMy main goal for the next three months: Run a half marathon\n\nI have already chosen it\. Please skip step 1, start with step 2 for this goal and ask me your first question\.\n$/);
+  Object.assign(g, { measure: "Finish without walking", by: "2027-10", days: [1, 5], time: "18:30", if: "I get home", then: "I put on my shoes" }); assert.match(p.aiText("x"), /half marathon\n- What I want to be able to do: Finish without walking\n- By: 2027-10\n- When: [^\n]*18:30[^\n]*\n- If I get home, then I put on my shoes\.\n\nI have/);
 });
 
 /* ---------- files ---------- */

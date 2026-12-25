@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://kopkascanvas.com/goal-planner/icons/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://kopkascanvas.com/goal-planner/">
-<meta name="theme-color" content="#e0e4e9">
+<meta name="theme-color" content="#cfe3fb">
 <meta name="apple-mobile-web-app-title" content="Goal Planner">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -23,59 +23,16 @@
 <style>/*CSS*/</style>
 </head>
 <body>
-<div id="banner" role="status" hidden></div>
-<nav id="dock" aria-label="Steps"><ul>
-  <li><a href="#collect">Collect</a></li><li><a href="#choose">Choose</a></li><li><a href="#week">Week</a></li><li><a href="#back">Look back</a></li><li><a href="#take">More</a></li>
-</ul></nav>
-<main id="app">
-<section class="hero" id="top">
-  <div class="track" data-track="hero"><div id="heroDays" aria-hidden="true"></div></div>
-  <p class="year" aria-hidden="true"><span data-year>2027</span></p>
-  <div class="intro" id="r-start">
-    <h1><span class="sr">Goal planner <span data-year>2027</span>: </span>One goal at a time.</h1>
-    <p class="lede">A free goal planner. Your goals stay on this device, and it works offline.</p>
-  </div>
-</section>
-<noscript><p class="wrap">The planner needs JavaScript, because it runs completely on your device.</p></noscript>
-
-<div class="track low" data-track="glide"></div>
-<section class="step" id="collect" tabindex="-1"><div class="wrap">
-  <header><p class="no">Step 1</p><h2>Collect</h2><p class="lede"><span class="small-screen">Tap an area and write down what you want from the year.</span><span class="big-screen">Write down what you want from the year. Eight areas around <span data-year>2027</span>, small steps around each area.</span> Empty squares are fine.</p></header>
-</div>
-<div class="gridzone"><div class="stripes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="wrap" id="r-grid"></div></div>
-<div class="wrap" id="r-ai"></div></section>
-
-<div class="track" data-track="merge"></div>
-<section class="step" id="choose" tabindex="-1"><div class="wrap">
-  <header><p class="no">Step 2</p><h2>Choose one</h2><p class="lede">One main goal gets the next three months. The others wait or run on the side.</p></header>
-  <div id="r-wishes"></div>
-</div>
-<div id="r-band"></div>
-<div class="wrap" id="r-others"></div></section>
-
-<div class="track" data-track="split"></div>
-<section class="step" id="week" tabindex="-1"><div class="wrap">
-  <header><p class="no">Step 3</p><h2>Plan the week</h2></header>
-  <div id="r-weekhead"></div>
-</div>
-<div id="r-lanes" class="lanes"></div>
-<div class="wrap" id="r-weekfoot"></div></section>
-
-<div class="track low" data-track="glide"></div>
-<section class="step" id="back" tabindex="-1"><div class="wrap">
-  <header><p class="no">Step 4</p><h2>Look back</h2><p class="lede">Tick off what really happened. If you miss a day, you just go on. There is no score here.</p></header>
-  <div id="r-back"></div>
-</div>
-<div id="r-sum"></div>
-<div id="r-year" class="yearzone"></div>
-<div class="wrap" id="r-month"></div></section>
-
-<div class="track low" data-track="end"></div>
-<section class="step" id="take" tabindex="-1"><div class="wrap">
-  <header><h2>Take it with you</h2></header>
-  <div id="r-take"></div>
-</div></section>
+<div id="world" aria-hidden="true"><div id="land"></div><div id="snow"></div><canvas id="scarf"></canvas><div id="pen"></div></div>
+<p class="big" id="big" aria-hidden="true"></p>
+<header id="bar"></header>
+<main id="box"><div id="frost" aria-hidden="true"></div>
+  <div class="in"><div id="page" tabindex="-1">
+    <h1>One goal at a time.</h1>
+    <noscript><p>The planner needs JavaScript, because it runs completely on your device.</p></noscript>
+  </div><footer id="foot"></footer><div id="help"></div></div>
 </main>
+<div id="banner" role="status" hidden></div>
 <dialog id="sheet" aria-labelledby="sheetT"></dialog>
 <div id="toast" role="status" hidden></div>
 <div id="paper" aria-hidden="true"></div>

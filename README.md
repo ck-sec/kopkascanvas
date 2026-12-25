@@ -15,7 +15,8 @@ Christoph Kopka's portfolio. The page opens with the CK-1 Pocket Lab, a handheld
 - `goal-planner/` is a goal planner for 2027 (kopkascanvas.com/goal-planner), one self-contained page with no server part. Goals are kept in the visitor's `localStorage` and nowhere else, and `sw.js` makes the page work offline.
   - Don't edit `goal-planner/index.html` by hand. Change the files in `src/` and run `node goal-planner/src/build.mjs`. It puts everything into one file and writes the hash of the script into the Content-Security-Policy, so the browser runs this script and no other, and blocks requests to other servers.
   - `src/core.js` is the logic without any access to the page: dates, planning, AI plan import, backup, calendar file. Tests: `node --test goal-planner/test/`.
-  - `src/ui.js` holds the screens, `src/track.js` draws the seven lanes between the steps, `src/penguin.js` draws the penguin, `src/app.css` is the design.
+  - It works like an app: one box of ice shows one step at a time. `src/ui.js` holds the screens (every entry in `SC` has its text, its buttons and what the penguin does there), `src/app.css` is the design.
+  - The world behind the box: `src/stage.js` places the box, moves the camera and runs the scenes, `src/land.js` is the ice landscape on squared paper, `src/scarf.js` the scarf at the edge, `src/scenes.js` what the penguin does, `src/ice.js` the things he uses and `src/penguin.js` the penguin himself. Everything is drawn in code.
   - `skill/SKILL.md` lets an AI ask the questions that turn a wish into a concrete goal. The page contains the same text, and `skill/goal-planner-skill.zip` is the download. After a change, zip the file again (as `goal-planner/SKILL.md`) and build the page.
   - Fonts are Special Gothic Expanded One and Onest (SIL Open Font License, see `src/fonts/`).
 - `cv/Christoph-Kopka-CV.pdf` is the public CV (no phone number). `img/og.jpg` is the link preview image.
