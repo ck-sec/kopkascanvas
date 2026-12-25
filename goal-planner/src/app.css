@@ -239,5 +239,5 @@ textarea.f-in { min-height: 76px; resize: none; field-sizing: content; display: 
 .desk { background: var(--ice); border-radius: 18px; padding: 14px; display: grid; place-items: center; } .desk > div { overflow: hidden; border-radius: 4px; box-shadow: 0 5px 0 var(--frame), 0 10px 26px rgb(20 40 75 / .14); } .desk .leaf { transform-origin: 0 0; } :root:not([data-side="1"]) .desk { padding: 9px 9px 12px; }
 @media print {
   @page { size: landscape; margin: 9mm; }
-  body { position: static; overflow: visible; background: #fff; } body > *:not(#paper) { display: none !important; } #paper { display: block; }
+  html { background: #fff; } body { position: static; overflow: visible; background: #fff; } body > *:not(#paper) { display: none !important; } #paper { display: block; }
 }

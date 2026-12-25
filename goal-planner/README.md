@@ -7,6 +7,7 @@ You collect ideas in a 9x9 grid, choose one main goal for three months, give it 
 - **Private:** no account, no server part, no tracking. Your goals are kept in the browser's `localStorage` on your device and nowhere else.
 - **Offline:** install it from the website, or download [`index.html`](index.html) and open the file in any browser. Everything is in that one file.
 - **Yours:** save a backup file, with a password if you like, and open it on another device. There is also a calendar file, and the week and the grid can be printed.
+- **Works on paper:** the empty grid is also a PDF, for [A4](paper/empty-grid-2027-a4.pdf) and for [US Letter](paper/empty-grid-2027-us-letter.pdf). Page 1 suggests eight areas, page 2 leaves them blank.
 - **AI is optional:** there is none in the app. [`skill/goal-planner-skill.zip`](skill/goal-planner-skill.zip) is a skill for AI apps that asks the questions which turn a wish into a concrete goal. You answer and decide.
 
 ## Changing something
