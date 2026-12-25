@@ -22,17 +22,17 @@ const Stage = (() => {
 
   /* ---------- where everything is ---------- */
   function layout(k = kind, high = need) {
-    kind = k; need = high; const W = innerWidth, H = innerHeight, side = W >= 1000 && W > H * .9 || W >= 640 && W > H * 1.25, low = H < 560, tab = !side && W >= 640 && H >= 860, css = (n, v) => document.documentElement.style.setProperty(n, round(v) + "px"); let x, y, w, h, zone, ground, size;
+    kind = k; need = high; const W = innerWidth, H = innerHeight, side = W >= 1000 && W > H * .9 || W >= 640 && W > H * 1.25, low = H < 560, slim = H < 700, tight = +document.documentElement.dataset.tight || 0, tab = !side && W >= 640 && H >= 860, css = (n, v) => document.documentElement.style.setProperty(n, round(v) + "px"); let x, y, w, h, zone, ground, size;
     if (side) {
-      const bar = low ? 52 : 84, foot = low ? 16 : clamp(H * .05, 30, 60), left = low ? 18 : clamp(W * .1, 116, 196), room = H - bar - foot;
+      const bar = low ? 52 : slim ? 72 : 84, foot = low ? 16 : slim ? 22 : clamp(H * .05, 30, 60), left = low ? 18 : clamp(W * .1, 116, 196), room = H - bar - foot;
       if (k === "poster") { w = clamp(W * .31, low ? 330 : 380, 470); h = low ? 228 : clamp(H * .39, 326, 362); x = low ? 18 : clamp(W * .05, 48, 110); y = H - foot - h; }
-      else if (k === "wide") { x = left; w = min(1240, W - left - clamp(W * .18, low ? 120 : 176, 350)); h = min(room, 780); }
-      else { x = left; w = low ? clamp(W * .58, 380, 620) : clamp(W * .47, 560, 760); h = min(room, 690); }
+      else if (k === "wide") { x = left; w = min(1240, W - left - clamp(W * .18, low ? 120 : 176, 350)); h = min(room, need ? 860 : 780); }
+      else { x = left; w = low ? clamp(W * .58, 380, 620) : clamp(W * .47, 560, 760); h = min(room, need ? 820 : 690); }
       if (k !== "poster") { y = bar + (room + h) / 2; if (need) h = clamp(need, 200, h); y -= h; } // the lower edge stays where it is, so the buttons don't move
       ground = H - (low ? 34 : clamp(H * .11, 66, 120)); zone = [x + w + 14, W - 14]; size = clamp(H * .34, 130, 380);
     } else {
       const bar = tab ? 84 : 58, safe = tab ? 30 : 10, scene = tab ? clamp(H * .2, 170, 300) : k === "wide" ? clamp(H - 700, 88, 170) : clamp(H - 610, 112, 270);
-      w = tab ? clamp(W * .8, 560, 840) : min(W - 20, 660); x = (W - w) / 2; h = k === "poster" ? (tab ? 300 : 252) : H - bar - scene - safe; if (need && k !== "poster") h = clamp(need, 200, k === "wide" ? h : H - bar - safe - (tab ? clamp(H * .16, 150, 230) : clamp(H - 690, 96, 154))); // he makes room for long texts
+      w = tab ? clamp(W * .8, 560, 840) : min(W - 20, 660); x = (W - w) / 2; h = k === "poster" ? (tab ? 300 : 252) : H - bar - scene - safe; if (need && k !== "poster") h = clamp(need, 200, k === "wide" ? h : H - bar - safe - (tab ? clamp(H * .16, 150, 230) : clamp(H - 690, tight > 1 ? 82 : 96, 154))); // he makes room for long texts
       y = H - safe - h; ground = y - (tab ? 36 : 25); zone = tab ? [W * .1, W * .94] : [64, W - 14]; size = min((y - bar - 14) * .74, tab ? 460 : 300);
     }
     geo = { W, H, side, low, tab, big: side || tab, x, y, w, h, zone, ground, size, k, land: side ? max(.62, H / 900) : tab ? .92 : .6 };
