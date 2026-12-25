@@ -381,8 +381,8 @@ a.vid:hover .play { transform: scale(1.08); }
 @media (max-width: 560px) { .stage-grid { grid-template-columns: minmax(0, 1fr); } }
 /* youtube videos: the same grid, with the play button in the corner so it never covers a thumbnail's text */
 #videos .big .thumb { aspect-ratio: 16 / 9; flex: none; min-height: 0; }
-#videos .play { left: 12px; top: auto; bottom: 12px; width: 46px; height: 46px; margin: 0; }
-#videos .play::after { left: 18px; top: 14px; border-width: 9px 0 9px 14px; }
+#videos .play { left: 10px; top: auto; bottom: 10px; width: 40px; height: 40px; margin: 0; }
+#videos .play::after { left: 15px; top: 12px; border-width: 8px 0 8px 13px; }
 #videos .topics { grid-column: auto; }
 @media (min-width: 561px) { #videos .big .play { left: 16px; bottom: 16px; width: 64px; height: 64px; } #videos .big .play::after { left: 25px; top: 19px; border-width: 13px 0 13px 20px; } }
 @media (min-width: 561px) and (max-width: 1180px) { #videos .stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } #videos .big { grid-column: 1 / -1; grid-row: auto; } }
