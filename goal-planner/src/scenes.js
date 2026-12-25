@@ -19,6 +19,8 @@
      sleep                              lies on his belly with a nightcap
      juggle  n, drop 0..1               juggles n ice blocks; drop lets them all fall
      robot   ask 0..1, write 0..1       a small robot asks, he thinks and writes it down himself
+     skill   give 0..1                  hands the skill file to the small robot, then it starts to ask
+     draw                               lies on his belly, a pencil in his beak, and fills in a sheet of paper
      phone, chest                       holds up his phone, sits on a locked chest */
 const Scene = (() => {
   const { sin, cos, PI, min, max, abs, floor } = Math, TAU = 2 * PI, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), mix = (a, b, w) => a + (b - a) * w;
@@ -139,6 +141,24 @@ const Scene = (() => {
         pad.at(pen.left[0] + 58, pen.left[1] + 14, 4, .95); const h = pen.right, tip = [h[0] - 66 + 6 * s, h[1] + 66 + 3 * cos(t * 11) * w]; pen2.setAttribute("d", `M${h[0] + 14} ${h[1] - 40}L${tip[0] + 14} ${tip[1] - 14}`); nib.setAttribute("d", `M${tip[0] + 8} ${tip[1] - 8}L${tip[0]} ${tip[1]}`);
         const k = back(ask); talk.show(ask > .02).at(330, -470 + 5 * sin(t * 1.8), 0, 1.42 * k, 1.42 * k); eyes.setAttribute("transform", `translate(${(-8 * w).toFixed(1)} ${(3 * sin(t * 2)).toFixed(1)}) scale(1 ${(1 - .9 * lids(t, 1.3)).toFixed(2)})`); eyes.setAttribute("transform-origin", "0 -150"); lamp.setAttribute("opacity", ask > .5 ? (.55 + .45 * sin(t * 6)).toFixed(2) : 1); bot.at(500, 10 - 4 * abs(sin(t * 2.4)), 0, 1.55);
       };
+    },
+
+    skill: pen => {
+      const bot = Ice.put(pen.back, "robot"), eyes = bot.sub("eyes"), lamp = bot.sub("lamp"), talk = Ice.put(pen.back, "bubble"), file = Ice.put(pen.front, "skill");
+      return (t, { give = 0 } = {}) => {
+        const g = clamp(give), go = soft(part(g, .08, .5)), got = part(g, .5, .62), k = back(part(g, .7, .92)), b = sin(t * 1.8), nod = arc(part(g, .5, .72));
+        pen.draw({ hold: 1, aim: { ra: mix(-8 + 3 * b, -30, go * (1 - got)) + 12 * got, br: mix(-1, 5, go * (1 - got)) }, look: [.95, mix(.25, -.05, go)], blink: lids(t), joy: got > .5 && g < .97 ? 1 : 0, talk: g < .08 ? .3 + .3 * sin(t * 5) : 0, t, wind: .1 });
+        bot.at(520, 10 - 4 * abs(sin(t * 2.4)) - 26 * nod, 0, 1.55); eyes.setAttribute("transform", `translate(${(-10 * (1 - go)).toFixed(1)} ${(3 * sin(t * 2)).toFixed(1)}) scale(1 ${(1 - .9 * lids(t, 1.3)).toFixed(2)})`); eyes.setAttribute("transform-origin", "0 -150"); lamp.setAttribute("opacity", got > .5 ? (.55 + .45 * sin(t * 9)).toFixed(2) : 1);
+        const h = pen.right, to = [518, 6 - 4 * abs(sin(t * 2.4)) - 26 * nod]; file.at(mix(h[0] + 66, to[0], go), mix(h[1] + 124, to[1], go) - 90 * arc(go), mix(6 + 2 * b, 0, go), mix(1.42, 1, go));
+        talk.show(k > .02).at(352, -470 + 5 * sin(t * 1.8), 0, 1.42 * k, 1.42 * k);
+      };
+    },
+
+    draw: pen => { const X = 505, Y = 14, K = 1.25, page = Ice.put(pen.back, "sheet").at(X, Y, 0, K), S9 = Array.from({ length: 9 }, (_, i) => page.sub("s" + i)), pencil = Ice.put(pen.back, "pencil");
+      return t => { // the pencil is in his beak: the tip is on the square he fills in, the other end is hidden behind his head
+        const n = floor(t / 1.7) % 11, u = t / 1.7 % 1, i = min(n, 8), busy = n < 9, s = busy ? sin(u * 34) : 0, a = sin(t * 1.1), hr = 13 + 1.5 * a + .8 * s; pen.draw({ slide: 1, squash: 1 + .008 * sin(t * 1.25), look: [.75, .9], blink: busy ? lids(t) : 0, joy: busy ? 0 : 1, t, wind: 0, aim: { hr, la: 6 * a } });
+        S9.forEach((q, j) => q.setAttribute("opacity", j < i || !busy ? 1 : j > i ? .13 : (.13 + .87 * u).toFixed(2)));
+        const r = .22 + floor(i / 3) * .29, x = X + K * (-150 + 300 * (.195 + i % 3 * .31 + .07 * s) + 54 * (1 - r)), y = Y + K * (-74 + 70 * r) - (busy ? 0 : 34); pencil.at(x, y, tilt([x, y], [306, -196]) + 90, 1.5, 2.1); };
     },
 
     phone: pen => { const ph = Ice.put(pen.front, "phone"); return t => { const b = sin(t * 1.8); pen.draw({ hold: 1, aim: { ra: -14 + 3 * b, br: -1 }, look: [.8, 0], blink: lids(t), talk: .3 + .3 * sin(t * 5), t, wind: .1 }); ph.at(pen.right[0] + 26, pen.right[1] + 60, 7 + 2 * b, 1.4); }; },

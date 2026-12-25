@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import vm from "node:vm";
 import { readFileSync } from "node:fs";
+import { crc32 } from "node:zlib";
 
 const code = readFileSync(new URL("../src/core.js", import.meta.url), "utf8");
 const storage = () => { const m = new Map(); return { m, getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); } }; };
@@ -389,6 +390,16 @@ test("a plan never writes over anything else in the grid", () => {
 test("hostile plans stay text", () => {
   const p = planner(), o = p.findJson('{"__proto__":{"hacked":1},"goals":[{"__proto__":{"hacked":1},"title":"<script>x</script>","sq":"0.0","status":"main","id":"a","days":{"toString":1},"steps":[{"t":{"toString":1}},"<b>"],"why":{"toString":1},"minutes":{"valueOf":1,"toString":1}}]}'), [g] = p.addPlans(p.fromAi(o));
   eq([g.status, g.sq, g.days, g.why, g.min, g.steps], ["later", "", [], "", 30, [{ t: "<b>", done: false }]]); assert.notEqual(g.id, "a"); assert.equal(p["({}).hacked"], undefined); assert.equal(p.esc(g.title), "&lt;script&gt;x&lt;/script&gt;"); eq(p.addPlans(null), []); eq(p.addPlans([null, {}, { title: "" }]), []);
+});
+test("the skill file is a real ZIP file with the same text as SKILL.md", () => {
+  const read = f => readFileSync(new URL(f, import.meta.url)), skill = read("../skill/SKILL.md").toString().replace(/\r\n/g, "\n"), ctx = vm.createContext({ TextEncoder }); vm.runInContext(readFileSync(new URL("../src/zip.js", import.meta.url), "utf8"), ctx);
+  const zip = Buffer.from(vm.runInContext("zipOf", ctx)([["goal-planner/SKILL.md", skill], ["ä.txt", ""]])), one = Buffer.from(vm.runInContext("zipOf", ctx)([["goal-planner/SKILL.md", skill]]));
+  assert.ok(one.equals(read("../skill/goal-planner-skill.zip")), "the file on the website is out of date, run the build"); assert.ok(read("../index.html").includes(skill), "the page holds the whole skill file");
+  const end = zip.length - 22; assert.equal(zip.readUInt32LE(end), 0x06054b50); assert.equal(zip.readUInt16LE(end + 10), 2); let at = zip.readUInt32LE(end + 16); assert.equal(at + zip.readUInt32LE(end + 12), end);
+  for (const [name, body] of [["goal-planner/SKILL.md", skill], ["ä.txt", ""]]) { // read back like an unzip program does: list first, then the file it points to
+    assert.equal(zip.readUInt32LE(at), 0x02014b50); const n = zip.readUInt16LE(at + 28), start = zip.readUInt32LE(at + 42), size = zip.readUInt32LE(at + 24); assert.equal(zip.subarray(at + 46, at + 46 + n).toString(), name); assert.equal(zip.readUInt32LE(start), 0x04034b50);
+    const data = zip.subarray(start + 30 + n, start + 30 + n + size); assert.equal(data.toString(), body); assert.equal(zip.readUInt32LE(at + 16), crc32(data)); assert.equal(zip.readUInt32LE(start + 14), crc32(data)); at += 46 + n; }
+  assert.equal(planner().aiText(skill).split("\n")[0], "# Goal Planner", "the copied text starts after the file's header");
 });
 test("aiText() gives the AI the grid and what's fixed", () => {
   const p = planner(); p.S.areas[0] = { name: "Health", steps: ["run a half marathon", "sleep earlier", "", "", "", "", "", ""] }; p.S.areas[1].steps[0] = "read more"; p.S.fixed.push(p.newFixed({ title: "Work", days: WD, time: "09:00", min: 480 }));

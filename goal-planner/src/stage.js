@@ -14,10 +14,10 @@ const Stage = (() => {
   const soft = u => { u = clamp(u); return u * u * (3 - 2 * u); }, out = u => 1 - (1 - clamp(u)) ** 3;
   const calm = matchMedia("(prefers-reduced-motion: reduce)"), WALK = 1000;
   /* How far each scene reaches to the left and right of him, in his units */
-  const REACH = { wave: [-290, 400], fish: [-345, 590], flag: [-300, 640], read: [-290, 340], scope: [-310, 500], clock: [-290, 570], mug: [-290, 480], stack: [-300, 730], knit: [-430, 330], trophy: [-420, 420], slip: [-300, 420], sleep: [-330, 460], juggle: [-460, 520], robot: [-290, 660], phone: [-290, 480], chest: [-300, 340] };
+  const REACH = { wave: [-290, 400], fish: [-345, 590], flag: [-300, 640], read: [-290, 340], scope: [-310, 500], clock: [-290, 570], mug: [-290, 480], stack: [-300, 730], knit: [-430, 330], trophy: [-420, 420], slip: [-300, 420], sleep: [-330, 460], juggle: [-460, 520], robot: [-290, 660], skill: [-290, 660], draw: [-320, 780], phone: [-290, 480], chest: [-300, 340] };
   /* What he holds or wears is only there while he is. The things on the ground stay. */
-  const HAND = ["rod", "bobber", "scope", "mug", "cover", "book", "needles", "trophy", "cap", "zzz", "phone", "bubble"], hold = (s, on) => { if (s.hands) s.hands.forEach(n => { n.style.opacity = on ? "" : 0; }); };
-  const TALL = { trophy: 1130, juggle: 1010, flag: 960, sleep: 620 };
+  const HAND = ["rod", "bobber", "scope", "mug", "cover", "book", "needles", "trophy", "cap", "zzz", "phone", "bubble", "skill", "pencil"], hold = (s, on) => { if (s.hands) s.hands.forEach(n => { n.style.opacity = on ? "" : 0; }); };
+  const TALL = { trophy: 1130, juggle: 1010, flag: 960, sleep: 620, draw: 560 };
   let land, scarf, runner, hung = "", geo = {}, kind = "poster", need = 0, cur = null, old = null, cam = 0, from = 0, goal = 0, t0 = 0, way = 0, state = {}, was = {}, tweens = {}, shown = 0, dir = 1, start = null;
 
   /* ---------- where everything is ---------- */
