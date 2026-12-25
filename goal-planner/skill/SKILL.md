@@ -76,7 +76,7 @@ When they want no more goals, write ONE code block with all goals and the latest
 - `steps`: three to eight small steps that you suggest, the first one doable this week.
 - Field names and day names stay English. Everything else is in their language and comes from their answers. Use "" for anything they never answered.
 
-After the block, write only this sentence, translated into the language of the talk. Just the button name stays English: "Copy this block, open the Goal Planner, go to Step 1 and tap 'Add a plan from an AI'."
+After the block, write only this sentence, translated into the language of the talk. Just the names from the app stay English: "Copy this block, open the Goal Planner, open 'Let an AI ask you' in Step 1 and tap 'Add a plan from an AI'."
 
 If they change something after that, write the whole block again.
 

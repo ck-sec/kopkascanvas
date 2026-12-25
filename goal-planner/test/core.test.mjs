@@ -255,7 +255,8 @@ test("place() fills a week from today on", () => {
   const p = planner("2027-01-06"), ws = "2027-01-04", a = goalIn(p, { title: "A", days: WD, time: "07:30", min: 15, status: "side" }), b = goalIn(p, { title: "B", days: [2, 6], time: "", min: 45, status: "side" }); goalIn(p, { title: "C", days: ALL }); goalIn(p, { title: "D", days: ALL, status: "paused" }); goalIn(p, { title: "E", days: [], status: "side" });
   assert.equal(p.canPlace(ws), 5); assert.equal(p.place(ws, a.id), 3); eq(p.S.blocks.map(x => [x.date, x.time, x.min, x.goal, x.done, x.extra]), ["2027-01-06", "2027-01-07", "2027-01-08"].map(d => [d, "07:30", 15, a.id, false, false]));
   assert.equal(p.canPlace(ws), 2); assert.equal(p.place(ws), 2); assert.equal(p.place(ws), 0); assert.equal(p.canPlace(ws), 0); assert.equal(p.canPlace(ws, b.id), 0);
-  p.move(p.S.blocks[0].id, { time: "19:00", done: true }); assert.equal(p.canPlace(ws), 0, "a day that has the goal at another time or done is full"); p.move(p.S.blocks[1].id, { date: "2027-01-09" }); assert.equal(p.canPlace(ws), 1);
+  p.move(p.S.blocks[0].id, { time: "19:00", done: true }); assert.equal(p.canPlace(ws), 0, "a day that has the goal at another time or done is full"); p.move(p.S.blocks[1].id, { date: "2027-01-09" }); assert.equal(p.canPlace(ws), 0, "a session moved to another day still counts");
+  p.S.blocks = p.S.blocks.filter(x => x.date !== "2027-01-09"); assert.equal(p.canPlace(ws), 1);
   assert.equal(p.place("2026-12-28"), 0, "nothing in the past"); assert.equal(p.place("2027-01-11"), 7); assert.equal(p.place("2027-01-11", "gone"), 0);
 });
 test("toggleDay() puts a goal on a day and takes it off again", () => {

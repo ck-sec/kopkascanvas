@@ -54,13 +54,13 @@ const R = {
     const has = hasData(), app = standalone() || saved, m = mainGoal(), live = m && m.until >= now(), n = live ? S.blocks.filter(b => b.done && b.goal === m.id).length : 0;
     return `<h1${live && m.title.length > 22 ? ' class="long"' : ""}><span class="sr">Goal planner ${S.year}: </span>${live ? esc(m.title) : "One goal at a time."}</h1>
 <p class="lede">${live ? `Your main goal until ${day(m.until)}.${n ? ` You’ve worked on it ${n === 1 ? "once" : many(n, "time")} so far.` : ""}` : "A free goal planner. Your goals stay on this device, and it works offline."}</p>
-<div class="row"><button class="btn go" data-a="jump" data-k="${has ? "week" : "collect"}">${has ? "Open my week" : "Start collecting"}</button>${app ? "" : `<button class="btn" data-a="jump" data-k="install">${has || platform() === "computer" ? "Install it" : "Install it first"}</button>`}</div>`;
+<div class="row"><button class="btn go" data-a="jump" data-k="${has ? "week" : "collect"}">${has ? "Open my week" : "Start collecting"}</button>${app ? "" : `<button class="btn" data-a="jump" data-k="install">${!has && platform() === "iphone" ? "Install it first" : "Install it"}</button>`}${has ? "" : `<button class="btn bare" data-a="restore">I have a backup</button>`}</div>`;
   },
 
   grid: () => {
     const yr = `<div class="tile yr" style="--n:4">${S.year}</div>`;
     if (V.wide) return `<div class="nine all">${nine(b => `<div class="block${b === 5 ? " pale" : ""}" style="${b === 4 ? "--c:var(--pale)" : tint(at(b))};--n:${b}">${nine(p => b === 4 ? (p === 4 ? yr : cell(at(p), -1)) : cell(at(b), p === 4 ? -1 : at(p)))}</div>`)}</div>`;
-    if (V.area === null) return `<div class="nine">${nine(p => { if (p === 4) return yr; const i = at(p), a = S.areas[i]; return `<button class="tile${a.name ? "" : " none"}" style="${tint(i)};--n:${p}" data-a="area" data-n="${i}"><span>${esc(a.name || idea(i))}</span><span class="pips" aria-hidden="true">${a.steps.map(s => `<i class="${s ? "on" : ""}"></i>`).join("")}</span><span class="sr">${many(a.steps.filter(Boolean).length, "square")} filled</span></button>`; })}</div>`;
+    if (V.area === null) return `<div class="nine">${nine(p => { if (p === 4) return yr; const i = at(p), a = S.areas[i]; return `<button class="tile${a.name ? "" : " none"}" style="${tint(i)};--n:${p}" data-a="area" data-n="${i}"><span>${esc(a.name || idea(i))}</span>${a.steps.some(Boolean) ? `<span class="says">${a.steps.filter(Boolean).slice(0, 3).map(esc).join(", ")}</span>` : ""}<span class="pips" aria-hidden="true">${a.steps.map(s => `<i class="${s ? "on" : ""}"></i>`).join("")}</span><span class="sr">${many(a.steps.filter(Boolean).length, "square")} filled</span></button>`; })}</div>`;
     return `<div class="one"><div class="onebar"><button class="btn" data-a="area" data-n="">All areas</button><button class="btn" data-a="area" data-n="${(V.area + 1) % 8}">Next area</button></div><div class="block${V.area === 4 ? " pale" : ""}" style="${tint(V.area)}">${nine(p => cell(V.area, p === 4 ? -1 : at(p)))}</div></div>`;
   },
   ai: () => `<div class="stack">${squares().length ? `<div class="row"><button class="btn go" data-a="jump" data-k="choose">Next: choose one</button></div>` : ""}
@@ -74,7 +74,7 @@ ${why("why1", "They write a long list, and most of it stays vague.", `This step 
     const sq = squares(), rest = S.goals.filter(g => g.status !== "done" && !sq.some(q => q.id === g.id));
     const chips = [...sq.filter(q => (goal(q.id) || {}).status !== "done").map(q => `<button class="chip" style="${tint(q.a)}" data-a="pick" data-n="${q.a}" data-i="${q.i}">${esc((goal(q.id) || {}).title || q.text)}</button>`), ...rest.map(g => `<button class="chip" data-a="pick" data-id="${g.id}">${esc(g.title)}</button>`)];
     return `<div class="stack">${chips.length ? `<p><b>Tap the one you want first.</b></p><div class="chips">${chips.join("")}</div>` : ""}
-<form data-f="quick" class="row"><label class="sr" for="quick">Write a goal</label><input class="in" id="quick" name="t" maxlength="200" style="background:#fff;flex:1 1 230px;width:auto" placeholder="${chips.length ? "Or write another one" : "Learn Korean"}" autocomplete="off"><button class="btn${chips.length ? "" : " go"}">Choose this one</button></form>
+<form data-f="quick" class="row${chips.length ? " wait" : ""}"><label class="sr" for="quick">Write a goal</label><input class="in" id="quick" name="t" maxlength="200" style="background:#fff;flex:1 1 230px;width:auto" placeholder="${chips.length ? "Or write another one" : "For example: learn Korean"}" autocomplete="off"><button class="btn${chips.length ? "" : " go"}">Choose this one</button></form>
 ${chips.length ? "" : `<p class="small">Everything you put into the grid shows up here too.</p>`}</div>`;
   },
   band: () => {
@@ -92,13 +92,13 @@ ${why("why2", "They start everything in January and plan each goal in detail.", 
   },
 
   weekhead: () => {
-    const m = mainGoal(), n = canPlace(V.ws), ds = weekDays(V.ws), prev = !S.blocks.some(b => ds.includes(b.date)) && S.blocks.some(b => !b.extra && weekDays(add(V.ws, -7)).includes(b.date)), t = [5, 10, 15, 20, 30, 45, 60, 90, 120];
+    const m = mainGoal(), n = canPlace(V.ws), ds = weekDays(V.ws), wish = V.ws >= weekStart(now()) ? ((S.reviews[weekKey(add(V.ws, -7))] || {}).change || "").trim() : "", prev = !S.blocks.some(b => ds.includes(b.date)) && S.blocks.some(b => !b.extra && weekDays(add(V.ws, -7)).includes(b.date)), t = [5, 10, 15, 20, 30, 45, 60, 90, 120];
     if (!hasData()) return `<div class="stack"><p class="lede">First what’s fixed, like work and training. Then your main goal gets a time. This is an example. Yours starts empty.</p><div><button class="btn go" data-a="jump" data-k="choose">Choose a goal first</button></div></div>`;
     if (m && !t.includes(m.min)) t.push(m.min);
-    return `<div class="stack">${weekBar("ws", V.ws)}
+    return `<div class="stack">${weekBar("ws", V.ws)}${wish ? `<p class="carry"><b>You wanted to change:</b> ${esc(wish)}</p>` : ""}
 ${m ? `<div class="when"><span class="name">${esc(m.title)}</span><span class="pair">at <input class="in" type="time" data-in="plan" data-k="time" value="${m.time}" aria-label="Time for ${esc(m.title)}"></span><span class="pair">for <select class="in" data-in="plan" data-k="min" aria-label="Length">${t.sort((a, b) => a - b).map(x => `<option value="${x}"${x === m.min ? " selected" : ""}>${dur(x)}</option>`).join("")}</select></span></div>
 <p>Tap a lane to put it on that day.${m.if && m.then ? ` <span class="small">If ${esc(m.if)}, then ${esc(m.then)}.</span>` : ""}</p>` : `<p>You can tap a lane to add something. It gets easier with <a href="#choose" data-a="jump" data-k="choose">one main goal</a>.</p>`}
-<div class="row">${S.fixed.length ? "" : `<button class="btn" data-a="fixed">Add fixed times</button>`}${n ? `<button class="btn go" data-a="fill">Fill in my usual days</button>` : ""}${prev ? `<button class="btn" data-a="copyweek">Copy last week</button>` : ""}</div></div>`;
+<div class="row">${n ? `<button class="btn go" data-a="fill">Fill in my usual days</button>` : ""}<button class="btn" data-a="fixed">Add fixed times</button>${prev ? `<button class="btn" data-a="copyweek">Copy last week</button>` : ""}</div></div>`;
   },
   lanes: () => {
     const demo = !hasData(), t = now(), m = mainGoal(), ex = (title, time, main, kind = "block", min = 60) => ({ kind, id: "", title, time, min, main, done: false, date: "9999" });
@@ -111,7 +111,7 @@ ${m ? `<div class="when"><span class="name">${esc(m.title)}</span><span class="p
   weekfoot: () => {
     const hits = hasData() ? weekDays(V.ws).flatMap(d => dayItems(d).filter(x => x.clash).map(x => ({ ...x, d }))).slice(0, 4) : [];
     return `<div class="stack">${hits.map(x => { const f = x.kind === "block" ? freeAfter(x.d, x.min, x.id) : ""; return `<div class="note row spread"><p style="flex:1 1 260px"><b>${LONG[dow(x.d)]}:</b> ${esc(x.title)} and ${esc(x.clash)} want the same time.</p>${f ? `<button class="btn go" data-a="shift" data-id="${x.id}" data-k="${f}">Move ${esc(x.title.length > 22 ? "it" : x.title)} to ${hm(f)}</button>` : `<button class="btn" data-a="${x.kind}" data-id="${x.id}">Change it</button>`}</div>`; }).join("")}
-${hasData() ? `<div class="row">${S.fixed.length ? `<button class="btn" data-a="fixed">Add fixed times</button>` : ""}<button class="btn" data-a="printweek">Print the week</button><button class="btn" data-a="ics">Save a calendar file</button></div>` : ""}
+${hasData() ? `<div class="row"><button class="btn" data-a="printweek">Print the week</button><button class="btn" data-a="ics">Save a calendar file</button></div>` : ""}
 ${why("why3", "They keep their goals in their head and hope there will be time.", `People used to think an open goal only lets go of you once it’s finished. In newer experiments a specific plan was enough, and the goal stopped getting in the way (${src("done")}). Plans in the form “if this happens, then I do that” had a medium to large effect across 94 tests (${src("ifthen")}).`, `It shows you when two things want the same hour. And a missed day changes nothing: in a London study on habits, one missed day made no real difference, and it took 66 days on average until something felt automatic (${src("habit")}).`)}</div>`;
   },
 
@@ -121,7 +121,7 @@ ${why("why3", "They keep their goals in their head and hope there will be time."
     return `<div class="cols"><div class="card stack">${due && due === V.back ? `<p><b>Time to look back.</b></p>` : ""}${weekBar("back", V.back)}
 ${bl.length ? `<ul class="did">${bl.map(b => didRow(b, true)).join("")}</ul>` : `<p>${V.back > t ? "This week hasn’t started yet." : "Nothing is planned here so far. You can still write down what you did."}</p>`}
 <div><button class="btn" data-a="did" data-d="${ds.includes(t) || V.back > t ? t : ds[6]}">Add something I did</button></div></div>
-<div class="stack"><div class="asks">${q("well", "What went well?", 1)}${q("dropped", "What got dropped?", 5)}${q("change", "What do I change next week?", 3)}</div><div><button class="btn go" data-a="next">Plan ${nx === c ? "this week" : nx === add(c, 7) ? "next week" : weekName(nx)}</button></div></div></div>
+<div class="stack"><div class="asks">${q("well", "What went well?", 1)}${q("dropped", "What got dropped?", 5)}${q("change", "What do I change next week?", 3)}</div><div><button class="btn go" data-a="next">${nx < c ? "Open" : "Plan"} ${nx === c ? "this week" : nx === add(c, 7) ? "next week" : weekName(nx)}</button></div></div></div>
 ${why("why4", "They take stock once, in December.", `Across 138 studies with almost 20,000 people, those who checked their progress were more likely to reach their goals, especially when they wrote it down (${src("progress")}). Most of these studies were about health goals.`, "It keeps a calendar of what you really did. You can also skip all planning and use only this step.")}`;
   },
   sum: () => { // one bar per goal, as long as the time that went into it
@@ -144,17 +144,17 @@ ${Array.from({ length: 12 }, (_, i) => { const d = `${S.year}-${pad(i + 1)}-01`,
     const first = V.month + "-01", from = weekStart(first), last = add(addMonths(first, 1), -1), n = Math.round((D(weekStart(last)) - D(from)) / 6048e5) + 1, t = now(), on = V.day.slice(0, 7) === V.month ? blocksOn(V.day) : [];
     return `<div class="cols"><div class="card stack"><div class="weekbar"><button class="btn icon" data-a="mon" data-n="-1" aria-label="Previous month">${chev(-1)}</button><div><b>${day(first, { month: "long" })}</b><br>${first.slice(0, 4)}</div><button class="btn icon" data-a="mon" data-n="1" aria-label="Next month">${chev(1)}</button></div>
 <div class="mon" style="--w:${n}">${dayOrder().map((k, i) => `<div style="${tint(k)}"><b>${DAY[k]}</b>${Array.from({ length: n }, (_, w) => { const d = add(from, w * 7 + i); if (d < first || d > last) return "<span></span>"; const did = S.blocks.filter(b => b.done && b.date === d); return `<button data-a="cday" data-d="${d}" class="${did.length ? "past" : ""}" aria-pressed="${d === V.day}" aria-label="${LONG[k]} ${day(d)}, ${many(did.length, "thing")} done">${+d.slice(8)}${did.slice(0, 3).map(b => `<i class="${isMain(b) ? "m" : ""}"></i>`).join("")}</button>`; }).join("")}</div>`).join("")}</div></div>
-<div class="card stack"><h3>${day(V.day, { weekday: "long", day: "numeric", month: "long" })}</h3>${on.length ? `<ul class="did">${on.map(b => V.day <= t ? didRow(b) : `<li><button class="name" data-a="block" data-id="${b.id}"><b>${esc(titleOf(b))}</b><span>${[b.time && hm(b.time), dur(b.min)].filter(Boolean).join(", ")}</span></button></li>`).join("")}</ul>` : `<p>Nothing written down.</p>`}${V.day <= t ? `<div><button class="btn" data-a="did" data-d="${V.day}">Add something I did</button></div>` : ""}</div></div>`;
+<div class="card stack"><h3>${day(V.day, { weekday: "long", day: "numeric", month: "long" })}</h3>${on.length ? `<ul class="did">${on.map(b => V.day <= t ? didRow(b) : `<li style="--c:${dow(b.date) === 4 ? "var(--ground)" : `var(--l${dow(b.date)})`}"><button class="name" data-a="block" data-id="${b.id}"><b>${esc(titleOf(b))}</b><span>${[b.time && hm(b.time), dur(b.min)].filter(Boolean).join(", ")}</span></button></li>`).join("")}</ul>` : `<p>Nothing written down.</p>`}${V.day <= t ? `<div><button class="btn" data-a="did" data-d="${V.day}">Add something I did</button></div>` : ""}</div></div>`;
   },
 
   take: () => {
     const p = V.plat || platform(), n = S.saved ? `Last backup: ${day(S.saved, { day: "numeric", month: "long", year: "numeric" })}` : "You haven’t saved a backup yet.", steps = {
       iphone: ["Open this page in Safari, not inside the YouTube app.", "Tap Share. On newer iPhones it’s behind the three dots next to the address bar.", "Choose “Add to Home Screen”, leave “Open as Web App” on and tap Add.", "Open the planner from your Home Screen and enter your goals there."],
       android: ["Open this page in Chrome, not inside the YouTube app.", "Tap the three dots at the top right.", "Choose “Add to Home screen”, then “Install”.", "Open the planner from your Home screen."],
-      computer: ["Open this page in Chrome or Edge.", "Click the install icon at the right end of the address bar.", "Or save the planner as a file. It opens in any browser."] }[p];
+      computer: ["Open this page in Chrome or Edge.", "Click the install icon at the right end of the address bar.", "Or download the empty planner. The file opens in any browser."] }[p];
     const app = standalone(); return `<div class="cols">${app ? "" : `<div class="card stack blue" id="install"><h3>Put it on your ${p === "computer" ? "computer" : "phone"}</h3><div><div class="seg" role="group" aria-label="Device">${[["iphone", "iPhone"], ["android", "Android"], ["computer", "Computer"]].map(([k, x]) => `<button data-a="plat" data-k="${k}" aria-pressed="${k === p}">${x}</button>`).join("")}</div></div>
 ${installEvt ? `<div><button class="btn go" data-a="install">Install now</button></div>` : ""}<ol class="steps">${steps.map(s => `<li><span>${s}</span></li>`).join("")}</ol>
-${p === "iphone" ? `<p class="small">Do this before you type anything in. The installed planner has its own storage. Already started in Safari? Save a backup here and open it there.</p><p class="small">Safari can also delete what a website has saved if you haven’t used it for seven days. The installed planner isn’t affected.</p>` : ""}${saved ? "" : `<div><a class="btn" href="./index.html" download="goal-planner.html">Save the planner as a file</a></div>`}</div><div class="stack">`}
+${p === "iphone" ? `<p class="small">Do this before you type anything in. The installed planner has its own storage. Already started in Safari? Save a backup here and open it there.</p><p class="small">Safari can also delete what a website has saved if you haven’t used it for seven days. The installed planner isn’t affected.</p>` : ""}${saved ? "" : `<div><a class="btn" href="./index.html" download="goal-planner.html">Download the empty planner</a></div>`}</div><div class="stack">`}
 <div class="card stack"><h3>Backup</h3><p>Your plan exists only on this device. If you clear the browser’s data or lose the device, it’s gone, so save the backup file now and then.</p><p class="small">${n}</p><div class="row"><button class="btn go" data-a="backup">Save a backup</button><button class="btn" data-a="restore">Open a backup</button></div></div>
 <div class="card stack"><h3>On paper and in your calendar</h3><div class="row"><button class="btn" data-a="printweek">Print the week</button><button class="btn" data-a="printgrid">Print the grid</button><button class="btn" data-a="ics">Save a calendar file</button></div></div>${app ? "" : "</div>"}</div>
 <div class="folds"><details class="card fold" data-o="set"><summary>Settings</summary><div class="stack"><div class="two"><label class="f"><span>Year</span><input class="in" type="number" inputmode="numeric" min="2024" max="2100" data-in="set" data-k="year" value="${S.year}"></label><label class="f"><span>Week starts on</span><select class="in" data-in="set" data-k="sun"><option value="0">Monday</option><option value="1"${S.sun ? " selected" : ""}>Sunday</option></select></label></div>
@@ -173,14 +173,14 @@ let from = null; // where the sheet was opened, so that the focus can go back th
 function paint(...names) {
   names = names.length ? [...new Set(names)] : Object.keys(box);
   if (V.sun !== S.sun) { V.sun = S.sun; Track.all.forEach(p => p.build()); names.push("start"); } // the lanes begin with the first day of the week
-  const f = document.activeElement, id = mark(f), home = f && f.closest("section"), open = $$("#app details[open]").map(d => d.dataset.o);
+  const f = document.activeElement, id = mark(f), home = f && f.closest("section"), own = f && f.closest("[id^=r-]"), open = $$("#app details[open]").map(d => d.dataset.o);
   names.forEach(n => { const el = $(box[n]); el.innerHTML = R[n](); }); if (names.includes("grid")) fit();
   open.forEach(k => { const d = $(`#app details[data-o="${k}"]`); if (d) d.open = true; });
-  if (f && !f.isConnected) { const again = (id && names.map(n => $(box[n] + " " + id)).find(Boolean)) || home; if (again) again.focus({ preventScroll: true }); }
+  if (f && !f.isConnected) { const again = (id && ((own && $("#" + own.id + " " + id)) || names.map(n => $(box[n] + " " + id)).find(Boolean))) || home; if (again) again.focus({ preventScroll: true }); }
   if (names.includes("lanes")) { const h = $("#here"); V.pen = h && Penguin(h, { size: 44 }); if (V.pen) { V.pen.draw({ dir: -1 }); V.pen.svg.style.transform = `translate(${26 - V.pen.x}px, ${50 - V.pen.y}px)`; } }
   if (names.includes("year")) { const y = V.yearPen, pen = Penguin($("#r-year .pen"), { size: y.size }); pen.draw({ run: 1, phase: 0, wind: 1, t: 0 }); pen.svg.style.transform = `translate(${y.x - pen.x}px, ${y.y - pen.y}px)`; V.runner = pen; }
   if (names.includes("start")) heroDays();
-  $$("[data-year]").forEach(x => { x.textContent = S.year; });
+  $$("[data-year]").forEach(x => { x.textContent = S.year; }); $$(".stripes i").forEach((x, i) => { x.style.background = LANES[dayOrder()[i]]; });
 }
 /* A repaint between mousedown and click would swallow the click, so it waits until the click is through. */
 let press = false, late = null; addEventListener("mousedown", () => { press = true; }, true); addEventListener("mouseup", () => setTimeout(() => { press = false; const l = late; late = null; if (l) paint(...l); }), true);
@@ -193,8 +193,8 @@ function cheer() { // he jumps when something is ticked off
 }
 let timer, undoAt = 0; const snap = () => JSON.stringify(S);
 function toast(text, undo) { undoAt = undo ? 1 : 0;
-  const t = $("#toast"); clearTimeout(timer); t.innerHTML = `<span>${esc(text)}</span>${undo ? "<button>Undo</button>" : ""}`; t.hidden = false;
-  if (undo) t.querySelector("button").onclick = () => { S = clean(JSON.parse(undo)); weeks(); save(); paint(); t.hidden = true; };
+  const t = $("#toast"); clearTimeout(timer); t.innerHTML = `<span>${esc(text)}</span>${undo ? "<button>Undo</button>" : ""}`; t.hidden = false; const at = from ? from.s : document.activeElement && document.activeElement.closest("section");
+  if (undo) t.querySelector("button").onclick = () => { S = clean(JSON.parse(undo)); weeks(); save(); paint(); t.hidden = true; if (at) at.focus({ preventScroll: true }); };
   timer = setTimeout(() => { t.hidden = true; }, undo ? 7000 : 4200);
 }
 function jump(k, now_) { const e = $("#" + k); if (!e) return; const y = e.getBoundingClientRect().top + scrollY - 18; scrollTo({ top: y, behavior: now_ || Track.calm.matches ? "instant" : "smooth" }); const s = e.closest("section"); if (s && !now_) s.focus({ preventScroll: true }); }
@@ -215,31 +215,31 @@ const del = (a, id) => `<button class="btn bare" type="button" data-a="${a}" dat
 
 function goalSheet(id) {
   const g = goal(id) || newGoal({ status: mainGoal() ? "side" : "main" }), months = Array.from({ length: 24 }, (_, i) => addMonths(S.year + "-01-01", i).slice(0, 7)); if (g.by && !months.includes(g.by)) months.unshift(g.by);
-  sheet(id ? esc(g.title) : "New goal", F("What do you want to be able to do?", inp("title", g.title, "Pass the beginner test in Korean", "text", 'maxlength="200"'))
+  sheet(id ? esc(g.title) : "New goal", (id && g.status !== "main" ? `<div><button class="btn" type="button" data-a="makemain">Make this my main goal</button></div>` : "") + F("What do you want to be able to do?", inp("title", g.title, "Pass the beginner test in Korean", "text", 'maxlength="200"'))
     + F("Status", `<select class="in" name="status">${Object.entries(STATUS).map(([k, n]) => `<option value="${k}"${k === g.status ? " selected" : ""}>${n}${k === "main" ? ", for three months" : ""}</option>`).join("")}</select>`) + dayPick(g.days) + when(g)
     + `<details class="why" style="margin:0"${g.why || g.steps.length || g.measure ? " open" : ""}><summary>Cue, small steps, reason</summary><div class="stack" style="margin-top:8px">${F("If …", inp("if", g.if, "the coffee is running"))}${F("… then", inp("then", g.then, "I do my flashcards"))}${F("Small steps, one per line", `<textarea class="in" name="steps">${esc(g.steps.map(s => s.t).join("\n"))}</textarea>`)}${F("How will you notice progress?", inp("measure", g.measure, "A practice test every month", "text", 'maxlength="400"'))}${F("By when?", `<select class="in" name="by"><option value="">No date</option>${months.map(m => `<option value="${m}"${m === g.by ? " selected" : ""}>${day(m + "-01", { month: "long", year: "numeric" })}</option>`).join("")}</select>`)}${F("Why does it matter to you?", `<textarea class="in" name="why" maxlength="600">${esc(g.why)}</textarea>`)}</div></details>`,
   f => {
     const t = f.get("title").trim(); if (!t) return bad("Give the goal a name first."); const u = snap();
     let x = goal(id); if (!x) { x = newGoal({ title: t }); S.goals.push(x); }
     x.title = t; x.measure = f.get("measure").trim(); x.by = f.get("by"); x.why = f.get("why").trim(); x.steps = f.get("steps").split("\n").map(s => s.trim()).filter(Boolean).slice(0, 60).map(s => ({ t: s.slice(0, 200), done: !!(x.steps.find(o => o.t === s) || {}).done }));
-    setPlan(x.id, { time: f.get("time"), min: toMin(f.get("min")), days: toDays(f.getAll("days")), if: ifPart(f.get("if")), then: thenPart(f.get("then")) }); if (f.get("status") !== x.status) setStatus(x.id, f.get("status"));
-    sync(); toast(id ? "Saved" : "Goal added", u);
+    setPlan(x.id, { time: f.get("time"), min: toMin(f.get("min")), days: toDays(f.getAll("days")), if: ifPart(f.get("if")), then: thenPart(f.get("then")) }); const old = mainGoal(), up = f.get("status") === "main" && old !== x; if (f.get("status") !== x.status) setStatus(x.id, f.get("status"));
+    sync(); if (up) dash(); toast(up && old ? `Main goal changed. The old one ${old.status === "side" ? "runs on the side" : "waits"}.` : id ? "Saved" : "Goal added", u);
   }, "Save", id ? del("delgoal", id) : "");
 }
 function blockSheet(id, d, done) {
-  const m = mainGoal() || {}, b = S.blocks.find(x => x.id === id) || { date: d, time: "", min: 30, title: "", goal: done || blocksOn(d).some(x => x.goal === m.id) ? "" : m.id || "", done: !!done }, gs = S.goals.filter(g => active().includes(g) || g.id === b.goal || done);
-  sheet(id ? "Change it" : done ? "What did you do?" : "Add to " + LONG[dow(d)], (gs.length ? F("Goal", `<select class="in" name="goal"><option value="">Something else</option>${gs.map(g => `<option value="${g.id}"${g.id === b.goal ? " selected" : ""}>${esc(g.title)}</option>`).join("")}</select>`) : "")
+  const m = mainGoal() || {}, b = S.blocks.find(x => x.id === id) || { date: d, time: "", min: 30, title: "", goal: done || blocksOn(d).some(x => x.goal === m.id) ? "" : m.id || "", done: !!done }, gs = S.goals.filter(g => active().includes(g) || g.id === b.goal || done), sq = done ? squares().filter(q => !q.id) : [];
+  sheet(id ? "Change it" : done ? "What did you do?" : "Add to " + LONG[dow(d)], (gs.length || sq.length ? F("Goal", `<select class="in" name="goal"><option value="">Something else</option>${gs.map(g => `<option value="${g.id}"${g.id === b.goal ? " selected" : ""}>${esc(g.title)}</option>`).join("")}${sq.map(q => `<option value="${q.a}.${q.i}">${esc(q.text)}</option>`).join("")}</select>`) : "")
     + F("What exactly?", inp("title", b.title, gs.length && b.goal ? "Leave empty to use the goal’s name" : "Read twenty pages", "text", 'maxlength="200"')) + F("Day", inp("date", b.date, "", "date")) + when(b) + `<label class="check"><input type="checkbox" name="done"${b.done ? " checked" : ""}><span>Done</span></label>`,
   f => {
-    const g = f.get("goal") || "", t = f.get("title").trim(); if (!g && !t) return bad(gs.length ? "Pick a goal or write what it is." : "Write what it is."); if (!isDate(f.get("date"))) return bad("Pick a day.");
-    const p = { date: f.get("date"), time: f.get("time"), min: toMin(f.get("min")), title: t, goal: g, done: !!f.get("done") }, was = b.done; if (id) move(id, p); else S.blocks.push(newBlock({ ...p, extra: !!done })); sync(...WEEK, ...BACK, "start"); if (p.done && !was) cheer();
+    let g = f.get("goal") || ""; const t = f.get("title").trim(), sqr = /^([0-7])\.([0-7])$/.exec(g); if (!g && !t) return bad(gs.length || sq.length ? "Pick a goal or write what it is." : "Write what it is."); if (!isDate(f.get("date"))) return bad("Pick a day."); if (sqr) g = (takeSquare(+sqr[1], +sqr[2]) || { id: "" }).id; // a wish from the grid becomes a goal
+    const p = { date: f.get("date"), time: f.get("time"), min: toMin(f.get("min")), title: t, goal: g, done: !!f.get("done") }, was = b.done; if (id) move(id, p); else S.blocks.push(newBlock({ ...p, extra: !!done })); sync(...WEEK, ...BACK, ...(sqr ? CHOOSE : [])); if (p.done && !was) cheer();
   }, "Save", id ? del("delblock", id) : "");
 }
 function fixedSheet(id) {
   const x = S.fixed.find(f => f.id === id) || { title: "", days: [], time: "09:00", min: 480 }, end = (mins(x.time) + x.min) % 1440;
-  sheet(id ? "Change it" : "What’s fixed every week?", `<p>Work, training, family: things that happen anyway.</p>${F("Name", inp("title", x.title, "Work", "text", 'maxlength="120"'))}${dayPick(x.days)}<div class="two">${F("From", inp("time", x.time, "", "time"))}${F("To", inp("to", pad(Math.floor(end / 60)) + ":" + pad(end % 60), "", "time"))}</div>`, f => {
-    const t = f.get("title").trim(), a = f.get("time"), b = f.get("to"), days = toDays(f.getAll("days")); if (!t) return bad("Give it a name."); if (!days.length) return bad("Pick at least one day."); if (!a || !b || a === b) return bad("Set when it starts and ends.");
-    const n = newFixed({ id: id || uid(), title: t, days, time: a, min: (mins(b) - mins(a) + 1440) % 1440 }), i = S.fixed.findIndex(y => y.id === id); if (i < 0) S.fixed.push(n); else S.fixed[i] = n; sync(...WEEK, "start");
+  sheet(id ? "Change it" : "What’s fixed every week?", `<p>Work, training, family: things that happen anyway.</p>${F("Name", inp("title", x.title, "For example: work", "text", 'maxlength="120"'))}${dayPick(x.days)}<div class="two">${F("From", inp("time", x.time, "", "time", `data-was="${x.time}"`))}${F("To", inp("to", pad(Math.floor(end / 60)) + ":" + pad(end % 60), "", "time"))}</div>`, f => {
+    const t = f.get("title").trim(), a = f.get("time"), b = f.get("to"), days = toDays(f.getAll("days")); if (!t) return bad("Give it a name."); if (!days.length) return bad("Pick at least one day."); if (!a || !b || a === b) return bad("Set when it starts and ends."); const long = (mins(b) - mins(a) + 1440) % 1440; if (long > 960) return bad("The end is before the start.");
+    const n = newFixed({ id: id || uid(), title: t, days, time: a, min: long }), i = S.fixed.findIndex(y => y.id === id); if (i < 0) S.fixed.push(n); else S.fixed[i] = n; sync(...WEEK, "start");
   }, "Save", id ? del("delfixed", id) : "");
 }
 function pasteSheet() {
@@ -259,7 +259,7 @@ async function give(name, type, text) { // the share sheet works best on phones,
   if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e.name === "AbortError") return false; } }
   const u = URL.createObjectURL(file), a = document.createElement("a"); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); return true;
 }
-const backupSheet = () => sheet("Save a backup", `<p>The file holds all your goals, weeks and notes. Keep it somewhere outside this device.</p>${canLock() ? F("Password, if you want one", inp("pw", "", "", "password", 'autocomplete="new-password"'), "Without it nobody can open the file, and that includes you.") : ""}`, async f => {
+const backupSheet = () => sheet("Save a backup", `<p>The file holds all your goals, weeks and notes. Keep it somewhere outside this device.</p>${canLock() ? F("Password, if you want one", inp("pw", "", "", "password", 'autocomplete="new-password"'), "You can leave this empty. If you set one and forget it, nobody can open the file, not even you.") : ""}`, async f => {
   const was = S.saved; S.saved = now(); try { if (!await give(`goal-planner-backup-${now()}.json`, "application/json", JSON.stringify(await makeBackup(f.get("pw") || ""), null, 1))) { S.saved = was; return false; } } catch { S.saved = was; return bad("The backup could not be saved in this browser."); }
   sync("take"); toast("Backup saved");
 }, "Save the file");
@@ -291,12 +291,13 @@ const pop = id => { const t = $(`#r-lanes .tag[data-id="${id}"]`); if (t) t.clas
 const act = {
   close: () => $("#sheet").close(), jump: b => { $("#toast").hidden = true; jump(b.dataset.k); }, plat: b => { V.plat = b.dataset.k; paint("take"); },
   install: async () => { const e = installEvt; installEvt = null; if (e) { e.prompt(); await e.userChoice; } paint("take"); },
+  makemain: () => { $("#sheet [name=status]").value = "main"; $("#sheet .btn.go").click(); },
   area: b => { V.area = b.dataset.n === "" ? null : +b.dataset.n; paint("grid"); fit(); if (V.area === null || V.wide) return;
     scrollTo({ top: $(".onebar").getBoundingClientRect().top + scrollY - 10, behavior: "instant" }); $('#r-grid [data-i="0"]').focus({ preventScroll: true }); }, // the first square has to stay above the keyboard
   copyai: async () => { const t = aiText($("#skill").textContent); if (await copy(t)) toast("Copied. Paste it into your AI."); else sheet("Copy this text", `<textarea class="in" readonly style="min-height:260px">${esc(t)}</textarea>`); },
   paste: pasteSheet, goal: b => { let id = b.dataset.id; if (!id && b.dataset.n) { id = takeSquare(+b.dataset.n, +b.dataset.i).id; save(); } goalSheet(id); },
   pick: b => { const u = snap(); choose(b.dataset.id ? goal(b.dataset.id) : takeSquare(+b.dataset.n, +b.dataset.i), u); },
-  again: b => { const u = snap(); again(b.dataset.id); sync(); dash(); toast("Your main goal until " + day(mainGoal().until), u); }, reached: b => { const u = snap(); setStatus(b.dataset.id, "done"); sync(); cheer(); toast("Reached. Choose the next one.", u); jump("choose"); },
+  again: b => { const u = snap(); again(b.dataset.id); sync(); dash(); toast("Three more months added", u); }, reached: b => { const u = snap(); setStatus(b.dataset.id, "done"); sync(); cheer(); toast("Reached. Choose the next one.", u); jump("choose"); },
   delgoal: b => { const u = snap(); removeGoal(b.dataset.id); act.close(); sync(); toast("Goal deleted", u); },
   wk: b => { const k = b.dataset.k, n = +b.dataset.n; V[k] = n ? add(V[k], n) : weekStart(now()); paint(...(k === "ws" ? WEEK : ["back"])); },
   mon: b => { V.month = addMonths(V.month + "-01", +b.dataset.n).slice(0, 7); paint("month"); }, cday: b => { V.day = b.dataset.d; paint("month"); },
@@ -321,6 +322,9 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const t = e.target, k = t.dataset.in, m = mainGoal();
+  if (t.name === "goal" && t.closest("#sheet")) $("#sheet [name=title]").placeholder = t.value ? "Leave empty to use the goal’s name" : "Read twenty pages";
+  if (t.dataset.was) { const to = $("#sheet [name=to]"); if (t.value && to.value > t.dataset.was && to.value <= t.value) { const n = Math.min(mins(t.value) + 60, 1439); to.value = pad(Math.floor(n / 60)) + ":" + pad(n % 60); to.setAttribute("value", to.value); } if (t.value) t.dataset.was = t.value; } // the end never stays behind the start
+  if (k === "rev" && t.dataset.k === "change") syncLater("weekhead");
   if (k === "cell") {
     const n = +t.dataset.n; if (+t.dataset.i >= 0 && t.value.trim() && !S.areas[n].name.trim()) { S.areas[n].name = idea(n); $$(`[data-in=cell][data-n="${n}"][data-i="-1"]`).forEach(x => { x.value = S.areas[n].name; }); } // the suggestion becomes the name
     leaveSquare(n, +t.dataset.i); syncLater("start", "ai", ...CHOOSE, ...WEEK, ...BACK); }
@@ -332,13 +336,13 @@ document.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey
 
 /* ---------- dock, reveals, start ---------- */
 const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName) && matchMedia("(pointer: coarse)").matches;
-function dock() { const mid = innerHeight * .5, on = $$("section.step").filter(s => s.getBoundingClientRect().top < mid).at(-1); $("#dock").classList.toggle("off", !on || typing() || $("#sheet").open); $$("#dock a").forEach(a => { if (on && a.hash === "#" + on.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); const y = $(".hero .year"); if (V.wide && !Track.calm.matches && scrollY < innerHeight) y.style.transform = `translateY(${scrollY * .32}px)`; }
+function dock() { const mid = innerHeight * .5, on = $$("section.step").filter(s => s.getBoundingClientRect().top < mid).at(-1); $("#dock").classList.toggle("off", !on || typing() || $("#sheet").open); $$("#dock a").forEach(a => { if (on && a.hash === "#" + on.id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }); $(".hero .year").style.transform = V.wide && !Track.calm.matches && scrollY < innerHeight ? `translateY(${scrollY * .32}px)` : ""; }
 let queued = false; addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; dock(); }); } }, { passive: true });
 document.addEventListener("focusin", dock); document.addEventListener("focusout", () => setTimeout(dock, 60));
 const grow = CSS.supports("field-sizing", "content"); // older browsers: let the text fields in the grid grow by hand
 const fit = one => { if (!grow) (one ? [one] : $$("#r-grid textarea")).forEach(t => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }); };
 function heroDays() {
-  const p = Track.all[0]; if (!p || !p.lane) return; const h = p.lane + p.gap, small = innerWidth < 700, f = Math.max(small ? 11.5 : 0, p.lane * (small ? .8 : .86)), tf = Math.max(small ? 10.5 : 0, p.lane * .56), th = Math.max(p.lane, tf * 1.6);
+  const p = Track.all[0]; if (!p || !p.lane) return; const h = p.lane + p.gap, small = innerWidth < 700, f = Math.max(small ? 11.5 : 0, p.lane * (small ? .8 : .86)), tf = Math.max(small ? 10.5 : 9, p.lane * .56), th = Math.max(p.lane, tf * 1.6);
   /* The lanes show your main goal on its days in this week. Until there is one, they show an example. */
   const g = [mainGoal()].find(m => m && m.until >= now()), order = dayOrder(), ds = weekDays(weekStart(now())), mine = g ? S.blocks.filter(b => b.goal === g.id && ds.includes(b.date)) : [], on = i => { const b = mine.find(x => dow(x.date) === i); return g ? b || (!mine.length && g.days.includes(i) ? g : null) : hasData() || i % 2 || i > 4 ? null : { time: "07:30" }; };
   $("#heroDays").innerHTML = order.map(k => DAY[k]).map((d, i) => `<b style="top:${4 + i * h}px;width:${p.x0 - (small ? 7 : 12)}px;font-size:${f}px;line-height:${p.lane}px">${small ? d : d.toUpperCase()}</b>`).join("") + order.map((k, i) => { const b = on(k); return b ? `<i style="top:${4 + i * h + (p.lane - th) / 2}px;left:${p.x0 + p.lane * (small ? .5 : 3.4)}px;height:${th}px;font-size:${tf}px"><span dir="auto">${b.done ? "✓ " : ""}${g ? esc(g.title) : "Korean"}</span>${b.time ? hm(b.time) : ""}</i>` : ""; }).join("");

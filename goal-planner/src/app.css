@@ -73,7 +73,7 @@ textarea.in { min-height: 76px; resize: vertical; field-sizing: content; display
 }
 
 /* a phone held sideways gets the wide picture too */
-@media (min-width: 700px) and (max-width: 899px) and (max-height: 480px) {
+@media (min-width: 700px) and (max-height: 480px) {
   .hero { display: block; height: max(340px, 100svh); min-height: 0; padding: 0; } .hero .track { position: absolute; inset: 4svh 0 2svh; margin: 0; height: auto; min-height: 0; }
   .hero .year { position: absolute; right: 3.2vw; top: 6svh; padding: 0; font-size: 9.7vw; } .hero .intro { position: absolute; left: 3.6vw; bottom: 5svh; width: 27vw; padding: 0; gap: 8px; } .hero h1, .hero h1.long { font-size: 24px; -webkit-line-clamp: 2; } .hero .lede { font-size: 15px; line-height: 1.35; }
 }
@@ -93,7 +93,7 @@ textarea.in { min-height: 76px; resize: vertical; field-sizing: content; display
 .tile { aspect-ratio: 1; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; font-weight: 800; font-size: clamp(14px, 3.9vw, 19px); line-height: 1.15; overflow: hidden; overflow-wrap: anywhere; background: var(--c); color: var(--t); width: 100%; }
 .tile .pips { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; } .tile .pips i { height: 6px; border-radius: 3px; background: currentColor; opacity: .28; } .tile .pips i.on { opacity: 1; }
 .tile.yr { white-space: nowrap; background: var(--red); color: #fff; font: 400 clamp(24px, 7vw, 46px)/1 Display, sans-serif; align-items: center; justify-content: center; letter-spacing: -.03em; overflow: visible; }
-.tile.none { font-weight: 600; } .tile.none span:first-child { opacity: .82; }
+.tile.none { font-weight: 600; } .tile .says { margin: 3px 0 auto; font-size: 13px; font-weight: 500; line-height: 1.2; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .block { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px; border-radius: 12px; background: var(--c); }
 .cell { position: relative; aspect-ratio: 1; border-radius: 7px; background: #fff; display: grid; align-items: center; overflow: hidden; cursor: text; }
 .cell.mid { background: var(--c); color: var(--t); } .pale .cell:not(.mid) { background: #eef1f5; }
@@ -130,7 +130,7 @@ textarea.in { min-height: 76px; resize: vertical; field-sizing: content; display
 .road { position: relative; min-height: clamp(54px, 6.6vw, 68px); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px max(var(--pad), 58px) 7px 8px; background: var(--c); clip-path: inset(-60px 100% -60px 0); transition: clip-path .75s cubic-bezier(.3, .7, .2, 1); transition-delay: calc(var(--i) * 70ms); }
 .seen .road { clip-path: inset(-60px 0 -60px 0); }
 .road .tap { position: absolute; inset: 0; width: 100%; } .road .tap:focus-visible { outline-offset: -5px; } .road :focus-visible { outline-color: var(--t); }
-.road .plus { position: absolute; left: 12px; max-width: calc(100% - 76px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; top: 50%; translate: 0 -50%; pointer-events: none; font-weight: 700; color: var(--t); opacity: .9; font-size: 15.5px; }
+.road .plus { position: absolute; left: 12px; max-width: calc(100% - 76px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; top: 50%; translate: 0 -50%; pointer-events: none; font-weight: 700; color: var(--t); font-size: 15.5px; }
 .tag { position: relative; display: inline-flex; align-items: stretch; max-width: 100%; border-radius: 9px; background: var(--ink); color: #fff; font-weight: 700; font-size: 15.5px; line-height: 1.2; }
 .tag.main { background: var(--red); } .tag.fix { background: #fff; color: var(--ink); box-shadow: 0 0 0 2px var(--ground); font-weight: 600; }
 .tag button { min-height: 40px; min-width: 0; } .tag .name { padding: 6px 12px; display: flex; align-items: center; gap: 6px; white-space: nowrap; } .tag .name b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; }
@@ -198,6 +198,6 @@ fieldset { border: 0; } legend { font-weight: 700; margin-bottom: 6px; }
 .row:empty { display: none; }
 .big-screen { display: none; } @media (min-width: 900px) { .big-screen { display: inline; } .small-screen { display: none; } }
 @media (max-width: 899px) { .tag button { min-height: 44px; } .tick { width: 44px; } }
-.when + p .small { display: block; }
+.when + p .small { display: block; } .wait input:placeholder-shown + .btn { display: none; } .carry { background: var(--l3); border-radius: 10px; padding: 12px 16px; overflow-wrap: anywhere; } .hero .btn.bare { margin-left: -6px; }
 @media (max-width: 640px) { #toast { bottom: auto; top: calc(10px + env(safe-area-inset-top)); } }
 @media (max-width: 699px) { .hero { padding-bottom: 60px; } .asks, .folds { margin-inline: calc(-1 * var(--pad)); border-radius: 0; } .ask, .folds .fold { padding-inline: var(--pad); } .sums small { width: 100%; } .tag .name { white-space: normal; } .tag .name b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; } .tag .name span { flex: none; } #week header { margin-bottom: 14px; } #r-weekhead .stack { gap: 12px; } }

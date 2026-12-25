@@ -36,7 +36,7 @@ const dur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; 
 
 /* ---------- state ---------- */
 const KEY = "goal-planner";
-const STATUS = { main: "Main goal", side: "On the side", later: "Later", paused: "Paused", done: "Reached" };
+const STATUS = { main: "Main goal", side: "On the side", later: "Waiting", paused: "Paused", done: "Reached" };
 const sundayStart = () => { try { const l = new Intl.Locale(navigator.language), w = l.getWeekInfo ? l.getWeekInfo() : l.weekInfo; return (w && w.firstDay) === 7; } catch { return false; } };
 /* `began` is the day the planner was first used, so nobody is asked to look back on a week before that.
    mains: from the first to the last day, both included. For the goal that is the main goal now, `to` is the planned end. */
@@ -216,7 +216,11 @@ function takeSquare(a, i) { // the goal for a square (i = -1: for the area itsel
 }
 
 /* ---------- the week ---------- */
-const gaps = (ws, id) => active().filter(g => !id || g.id === id).flatMap(g => weekDays(ws).filter(d => d >= now() && g.days.includes(dow(d)) && !S.blocks.some(b => b.goal === g.id && b.date === d)).map(d => ({ g, d })));
+/* The usual days that are still free. A session moved to another day counts too, so a goal with four usual days never gets a fifth session. */
+const gaps = (ws, id) => active().filter(g => !id || g.id === id).flatMap(g => {
+  const ds = weekDays(ws).filter(d => d >= now()), usual = ds.filter(d => g.days.includes(dow(d))), has = S.blocks.filter(b => b.goal === g.id && ds.includes(b.date));
+  return usual.filter(d => !has.some(b => b.date === d)).slice(0, Math.max(0, usual.length - has.length)).map(d => ({ g, d }));
+});
 const canPlace = (ws, id) => gaps(ws, id).length;
 function place(ws, id) { const x = gaps(ws, id); x.forEach(({ g, d }) => S.blocks.push(newBlock({ date: d, time: g.time, min: g.min, goal: g.id }))); return x.length; }
 /* Puts the goal on that day or takes it off again, and keeps its usual days in step. Returns 1 (added), -1 (removed) or 0 (it's done, so it stays). */
