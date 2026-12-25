@@ -1,6 +1,6 @@
 # kopkascanvas.com
 
-Christoph Kopka's portfolio. The page opens with the CK-1 Pocket Lab, a handheld with five short minigames, one per big chapter of his life, plus a video channel that plays his talks right on the handheld's screen. Below it come his own projects and YouTube videos, then the same story as a normal portfolio (Work, On stage, Life), so nobody has to play.
+Christoph Kopka's portfolio. The page opens with the CK-1 Pocket Lab, a handheld with five short minigames, one per big chapter of his life, plus a video channel that plays his talks right on the handheld's screen. Below it comes a normal portfolio, so nobody has to play: a profile card, highlights, Work and On stage first, then his own projects, YouTube videos and Life.
 
 - Plain static files, no build step, no cookies or tracking. Open `index.html` to preview (or run `python3 -m http.server` in this folder).
 - `index.html` holds all content. `style.css` is the design, `main.js` adds the sky, scroll reveals, the video player and the game.
