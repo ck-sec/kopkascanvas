@@ -59,20 +59,22 @@ const toMin = (v, d = 30) => { const n = Math.round(parseFloat(str(v))); return 
 const toDays = v => [...new Set(list(v).filter(n => /^[0-6]$/.test(str(n))).map(Number))].sort();
 const toMonth = v => (/^2[01]\d\d-(?:0[1-9]|1[0-2])(?!\d)/.exec(str(v)) || [""])[0];
 const ifPart = v => str(v).trim().replace(/^(?:if\s+)+/i, "").replace(/[,.\s]+$/, ""), thenPart = v => str(v).trim().replace(/^(?:then\s+)+/i, "").replace(/[.\s]+$/, "");
+const MOST = 60, newStep = x => ({ t: str(x && typeof x === "object" ? x.t : x, 200).trim(), done: !!(x && x.done), ...(x && x.done && isDate(x.on) ? { on: x.on } : {}) }); // on: the day it was ticked
 /* Complete, checked things made from whatever is given. The screen can use them too: S.blocks.push(newBlock({ date, goal, ... })). */
 const newGoal = o => { const k = str(o.status), sq = /^[0-7]\.[0-7]$/.test(str(o.sq)) ? o.sq : ""; return {
   id: isId(o.id) ? o.id : uid(), title: str(o.title, 200).trim() || "Untitled", status: k === "small" ? "side" : Object.hasOwn(STATUS, k) ? k : "later",
-  since: isDate(o.since) ? o.since : "", until: isDate(o.until) ? o.until : "", area: str(o.area, 80), why: str(o.why, 600), measure: str(o.measure, 400), by: toMonth(o.by),
+  since: isDate(o.since) ? o.since : "", until: isDate(o.until) ? o.until : "", area: str(o.area, 80), why: str(o.why, 600), measure: str(o.measure, 400), instead: str(o.instead, 200).trim(), by: toMonth(o.by),
   days: toDays(o.days), time: toTime(o.time), min: toMin(o.min), if: ifPart(o.if), then: thenPart(o.then),
-  steps: list(o.steps).slice(0, 60).map(x => ({ t: str(x && typeof x === "object" ? x.t : x, 200).trim(), done: !!(x && x.done) })).filter(x => x.t),
+  steps: list(o.steps).slice(0, MOST).map(newStep).filter(x => x.t),
   sq, wish: sq ? str(o.wish, 160) : "" }; }; // the goal's square in the grid as "area.step", and what that square said last
 const newFixed = o => ({ id: isId(o.id) ? o.id : uid(), title: str(o.title, 120).trim() || "Untitled", days: toDays(o.days), time: toTime(o.time) || "09:00", min: toMin(o.min, 60) });
-const newBlock = o => ({ id: isId(o.id) ? o.id : uid(), date: isDate(o.date) ? o.date : "", time: toTime(o.time), min: toMin(o.min), title: str(o.title, 200).trim(), goal: isId(o.goal) ? o.goal : "", done: !!o.done, extra: !!o.extra });
+const newBlock = o => ({ id: isId(o.id) ? o.id : uid(), date: isDate(o.date) ? o.date : "", time: toTime(o.time), min: toMin(o.min), title: str(o.title, 200).trim(), goal: isId(o.goal) ? o.goal : "", done: !!o.done, extra: !!o.extra, was: o.done && isDate(o.was) ? o.was : "" }); // was: its own day, when it was done before that
 
 /* A main goal chosen up to the 15th runs to the end of the month two months later, after the 15th one month longer.
    Before the planner's year begins, the three months count from 1 January. */
 const phase = (d, year = S.year) => { const first = year + "-01-01", since = d < first ? first : d; return { since, until: add(addMonths(since.slice(0, 8) + "01", +since.slice(8) > 15 ? 4 : 3), -1) }; };
 
+const CLOSER = ["yes", "bit", "no"]; // did the week bring them closer to what they want to be able to do?
 function clean(o) {
   const s = blank(); if (!o || typeof o !== "object" || Array.isArray(o)) return s;
   const seen = new Set(), things = (v, max, make) => list(v).filter(x => x && typeof x === "object").slice(0, max).map(x => { x = make(x); while (seen.has(x.id)) x.id = uid(); seen.add(x.id); return x; });
@@ -99,8 +101,9 @@ function clean(o) {
   const perDay = {}; s.blocks = things(list(o.blocks).filter(b => b && isDate(b.date) && (perDay[b.date] = (perDay[b.date] || 0) + 1) <= 60), 20000, newBlock); // a broken file with thousands of entries on one day would freeze the page
   const ids = new Set(s.goals.map(g => g.id)); s.blocks.forEach(b => { if (!ids.has(b.goal)) b.goal = ""; }); // a block's goal always exists
   for (const [k, r] of Object.entries(o.reviews && typeof o.reviews === "object" ? o.reviews : {})) {
-    const x = r && isDate(k) && !dow(k) && { well: str(r.well, 4000), dropped: str(r.dropped, 4000), change: str(r.change, 4000) };
-    if (x && (x.well || x.dropped || x.change)) s.reviews[k] = x;
+    if (!r || !isDate(k) || dow(k)) continue;
+    const x = { well: str(r.well, 4000), dropped: str(r.dropped, 4000), change: str(r.change, 4000), ...(CLOSER.includes(r.closer) ? { closer: r.closer } : {}), ...(isDate(r.on) ? { on: r.on } : {}) };
+    if (Object.values(x).some(Boolean)) s.reviews[k] = x;
   }
   return s;
 }
@@ -130,17 +133,21 @@ const daysText = d => { const k = d.join(""); return !d.length ? "" : k === "012
 const whenText = g => [daysText(g.days), g.time && clock(g.time), g.days.length && dur(g.min)].filter(Boolean).join(" · ");
 const blocksOn = d => S.blocks.filter(b => b.date === d).sort(byTime);
 const fixedOn = d => S.fixed.filter(f => f.days.includes(dow(d))).sort(byTime);
-const titleOf = b => b.title || (goal(b.goal) || {}).title || "Untitled";
+const doing = g => g.instead || g.title; // a goal like "less phone" stands in the week as what is done instead
+const titleOf = b => { const g = goal(b.goal); return b.title || (g && doing(g)) || "Untitled"; };
+const byDay = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : byTime(a, b), ownDay = b => b.was || b.date; // the day it was planned for
 
 /* ---------- the main goal and the others ---------- */
 /* The last day of a main goal's time. If the person just went on after `until`, it lasts to the last day they ticked something. */
 const runsTo = g => S.blocks.reduce((d, b) => b.goal === g.id && b.done && b.date > d ? b.date : d, g.until);
-/* Was the block's goal the main goal on that day? What is open or still to come goes by the goal's status now. */
+/* Was the block's goal the main goal on that day? What is open or still to come goes by the goal's status now. Three months that count
+   from 1 January belong to a goal chosen before that, so what was done until then counts too. */
+const since = d => d === S.year + "-01-01" ? "" : d;
 const isMain = b => {
   const t = now(), m = mainGoal(), is = !!m && m.id === b.goal;
-  if (is && (b.date >= t || b.date >= m.since || m.since > t)) return true;
+  if (is && (b.date >= t || b.date >= since(m.since) || m.since > t)) return true;
   if (b.date > t || (b.date === t && !b.done)) return false;
-  return S.mains.some(e => e.from <= b.date && b.date <= e.to && (b.goal ? e.goal === b.goal : !goal(e.goal) && e.title === b.title)); // a deleted goal is known by its title
+  return S.mains.some(e => since(e.from) <= b.date && b.date <= e.to && (b.goal ? e.goal === b.goal : !goal(e.goal) && e.title === b.title)); // a deleted goal is known by its title
 };
 const dropOpen = id => { const t = now(); S.blocks = S.blocks.filter(b => b.goal !== id || b.done || b.date < t); };
 
@@ -187,6 +194,16 @@ function setPlan(id, p) {
   return n;
 }
 
+/* ---------- small steps ---------- */
+/* A goal's small steps are its to-do list without days. A ticked one remembers when, so the look back can name it. */
+function addStep(id, t) { const g = goal(id), x = newStep(t); if (!g || !x.t || g.steps.length >= MOST) return; g.steps.push(x); return x; }
+function tickStep(id, i) { const x = ((goal(id) || {}).steps || [])[i]; if (!x) return; x.done = !x.done; if (x.done) x.on = now(); else delete x.on; return x; }
+const stepsDone = (from, to) => S.goals.flatMap(g => g.steps.filter(x => x.done && x.on >= from && x.on <= to).map(x => x.t));
+
+/* Is a goal about stopping something? "Less phone", "no sugar", "stop smoking", "weniger Handy". But not "in less than two hours", "run 5 km without stopping" or "say no more often". */
+const stops = t => { const s = norm(t).replace(/\u2019/g, "'").replace(/\bsay(?:ing)? no\b|\b(?:less|fewer) than\b|\bno\. ?\d|\bnon-?stop\b|\bstop[- ]?motion\b|\bweniger als\b|\bnicht nur\b|\bwithout\b.*/g, " ");
+  return /\b(?:less|fewer|no|not|never|stop(?:ping)?|quit(?:ting)?|avoid(?:ing)?|reduc(?:e|ing)|don'?t|give up|giving up|get rid of|cut(?:ting)? (?:down|out|back)|weniger|kein(?:e[mnrs]?)?|nicht|nie|aufh(?:\u00f6|oe)ren|verzichten)\b/.test(s); };
+
 /* ---------- the grid ---------- */
 /* The filled squares as wishes, each with the goal that belongs to it. A goal knows its square (sq), so a renamed square keeps its goal.
    Otherwise the text decides: first the same text, then a loose match with a goal that has no square yet. */
@@ -216,10 +233,10 @@ function takeSquare(a, i) { // the goal for a square (i = -1: for the area itsel
 }
 
 /* ---------- the week ---------- */
-/* The usual days that are still free. A session moved to another day counts too, so a goal with four usual days never gets a fifth session. */
+/* The usual days that are still free. A session moved to another day or done before its day counts too, so a goal with four usual days never gets a fifth session. */
 const gaps = (ws, id) => active().filter(g => !id || g.id === id).flatMap(g => {
-  const ds = weekDays(ws).filter(d => d >= now()), usual = ds.filter(d => g.days.includes(dow(d))), has = S.blocks.filter(b => b.goal === g.id && ds.includes(b.date));
-  return usual.filter(d => !has.some(b => b.date === d)).slice(0, Math.max(0, usual.length - has.length)).map(d => ({ g, d }));
+  const ds = weekDays(ws).filter(d => d >= now()), usual = ds.filter(d => g.days.includes(dow(d))), has = S.blocks.filter(b => b.goal === g.id && (ds.includes(b.date) || ds.includes(b.was)));
+  return usual.filter(d => !has.some(b => b.date === d || b.was === d)).slice(0, Math.max(0, usual.length - has.length)).map(d => ({ g, d }));
 });
 const canPlace = (ws, id) => gaps(ws, id).length;
 function place(ws, id) { const x = gaps(ws, id); x.forEach(({ g, d }) => S.blocks.push(newBlock({ date: d, time: g.time, min: g.min, goal: g.id }))); return x.length; }
@@ -234,23 +251,34 @@ function toggleDay(id, date) {
 }
 /* Copies the week before into this one, from today on. Skips extras, goals that aren't active, and days that already have the same thing. */
 function copyWeek(ws) {
-  const t = now(), from = weekDays(add(ws, -7)), to = weekDays(ws), there = S.blocks.filter(b => to.includes(b.date)), fresh = [];
-  const same = (a, b) => a.date === b.date && (a.goal ? a.goal === b.goal : !b.goal && bare(titleOf(a)) === bare(titleOf(b)));
-  S.blocks.filter(b => from.includes(b.date) && !b.extra && (!b.goal || active().some(g => g.id === b.goal))).forEach(b => {
-    const n = { ...b, id: uid(), date: add(b.date, 7), done: false };
+  const t = now(), from = weekDays(add(ws, -7)), to = weekDays(ws), there = S.blocks.filter(b => to.includes(ownDay(b))), fresh = [];
+  const same = (a, b) => a.date === ownDay(b) && (a.goal ? a.goal === b.goal : !b.goal && bare(titleOf(a)) === bare(titleOf(b)));
+  S.blocks.filter(b => from.includes(ownDay(b)) && !b.extra && (!b.goal || active().some(g => g.id === b.goal))).forEach(b => {
+    const n = { ...b, id: uid(), date: add(ownDay(b), 7), done: false, was: "" };
     if (n.date >= t && !there.some(x => same(n, x)) && !fresh.some(x => same(n, x) && n.time === x.time)) fresh.push(n);
   });
   S.blocks.push(...fresh); return fresh.length;
 }
+/* Ticks something off, or opens it again. What is ticked before its day counts for today. It remembers its own day and goes back there when it's opened again. */
+function tick(id, on) {
+  const b = S.blocks.find(x => x.id === id), t = now(); if (!b) return;
+  b.done = on === undefined ? !b.done : !!on;
+  if (b.done && b.date > t) { b.was = b.was || b.date; b.date = t; } else if (!b.done && b.was) { b.date = b.was; b.was = ""; }
+  return b;
+}
+/* What comes after today: the rest of this week, or next week once nothing is left in this one. */
+function ahead() {
+  const t = now(), ws = weekStart(t), of = w => { const ds = weekDays(w); return S.blocks.filter(b => !b.done && b.date > t && ds.includes(b.date)).sort(byDay); }, here = of(ws);
+  return here.length ? { next: false, items: here } : { next: true, items: of(add(ws, 7)) };
+}
 function move(id, p) { // changes only what is given: { date, time, min, title, done, goal }
   const b = S.blocks.find(x => x.id === id), time = toTime(p.time); if (!b) return;
-  if (isDate(p.date)) b.date = p.date;
+  if (isDate(p.date) && p.date !== b.date) { b.date = p.date; b.was = ""; }
   if (p.time !== undefined && (time || !str(p.time).trim())) b.time = time;
   if (p.min !== undefined) b.min = toMin(p.min, b.min);
   if (p.title !== undefined) b.title = str(p.title, 200).trim();
-  if (p.done !== undefined) b.done = !!p.done;
   if (p.goal === "" || goal(p.goal)) b.goal = p.goal;
-  return b;
+  return tick(id, p.done === undefined ? b.done : p.done);
 }
 /* Everything on one day. `clash` names the other thing at the same time, on one of the two only: on the one that is neither the main goal
    nor fixed, otherwise on the later one. Nothing on done items or past days, and past days don't show what's fixed. */
@@ -276,13 +304,16 @@ function freeAfter(date, min, id) {
 
 /* ---------- looking back ---------- */
 /* The week that should be looked back on now, or "": on the look-back day and three days after it. It is the week that is mostly over on that day,
-   so whoever looks back on the first day of a new week gets the week before. */
+   so whoever looks back on the first day of a new week gets the week before. `on` in a review is the day somebody got to the end of it. */
 function reviewDue() {
   const t = now(), ago = (dow(t) - S.lookback + 7) % 7; if (ago > 3) return "";
   const ws = weekStart(add(t, -ago - 3)), days = weekDays(ws), bl = S.blocks.filter(b => days.includes(b.date)), r = S.reviews[weekKey(ws)] || {};
-  const used = bl.length || (days[6] >= S.began && S.fixed.some(f => f.days.length)), written = [r.well, r.dropped, r.change].some(x => str(x).trim());
+  if (r.on && r.on >= add(t, -ago)) return ""; // they got to the end of it, whatever they skipped
+  const used = bl.length || S.blocks.some(b => days.includes(b.was)) || (days[6] >= S.began && S.fixed.some(f => f.days.length)), written = [r.well, r.dropped, r.change].some(x => str(x).trim());
   return used && (!written || bl.some(b => !b.done && b.date < t)) ? ws : "";
 }
+/* Adds to what is written about a week: { well, dropped, change, closer, on }. */
+const review = (ws, p) => { const k = weekKey(ws); return S.reviews[k] = { well: "", dropped: "", change: "", ...S.reviews[k], ...p }; };
 function yearWeeks() {
   const first = S.year + "-01-01", last = S.year + "-12-31", t = now(), on = new Map(), out = [];
   S.blocks.forEach(b => { if (b.done) on.set(b.date, [...(on.get(b.date) || []), b]); });
@@ -373,14 +404,14 @@ function addPlans(plans) {
     if (g) {
       ["title", "area", "why", "measure", "by"].forEach(k => { if (n[k]) g[k] = n[k]; });
       setPlan(g.id, { days: n.days.length ? n.days : g.days, time: n.time || g.time, min: n.days.length || n.time ? n.min : g.min, if: n.if || g.if, then: n.then || g.then });
-      if (n.steps.length) g.steps = [...g.steps.filter(x => x.done && !has(n.steps, x.t)), ...n.steps.map(x => ({ t: x.t, done: !!(has(g.steps, x.t) || {}).done }))];
+      if (n.steps.length) g.steps = [...g.steps.filter(x => x.done && !has(n.steps, x.t)), ...n.steps.map(x => newStep({ ...has(g.steps, x.t), t: x.t }))].slice(0, MOST);
     } else S.goals.push(g = n);
     toGrid(str(p.from, 160).trim(), g); if (!out.includes(g)) out.push(g);
   });
   S.started = true; return out;
 }
 const aiText = skill => { const m = mainGoal(), a = S.areas.filter(x => x.name || x.steps.some(Boolean)).map(x => `- ${x.name || "No name yet"}: ${x.steps.filter(Boolean).join("; ") || "empty"}`), f = S.fixed.map(x => `- ${x.title}: ${daysText(x.days)}, ${x.time}, ${x.min} minutes`);
-  return str(skill, 1e5).replace(/^---\n[\s\S]*?\n---\n/, "").trim() + `\n\n# My situation\n\nToday is ${now()}. I am planning ${S.year}.\n\nMy grid:\n${a.join("\n") || "- still empty"}\n\nFixed in my week:\n${f.join("\n") || "- nothing entered yet"}\n\n${m ? `My main goal for the next three months: ${m.title}\n${[m.measure && "What I want to be able to do: " + m.measure, m.by && "By: " + m.by, whenText(m) && "When: " + whenText(m), m.if && m.then && `If ${m.if}, then ${m.then}.`].filter(Boolean).map(x => `- ${x}\n`).join("")}\nI have already chosen it. Please skip step 1, start with step 2 for this goal and ask me your first question.` : "Please start with step 1 now and ask me your first question."}\n`; };
+  return str(skill, 1e5).replace(/^---\n[\s\S]*?\n---\n/, "").trim() + `\n\n# My situation\n\nToday is ${now()}. I am planning ${S.year}.\n\nMy grid:\n${a.join("\n") || "- still empty"}\n\nFixed in my week:\n${f.join("\n") || "- nothing entered yet"}\n\n${m ? `My main goal for the next three months: ${m.title}\n${[m.instead && "What I do instead: " + m.instead, m.measure && "What I want to be able to do: " + m.measure, m.by && "By: " + m.by, whenText(m) && "When: " + whenText(m), m.if && m.then && `If ${m.if}, then ${m.then}.`].filter(Boolean).map(x => `- ${x}\n`).join("")}\nI have already chosen it. Please skip step 1, start with step 2 for this goal and ask me your first question.` : "Please start with step 1 now and ask me your first question."}\n`; };
 
 /* ---------- files ---------- */
 const b64 = b => { let s = ""; new Uint8Array(b).forEach(c => { s += String.fromCharCode(c); }); return btoa(s); }, unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -412,8 +443,10 @@ async function openBackup(o, password) {
 const icsEsc = s => s.replace(/[\\;,]/g, "\\$&").replace(/\r\n?|\n/g, "\\n").replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "");
 /* Calendar lines are at most 75 bytes long. A longer one goes on in the next line after a space, never in the middle of a character. */
 const fold = l => { const e = new TextEncoder(); let out = "", n = 0; for (const c of l) { const k = e.encode(c).length; if (n + k > 75) { out += "\r\n "; n = 1; } out += c; n += k; } return out; };
-function ics(bl, neutral) { // times without a time zone, so 07:30 stays 07:30 wherever the person is
-  const st = new Date().toISOString().replace(/[-:]|\.\d+/g, ""), out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//kopkascanvas.com//Goal Planner//EN", "CALSCALE:GREGORIAN"];
-  bl.forEach(b => { const d = b.date.replace(/-/g, ""); out.push("BEGIN:VEVENT", `UID:${b.id}@goal-planner`, "DTSTAMP:" + st, ...(b.time ? [`DTSTART:${d}T${b.time.replace(":", "")}00`, `DURATION:PT${b.min}M`] : [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${add(b.date, 1).replace(/-/g, "")}`]), "SUMMARY:" + icsEsc(neutral ? "Focus time" : titleOf(b)), "END:VEVENT"); });
+/* Times without a time zone, so 07:30 stays 07:30 wherever the person is. alarm: how many minutes before the start the calendar should remind them,
+   undefined for no reminder. Only what is still to come and has a time gets one. */
+function ics(bl, neutral, alarm) {
+  const st = new Date().toISOString().replace(/[-:]|\.\d+/g, ""), name = b => neutral ? "Focus time" : titleOf(b), out = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//kopkascanvas.com//Goal Planner//EN", "CALSCALE:GREGORIAN"];
+  bl.forEach(b => { const d = b.date.replace(/-/g, ""); out.push("BEGIN:VEVENT", `UID:${b.id}@goal-planner`, "DTSTAMP:" + st, ...(b.time ? [`DTSTART:${d}T${b.time.replace(":", "")}00`, `DURATION:PT${b.min}M`] : [`DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${add(b.date, 1).replace(/-/g, "")}`]), "SUMMARY:" + icsEsc(name(b)), ...(alarm >= 0 && b.time && !b.done && b.date >= now() ? ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + icsEsc(name(b)), `TRIGGER:${alarm ? "-" : ""}PT${alarm}M`, "END:VALARM"] : []), "END:VEVENT"); });
   return [...out, "END:VCALENDAR"].map(fold).join("\r\n") + "\r\n";
 }
