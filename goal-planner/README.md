@@ -2,7 +2,7 @@
 
 A free, open-source goal planner that runs in your browser: https://kopkascanvas.com/goal-planner/
 
-You collect ideas in a 9x9 grid, choose one main goal for three months, give it a time in your week, tick it off like a to-do list and look back at what really happened.
+You collect ideas in a 9x9 grid, choose one main goal for three months or until a day you set, give it a time in your week, tick it off like a to-do list and look back at what really happened.
 
 - **Private:** no account, no server part, no tracking. Your goals are kept in the browser's `localStorage` on your device and nowhere else.
 - **Offline:** install it from the website, or download [`index.html`](index.html) and open the file in any browser. Everything is in that one file.
