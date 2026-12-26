@@ -1,0 +1,7 @@
+/* Somebody may be faster than the game. This small file remembers what they pressed, and page.js does it as soon as everything has loaded. */
+{
+  const early = window.early = { go: '', on: true };
+  const wait = go => { early.go = go; for (const b of document.querySelectorAll('#title [data-go]')) b.classList.toggle('wait', b.dataset.go === go); };
+  addEventListener('click', e => { if (!early.on) return; const b = e.target.closest('#title [data-go]'); if (b || e.target.closest('#ka')) wait(b ? b.dataset.go : 'start'); });
+  addEventListener('keydown', e => { if (early.on && (e.code === 'Space' || e.code === 'Enter')) wait('start'); });
+}

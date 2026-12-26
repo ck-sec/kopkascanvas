@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; frame-src https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'">
 <title>Christoph Kopka · Go-to-market for security, cloud and AI</title>
 <meta name="description" content="Christoph Kopka takes complex technology to market. Security go-to-market at Microsoft, five years at SAP growing cloud ERP with governments and postal services worldwide, conference speaker and captain of Austria's national dodgeball team.">
 <meta name="author" content="Christoph Kopka">
@@ -24,7 +24,6 @@
 <style>
 @font-face { font-family: "Inter"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/inter-latin.woff2) format("woff2"); }
 @font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 600 800; font-display: swap; src: url(fonts/bricolage-grotesque-latin.woff2) format("woff2"); }
-@font-face { font-family: "Press Start 2P"; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/press-start-2p-latin.woff2) format("woff2"); }
 </style>
 <link rel="stylesheet" href="style.css">
 <noscript><style>.rv { opacity: 1; transform: none; }</style></noscript>
@@ -75,70 +74,42 @@
     <h1 id="hero-title">I take complex tech <em>to market</em>.</h1>
   </div>
 
-  <div class="hero-stage" id="stage-game">
-    <div class="legend l" aria-hidden="true">
-      <h2>MOVE</h2>
-      <p><span class="kc">←</span><span class="kc">↑</span><span class="kc">↓</span><span class="kc">→</span></p>
-      <p>or <span class="kc">W</span><span class="kc">A</span><span class="kc">S</span><span class="kc">D</span></p>
-      <h2 class="gap">BUTTONS</h2>
-      <p><span class="kc">Space</span> or <span class="kc">Enter</span> A</p>
-      <p><span class="kc">Backspace</span> B</p>
-      <p><span class="kc">M</span> pause, watch</p>
-      <p><span class="kc">Esc</span> leave the game</p>
-    </div>
-    <div class="legend r" aria-hidden="true">
-      <h2>THE STORY</h2>
-      <p>Five islands, five big</p>
-      <p>chapters of my life.</p>
-      <p>Play them in any order.</p>
-      <p>Each one ends with the</p>
-      <p>real story and a video.</p>
-    </div>
-
-    <div class="rig-wrap" id="rigwrap">
-      <div class="rig" id="rig">
+  <div class="hero-stage">
+    <!-- The whole handheld is one link to the game in story/. main.js lets it fly there. -->
+    <a class="rig-wrap" id="handheld" href="story/" draggable="false" aria-label="Play my story: How hard can it be?">
+      <span class="rig" id="rig">
         <i class="layer back" style="--i:12"></i><i class="layer" style="--i:11"></i><i class="layer" style="--i:10"></i><i class="layer" style="--i:9"></i>
         <i class="layer" style="--i:8"></i><i class="layer" style="--i:7"></i><i class="layer" style="--i:6"></i><i class="layer" style="--i:5"></i>
         <i class="layer" style="--i:4"></i><i class="layer" style="--i:3"></i><i class="layer" style="--i:2"></i><i class="layer" style="--i:1"></i>
-        <div class="device" id="device">
-          <button type="button" class="power" data-k="power" aria-label="Power switch: play the story" aria-pressed="false"><span>OFF</span><i></i><span>ON</span></button>
-          <div class="bezel">
-            <div class="ledbox" aria-hidden="true"><div class="ledrow"><span class="led"></span><span class="waves"><i></i><i></i><i></i></span></div>POWER</div>
-            <div class="screen" id="screen" aria-hidden="true">
-              <canvas id="game" width="480" height="432"></canvas>
-              <div class="ui" id="ui"></div>
-              <i class="fader"></i>
-            </div>
-            <div class="wordmark" aria-hidden="true">CK-1 <span><i>P</i><i>O</i><i>C</i><i>K</i><i>E</i><i>T</i>&nbsp;<i>L</i><i>A</i><i>B</i></span></div>
-          </div>
-          <div class="emboss" aria-hidden="true">CANVAS</div>
-          <div class="controls">
-            <div class="dpad">
-              <button type="button" class="u" data-k="up" aria-label="Up" tabindex="-1">▲</button>
-              <button type="button" class="l" data-k="left" aria-label="Left" tabindex="-1">◀</button>
-              <button type="button" class="r" data-k="right" aria-label="Right" tabindex="-1">▶</button>
-              <button type="button" class="d" data-k="down" aria-label="Down" tabindex="-1">▼</button>
-            </div>
-            <div class="ab">
-              <button type="button" data-k="b" aria-label="B: back" tabindex="-1">B</button>
-              <button type="button" data-k="a" aria-label="A: select" tabindex="-1">A</button>
-            </div>
-          </div>
-          <div class="ss">
-            <div><button type="button" data-k="select" aria-label="Select" tabindex="-1"></button>SELECT</div>
-            <div><button type="button" data-k="start" aria-label="Start: pause" tabindex="-1"></button>START</div>
-          </div>
-          <div class="grille" aria-hidden="true"></div>
-        </div>
-      </div>
-    </div>
-    <p class="tap-hint" id="taphint">Flip the switch to play my story</p>
+        <span class="device">
+          <span class="power"><b>OFF</b><i></i><b>ON</b></span>
+          <span class="bezel">
+            <span class="ledbox"><span class="ledrow"><i class="led"></i><span class="waves"><i></i><i></i><i></i></span></span>POWER</span>
+            <span class="screen" id="screen">
+              <video id="reel" width="520" height="468" muted loop playsinline preload="none" poster="img/story/poster.webp" tabindex="-1">
+                <source src="img/story/trailer-av1.mp4" type='video/mp4; codecs="av01.0.01M.08"'>
+                <source src="img/story/trailer.mp4" type="video/mp4">
+              </video>
+            </span>
+            <span class="wordmark">CK-1 <span><i>P</i><i>O</i><i>C</i><i>K</i><i>E</i><i>T</i>&nbsp;<i>L</i><i>A</i><i>B</i></span></span>
+          </span>
+          <span class="emboss">CANVAS</span>
+          <span class="controls">
+            <span class="dpad"><i class="u">▲</i><i class="l">◀</i><i class="r">▶</i><i class="d">▼</i></span>
+            <span class="ab"><i>B</i><i>A</i></span>
+          </span>
+          <span class="ss"><span><i></i>SELECT</span><span class="st"><i></i>START</span></span>
+          <span class="grille"></span>
+        </span>
+      </span>
+    </a>
+    <p class="tap-hint" aria-hidden="true">Press start. It's my life in six small games.</p>
   </div>
 
   <div class="hero-more">
     <p class="lede">Security go-to-market at Microsoft. Before that, five years at SAP growing cloud ERP with governments and postal services worldwide. I speak on stage, captain Austria's national dodgeball team and run marathons. In my own time I build free tools and make videos about privacy.</p>
     <div class="cta-row">
-      <button type="button" class="btn primary" id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Play my story</button>
+      <a class="btn primary" id="play" href="story/"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Play my story</a>
       <a class="btn" href="#profile">Read it in a minute</a>
       <a class="btn" href="#projects">See my projects</a>
     </div>
@@ -149,14 +120,8 @@
       <li><b>Captain</b> of Austria's dodgeball team</li>
     </ul>
   </div>
-
-  <button type="button" class="btn exit" id="exit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>Leave the game</button>
 </section>
 
-<!-- Game cards live outside the 3D device so their text stays crisp and readable on phones. -->
-<div class="popcard" id="popcard" role="dialog" aria-labelledby="pc-title" hidden></div>
-
-<!-- The portfolio. The game reads its photos (#p-…) and videos (.vid) from here, so both stay in sync. -->
 <main id="main">
   <section class="section me" id="profile" aria-labelledby="pf-title">
     <div class="wrap">
@@ -197,7 +162,7 @@
       <div class="jobs">
         <article class="job panel rv" id="w-microsoft" style="--zc:#9b8cff">
           <figure class="media">
-            <img id="p-summit" src="img/photos/ms-summit-640.webp" srcset="img/photos/ms-summit-640.webp 640w, img/photos/ms-summit.webp 1200w" sizes="(max-width: 860px) 92vw, 560px" width="1200" height="800" alt="Christoph speaking to a camera crew next to a Microsoft Security Summit banner" loading="lazy" decoding="async">
+            <img src="img/photos/ms-summit-640.webp" srcset="img/photos/ms-summit-640.webp 640w, img/photos/ms-summit.webp 1200w" sizes="(max-width: 860px) 92vw, 560px" width="1200" height="800" alt="Christoph speaking to a camera crew next to a Microsoft Security Summit banner" loading="lazy" decoding="async">
             <figcaption>Microsoft Security Summit, Vienna</figcaption>
           </figure>
           <div class="body">
@@ -211,13 +176,13 @@
               <li>Helped bring the European Digital Commitment Day 2025 to life, working with C-level decision makers behind the scenes</li>
             </ul>
             <ul class="chips" aria-label="Skills"><li>Cybersecurity</li><li>AI</li><li>Executive events</li></ul>
-            <a class="go" href="#stage">Watch the videos</a>
+            <p class="gos"><a class="go" href="#stage">Watch the videos</a><a class="go play" href="story/#phish">Play this chapter</a></p>
           </div>
         </article>
 
         <article class="job sap panel rv" id="w-sap" style="--zc:#77a0ea">
           <figure class="media">
-            <img id="p-japan" src="img/photos/sap-japan-640.webp" srcset="img/photos/sap-japan-640.webp 640w, img/photos/sap-japan.webp 800w" sizes="(max-width: 860px) 92vw, 560px" width="800" height="600" alt="Christoph with the SAP Japan team in front of the SAP logo" loading="lazy" decoding="async">
+            <img src="img/photos/sap-japan-640.webp" srcset="img/photos/sap-japan-640.webp 640w, img/photos/sap-japan.webp 800w" sizes="(max-width: 860px) 92vw, 560px" width="800" height="600" alt="Christoph with the SAP Japan team in front of the SAP logo" loading="lazy" decoding="async">
             <figcaption>A week in Japan: cloud ERP for government, a partner workshop and GTM planning</figcaption>
           </figure>
           <div class="body">
@@ -233,6 +198,7 @@
                   <li>Scoped pricing, data security and certification for the launch in EMEA and APJ</li>
                   <li>Partner masterclasses in Canada, Australia and the UK tripled the pipeline, with 97% average satisfaction</li>
                 </ul>
+                <a class="go play" href="story/#cloud">Play this chapter</a>
               </li>
               <li id="r-postal" style="--zc:#f0a46f">
                 <p class="rt"><b>Director, Postal Services</b><span>2021–2023</span></p>
@@ -242,6 +208,7 @@
                   <li>Created “Jumanji for S/4HANA”, a roadmap that became the blueprint for every major postal transformation I advised on</li>
                   <li>Spoke at the UPU World Leaders Forum 2022 in Frankfurt and at many SAP events</li>
                 </ul>
+                <a class="go play" href="story/#post">Play this chapter</a>
               </li>
               <li id="r-early" style="--zc:#77a0ea">
                 <p class="rt"><b>Solution Management Specialist, Public Services</b><span>2020–2021</span></p>
@@ -258,7 +225,7 @@
         </article>
 
         <article class="job small panel rv" id="w-workheld" style="--zc:#b18be6">
-          <figure class="media"><canvas data-scene="startup" data-color="#b18be6" width="192" height="120" role="img" aria-label="Pixel art: a startup loft at night with glowing screens"></canvas></figure>
+          <figure class="media"><img src="img/story/workheld.webp" width="960" height="600" alt="From the game: in the attic office of the start-up, Christoph holds up a paper plane and everybody cheers" loading="lazy" decoding="async"></figure>
           <div class="body">
             <p class="when">2017–2019 · Vienna, alongside my studies</p>
             <h3>Workheld</h3>
@@ -269,6 +236,7 @@
               <li>Google Ads and SEO brought in 20% of new customers</li>
               <li>Worked in Scrum with the developers and wrote automated tests in JavaScript</li>
             </ul>
+            <a class="go play" href="story/#scratch">Play this chapter</a>
           </div>
         </article>
       </div>
@@ -282,7 +250,7 @@
       <p class="section-lede rv">I like explaining complex tech to a full room. A few moments from the last years.</p>
       <div class="stage-grid">
         <a class="vid big rv" style="--zc:#f0a46f" href="https://www.youtube.com/watch?v=tBOu5jzhvd4&amp;t=1370s" data-yt="tBOu5jzhvd4" data-start="1370" target="_blank" rel="noopener">
-          <span class="thumb"><img id="p-upu" src="img/photos/upu-podium-640.webp" srcset="img/photos/upu-podium-640.webp 640w, img/photos/upu-podium.webp 800w" sizes="(max-width: 860px) 92vw, 760px" alt="" width="800" height="533" loading="lazy" decoding="async"><span class="play" aria-hidden="true"></span></span>
+          <span class="thumb"><img src="img/photos/upu-podium-640.webp" srcset="img/photos/upu-podium-640.webp 640w, img/photos/upu-podium.webp 800w" sizes="(max-width: 860px) 92vw, 760px" alt="" width="800" height="533" loading="lazy" decoding="async"><span class="play" aria-hidden="true"></span></span>
           <span class="cap"><b>UPU World Leaders Forum 2022</b><span>My talk on global digital readiness in Frankfurt. It starts at 22:50.</span></span>
         </a>
         <a class="vid rv" style="--zc:#9b8cff" href="https://www.youtube.com/watch?v=CfX3spaHwh4" data-yt="CfX3spaHwh4" target="_blank" rel="noopener">
@@ -405,22 +373,23 @@
     <div class="wrap">
       <p class="kicker rv">Life</p>
       <h2 class="rv" id="life-title">Off the clock</h2>
-      <p class="section-lede rv">Team sport, endurance and a lot of curiosity. Two of the game's islands come from here.</p>
+      <p class="section-lede rv">Team sport, endurance and a lot of curiosity. Three chapters of the game come from here.</p>
       <div class="life-grid">
         <article class="life wide panel rv" id="l-dodgeball" style="--zc:#ff8a6a">
           <a class="vid" href="https://www.youtube.com/watch?v=LpuDfe5eBmI" data-yt="LpuDfe5eBmI" target="_blank" rel="noopener">
-            <span class="thumb"><img id="p-dodgeball" src="img/posters/dodgeball.webp" alt="Pixel art of a dodgeball match between Austria and Australia" width="960" height="540" loading="lazy" decoding="async"><span class="play" aria-hidden="true"></span></span>
+            <span class="thumb"><img src="img/posters/dodgeball.webp" alt="From the game: Christoph, in the red jersey of Austria, faces the team from Australia" width="960" height="540" loading="lazy" decoding="async"><span class="play" aria-hidden="true"></span></span>
             <span class="cap"><b>Austria vs Australia, World Championships 2024</b><span>I'm number 2 for Austria, as captain</span></span>
           </a>
           <div class="body">
             <p class="when">Since 2022</p>
             <h3>Captain of Team Austria</h3>
             <p>I captain the Austrian national dodgeball team, including at the 2024 World Championships. Fast decisions, clear calls and a team that trusts each other.</p>
+            <a class="go play" href="story/#team">Play the match</a>
           </div>
         </article>
 
         <article class="life panel rv" id="l-running" style="--zc:#f0a46f">
-          <figure class="media"><canvas data-scene="beyond" data-color="#f0a46f" width="192" height="120" role="img" aria-label="Pixel art: a running track in a stadium at sunset"></canvas></figure>
+          <figure class="media"><img src="img/story/running.webp" width="960" height="600" alt="From the game: Christoph runs along a harbour at sunrise, and a chicken runs after him" loading="lazy" decoding="async"></figure>
           <div class="body">
             <h3>Runner and reader</h3>
             <p>Marathons and CrossFit. Right now I'm also learning Korean and reading Stoic philosophy and Dungeon Crawler Carl.</p>
@@ -428,16 +397,17 @@
         </article>
 
         <article class="life panel rv" id="l-canada" style="--zc:#7fca86">
-          <figure class="media"><canvas data-scene="canada" data-color="#7fca86" width="192" height="120" role="img" aria-label="Pixel art: snowy mountains and pine forest in western Canada"></canvas></figure>
+          <figure class="media"><img src="img/story/canada.webp" width="960" height="600" alt="From the game: Christoph and a farmer between a log cabin and a red barn in western Canada" loading="lazy" decoding="async"></figure>
           <div class="body">
             <p class="when">2015 · Western Canada</p>
             <h3>A gap year on Canadian farms</h3>
             <p>Volunteer with WWOOF on organic farms across western Canada. A different host, and a different ecological problem, every few weeks.</p>
+            <a class="go play" href="story/#canada">Play this chapter</a>
           </div>
         </article>
 
         <article class="life panel rv" id="l-studies" style="--zc:#ef7b86">
-          <figure class="media"><canvas data-scene="hongkong" data-color="#ef7b86" width="192" height="120" role="img" aria-label="Pixel art: the Hong Kong skyline over the harbour at night"></canvas></figure>
+          <figure class="media"><img src="img/story/hongkong.webp" width="960" height="600" alt="From the game: Christoph with a tennis racket at a tram stop in Hong Kong at night" loading="lazy" decoding="async"></figure>
           <div class="body">
             <p class="when">2017–2021 · Vienna and Hong Kong</p>
             <h3>Business and Chinese</h3>
@@ -446,7 +416,7 @@
         </article>
 
         <article class="life panel rv" id="l-ethics" style="--zc:#5fd0c0">
-          <figure class="media"><canvas data-scene="ethics" data-color="#5fd0c0" width="192" height="120" role="img" aria-label="Pixel art: trees with circuit-board branches at dawn"></canvas></figure>
+          <figure class="media"><img src="img/story/ethics.webp" width="960" height="600" alt="From the game: Christoph faces a second Christoph, who hangs on a thin line" loading="lazy" decoding="async"></figure>
           <div class="body">
             <p class="when">2019–2020 · Vienna</p>
             <h3>Founder of Digital-ethics.online</h3>
@@ -511,7 +481,7 @@
 <footer>
   <div class="wrap">
     <p>Christoph Kopka · Vienna, Austria · <a href="mailto:Christoph@kopkascanvas.com">Christoph@kopkascanvas.com</a></p>
-    <p>No cookies, no tracking. Videos load from YouTube only when you press play. Original pixel art.</p>
+    <p>No cookies, no tracking. Videos load from YouTube only when you press play. The game and its pictures are original.</p>
   </div>
 </footer>
 
@@ -520,7 +490,6 @@
   <button type="button" class="close" id="close" aria-label="Close video"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg></button>
 </dialog>
 
-<button class="sound" id="sound" type="button" aria-label="Mute game sound"></button>
 <script src="main.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<title>How hard can it be? The story of Christoph Kopka</title>
+<meta name="description" content="A true story in six small games: farms in western Canada, a start-up in Vienna, 67 postal companies, governments on four continents, a dodgeball match against Australia and a king who goes phishing.">
+<meta name="author" content="Christoph Kopka">
+<meta property="og:type" content="website">
+<meta property="og:title" content="How hard can it be? The story of Christoph Kopka. You play it.">
+<meta property="og:description" content="Six small games, one true story. From farms in Canada to a king who goes phishing.">
+<meta property="og:url" content="https://kopkascanvas.com/story/">
+<meta property="og:image" content="https://kopkascanvas.com/img/story/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A small figure with glasses and a moustache sits at a camp fire by a lake at night, next to a chicken">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kopkascanvas.com/story/">
+<meta name="theme-color" content="#1f9c90">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2334c6b8'/%3E%3Ctext x='16' y='21.5' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='14' text-anchor='middle' fill='%230e4a44'%3ECK%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css">
+<link rel="modulepreload" href="arena.js">
+<link rel="modulepreload" href="battle.js">
+<link rel="modulepreload" href="board.js">
+<link rel="modulepreload" href="city.js">
+<link rel="modulepreload" href="cloud.js">
+<link rel="modulepreload" href="fish.js">
+<link rel="modulepreload" href="folk.js">
+<link rel="modulepreload" href="game.js">
+<link rel="modulepreload" href="gl.js">
+<link rel="modulepreload" href="han.js">
+<link rel="modulepreload" href="harbour.js">
+<link rel="modulepreload" href="jobs.js">
+<link rel="modulepreload" href="jungle.js">
+<link rel="modulepreload" href="king.js">
+<link rel="modulepreload" href="mails.js">
+<link rel="modulepreload" href="match.js">
+<link rel="modulepreload" href="nature.js">
+<link rel="modulepreload" href="page.js">
+<link rel="modulepreload" href="parts.js">
+<link rel="modulepreload" href="phish.js">
+<link rel="modulepreload" href="places.js">
+<link rel="modulepreload" href="planes.js">
+<link rel="modulepreload" href="pose.js">
+<link rel="modulepreload" href="post.js">
+<link rel="modulepreload" href="road.js">
+<link rel="modulepreload" href="rooms.js">
+<link rel="modulepreload" href="sky.js">
+<link rel="modulepreload" href="sound.js">
+<link rel="modulepreload" href="tale.js">
+<link rel="modulepreload" href="tales.js">
+<link rel="modulepreload" href="toys.js">
+<link rel="modulepreload" href="words.js">
+<link rel="modulepreload" href="worries.js">
+</head>
+<body>
+<main class="ck" id="ck">
+  <div class="bezel">
+    <div class="screen" id="screen">
+      <canvas id="cv"></canvas>
+      <div class="ui" id="ui">
+        <div class="hud" id="hud" hidden>
+          <div><div class="hearts" id="hearts"></div><div class="score"><b id="score">0</b><i id="combo"></i></div></div>
+          <div class="right"><div class="foes" id="foes"></div><div class="goal" id="goal" hidden><b></b><span></span></div></div>
+        </div>
+        <div class="clock" id="clock" hidden><i></i></div>
+        <div class="duel" id="duel" hidden><span>Their captain</span><i></i><i></i><i></i></div>
+        <div class="bag" id="bag" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.5 11.2 22.5 2 15.6 21.6l-4.4-7.3z"/><path class="d" d="M22.5 2 11.2 14.3v6.1l3-3.6"/></svg><b></b></div>
+        <div class="want" id="want" hidden><canvas width="132" height="132"></canvas><p><small>Hit</small><b></b></p></div>
+        <div class="rhyme" id="rhyme" role="status" hidden><p></p><p></p></div>
+        <div class="pops" id="pops" aria-hidden="true"></div>
+        <div class="banner" id="banner" hidden><b></b><span></span></div>
+        <p class="hint" id="hint" hidden></p>
+        <p class="say" id="say" role="status"></p>
+        <div class="talk" id="talk" hidden><b id="who"></b><p id="words" aria-live="polite"></p><div class="opts" id="opts" hidden></div><i id="more" hidden></i></div>
+        <div class="cmd" id="cmd" hidden><b id="cwho"></b><p id="cline" aria-live="polite"></p><p class="ctip" id="ctip" hidden></p><div class="acts" id="acts" hidden></div></div>
+        <div class="item" id="item" hidden></div>
+        <div class="pass" id="pass" hidden></div>
+        <div class="snap" id="snap" hidden></div>
+        <div class="red" id="red"></div>
+        <section class="title" id="title">
+          <h1>How hard<br>can it be?</h1>
+          <p class="line">The story of Christoph Kopka. You play it.</p>
+          <noscript><p class="line">The game needs JavaScript. My story in short is on <a href="../">the website</a>.</p></noscript>
+          <div class="row"><button type="button" class="go first sel" data-go="start" id="again">Start</button><button type="button" class="go two" data-go="games">Just the games</button></div>
+        </section>
+        <section class="menu" id="menu" hidden></section>
+        <section class="over" id="card" hidden></section>
+        <section class="pause" id="pause" hidden><h2>Paused</h2><button type="button" class="go first" data-go="resume">Go on</button><button type="button" class="go two" data-go="skip" id="skip">Skip this part</button><button type="button" class="go two" data-go="menu">Menu</button><button type="button" class="go two" data-go="leave">Back to the website</button></section>
+      </div>
+    </div>
+    <p class="word" aria-hidden="true">CK-1 <span><i>P</i><i>O</i><i>C</i><i>K</i><i>E</i><i>T</i> <i>L</i><i>A</i><i>B</i></span></p>
+  </div>
+  <div class="zone left" id="zone"><div class="dpad" id="dpad"><i class="v"></i><i class="h"></i><i class="dot"></i></div></div>
+  <div class="zone right">
+    <div class="ab">
+      <div class="key b"><button type="button" id="kb" aria-label="B">B</button><span id="lb"></span></div>
+      <div class="key a"><button type="button" id="ka" aria-label="A">A</button><span id="la">Choose</span></div>
+    </div>
+  </div>
+  <div class="ss"><button type="button" id="ks"><i></i><span id="snd">Sound on</span></button><button type="button" id="kp"><i></i><span>Pause</span></button><a class="leave" href="../"><i></i><span>Leave</span></a></div>
+</main>
+<a class="leave out" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m0 0 6-6m-6 6 6 6"/></svg>Back to the website</a>
+<aside class="keys" id="keys">
+  <p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd><span>walk, choose</span></p>
+  <p><kbd class="w">Space</kbd><span>A</span></p>
+  <p><kbd class="w">Shift</kbd><span>B</span></p>
+  <p><kbd>P</kbd><span>pause</span></p>
+</aside>
+<script src="early.js"></script>
+<script type="module" src="page.js"></script>
+</body>
+</html>
