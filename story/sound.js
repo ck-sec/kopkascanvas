@@ -4,7 +4,7 @@ export function createSound() {
   let ac = null, out = null, noise = null, crowd = null, muted = false, beatAt = 0, beat = 0, level = 0;
   const now = () => ac.currentTime;
   function start() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (ac) { if (ac.state !== 'running') ac.resume().catch(() => { /* the next press tries again */ }); return; } // iPhones also stop it when a call comes in
     const C = window.AudioContext || window.webkitAudioContext; if (!C) return;
     ac = new C(); out = ac.createGain(); out.gain.value = muted ? 0 : LOUD; const press = ac.createDynamicsCompressor(); press.threshold.value = -14; press.ratio.value = 5; out.connect(press); press.connect(ac.destination);
     noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); let b = 0; for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = b * .86 + w * .14; d[i] = w * .5 + b * 1.4; }

@@ -317,7 +317,7 @@ for (const t of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(
 document.addEventListener('contextmenu', e => { if (!e.target.closest('a')) e.preventDefault(); });
 
 /* ---------- keyboard ---------- */
-const held = new Set(), DIR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] }, ABTN = ['Space', 'Enter', 'KeyJ', 'KeyK', 'KeyX'], BBTN = ['ShiftLeft', 'ShiftRight', 'KeyL', 'KeyB', 'KeyC', 'Backspace'];
+const held = new Set(), DIR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] }, ABTN = ['Space', 'Enter', 'NumpadEnter', 'KeyJ', 'KeyK', 'KeyX'], BBTN = ['ShiftLeft', 'ShiftRight', 'KeyL', 'KeyB', 'KeyC', 'Backspace'];
 const steer = () => { let x = 0, y = 0; for (const c of held) if (DIR[c]) { x += DIR[c][0]; y += DIR[c][1]; } lean(Math.sign(x), Math.sign(y)); };
 addEventListener('keydown', e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return; if (DIR[e.code] || ABTN.includes(e.code) || BBTN.includes(e.code)) e.preventDefault(); if (e.repeat) return;

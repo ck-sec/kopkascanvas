@@ -36,9 +36,10 @@
       return { x, y, nx: (a[1] - b[1]) / l, ny: (b[0] - a[0]) / l, w: h * .024 * (.35 + Math.max(0, y / h) * 1.5) };
     });
     // the road stands still, so it is painted once: a wide glow, then six lanes that are brighter in the middle, like coloured glass
+    // (the glow is the shadow of a road painted outside the picture, because Safari has no blur for canvases)
     still = document.createElement('canvas'); still.width = sky.width; still.height = sky.height;
     const c = still.getContext('2d'); c.scale(d, d);
-    c.globalAlpha = .55; c.filter = `blur(${Math.round(h * .035 * d)}px)`; ROAD.forEach((col, k) => { c.fillStyle = col; strip(c, 0, 140, k - 3, k - 2); }); c.filter = 'none';
+    c.save(); c.globalAlpha = .55; c.shadowBlur = h * .07 * d; c.shadowOffsetX = still.width * 2; c.translate(-w * 2, 0); ROAD.forEach((col, k) => { c.fillStyle = c.shadowColor = col; strip(c, 0, 140, k - 3, k - 2); }); c.restore();
     ROAD.forEach((col, k) => { c.fillStyle = col; for (let i = 0; i < 6; i++) { c.globalAlpha = .13; strip(c, 0, 140, k - 3 + i * .075, k - 2.03 - i * .075); } c.fillStyle = '#fff'; c.globalAlpha = .1; strip(c, 0, 140, k - 3, k - 2.97); });
     const g = c.createLinearGradient(0, h * .3, 0, h * .95); g.addColorStop(0, 'rgba(0,0,0,.04)'); g.addColorStop(1, 'rgba(0,0,0,.78)');
     c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.fillStyle = g; c.fillRect(0, 0, w, h);
@@ -155,8 +156,8 @@
     requestAnimationFrame(frame);
   }
   function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
-  addEventListener('resize', () => { sizeSky(); placeRig(now()); });
-  sizeSky(); placeRig(now());
+  const fit = () => { sizeSky(); placeRig(now()); };
+  fit(); new ResizeObserver(fit).observe(sky); // measured again when the styles are there, because Safari doesn't wait for them
   if (!reduce) {
     if ('IntersectionObserver' in window) new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) wake(); }).observe($('#top'));
     document.addEventListener('visibilitychange', () => { if (!document.hidden && seen) wake(); });
