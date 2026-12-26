@@ -7,7 +7,7 @@ Christoph Kopka's portfolio. The page opens with the CK-1 Pocket Lab, a handheld
 - **The handheld** is one link to `quest/`. Its screen plays a silent trailer (`img/quest/trailer-av1.mp4`, `trailer.mp4` for browsers without AV1). When you press it, it grows until its screen lies where the game's own screen will be: `landing()` in `main.js` takes the sizes from `quest/game.css`, so change both together.
 - **Game links** (`a.go.play`, for example "Beat the Phish King") sit next to the jobs and stories that have a game in the quest.
 - **Projects** are the `article.proj` cards in `#projects`. Each one shows the real site in a small window (`img/projects/`, WebP in 1200 x 750 and 720 x 450), and its `a.go.to` link covers the whole card. `feature` makes a card wide, `row` makes it a slim line without a picture.
-- **YouTube videos** are in `#videos`, newest first. The newest one is the big card (`vid big`), and its poster is the video's own thumbnail.
+- **YouTube videos** are in `#videos`, newest first. The newest one is the big card (`vid big`), and its poster is the video's own thumbnail. Give its play button the class `up` when the thumbnail has text at the bottom left.
 - Every `a.vid[data-yt]` (optional `data-start` in seconds, `data-vertical` for Shorts) plays in a youtube-nocookie player, but only after a click.
 - Video posters are self-hosted in `img/posters/` (a picture from the game, or the thumbnail of a YouTube video) or photos in `img/photos/`, so no request goes to YouTube before a click.
 - Fonts are self-hosted in `fonts/` (Inter, Bricolage Grotesque, both SIL Open Font License), so no request goes to Google.
