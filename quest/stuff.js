@@ -1,0 +1,11 @@
+/* Small things that fly around in the games: letters, paper planes, balls, a clock. Drawn around 0, 0. */
+import { INK, P, TAU, box, dark, figure, oval, write } from './pen.js';
+
+export const letter = (c, bad = 1) => figure(c, f => { f.fill(box(-.42, -.29, .84, .58, .05), '#ffffff', { side: .035 }); f.line(P('M-.39-.25L0 .06L.39-.25'), '#b9b3cf', .045); f.fill(oval(0, .06, .1), bad ? '#e5232a' : '#2f9e6a', { side: .02 }); }, { w: .04 });
+/* the paper plane, nose to the right */
+export const plane = (c, col = '#ffffff') => figure(c, f => { f.fill(P('M-.62-.2L.72-.02L-.42.3L-.3.06Z'), dark(col, .16), { side: 0 }); f.fill(P('M-.62-.2L.72-.02L-.3.06Z'), col, { side: .02 }); f.line(P('M.68-.02L-.3.06'), '#b9b3cf', .03); }, { w: .045 });
+export const ball = (c, a = 0, col = '#ff5a4d') => figure(c, f => { f.fill(oval(0, 0, .24), col, { side: .05 }); if (f.pass) { c.save(); c.rotate(a); f.line(P('M-.24 0Q0 .13.24 0M0-.24Q.13 0 0 .24'), dark(col, .32), .026); c.restore(); f.flat(oval(-.08, -.1, .05, .035), '#fff', .75); } }, { w: .042 });
+export const clock = (c, a) => figure(c, f => { for (const i of [-1, 1]) f.fill(oval(i * .62, -.86, .3, .24, i * .7), '#ffcf4a', { side: .05 }); f.line(P('M0-1.1L0-1.3M-.16-1.32L.16-1.32'), INK, .1); f.fill(oval(0, 0, 1), '#e5232a', { side: .1 }); f.fill(oval(0, 0, .8), '#ffffff', { side: 0 }); for (let i = 0; i < 12; i++) { const b = i * TAU / 12; f.line(P(`M${Math.cos(b) * .62} ${Math.sin(b) * .62}L${Math.cos(b) * .72} ${Math.sin(b) * .72}`), INK, i % 3 ? .03 : .06); } f.line(P(`M0 0L${Math.cos(a) * .56} ${Math.sin(a) * .56}`), INK, .075); f.line(P(`M0 0L${Math.cos(a / 12) * .36} ${Math.sin(a / 12) * .36}`), INK, .1); f.flat(oval(0, 0, .08), '#e5232a'); }, { w: .05 });
+/* a bill with a price on it */
+export const bill = c => figure(c, f => { f.fill(P('M-.4-.55L.4-.55L.4.5L.26.4L.12.5L-.02.4L-.16.5L-.3.4L-.4.5Z'), '#ffffff', { side: .03 }); f.line(P('M-.26-.36L.26-.36M-.26-.2L.1-.2'), '#b9b3cf', .05); if (f.pass) write(c, '€€€', 0, .2, .36, '#e5232a'); }, { w: .04 });
+export const stampmark = c => { c.save(); c.rotate(-.16); c.strokeStyle = '#e5232a'; c.lineWidth = .11; c.globalAlpha *= .94; c.stroke(box(-1.75, -.52, 3.5, 1.04, .16)); write(c, 'RETURN TO', 0, -.04, .46, '#e5232a'); write(c, 'SENDER', 0, .4, .46, '#e5232a'); c.restore(); };
