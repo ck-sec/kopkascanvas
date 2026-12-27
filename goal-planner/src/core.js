@@ -464,11 +464,14 @@ async function makeBackup(password) {
   if (password) o.locked = await lock(text, password); else o.state = JSON.parse(text);
   return o;
 }
-/* The main goal and what could be done for it next, for the app blocker Instead: nothing else leaves the planner. */
+/* Every goal that isn't done and every idea in the grid, for the app blocker Instead: the title, the area and what could be done next.
+   Reasons, dates and the week stay here. `title` and `lines` are the main goal once more, for the app's first versions. */
 function handover() {
-  const m = mainGoal(); if (!m) return null;
-  const lines = [m.then, ...m.steps.filter(s => !s.done).map(s => s.t), m.instead].map(t => t.trim().slice(0, 80)).filter(Boolean);
-  return { app: KEY, kind: "goal", v: 1, title: m.title.slice(0, 80), lines: [...new Set(lines)].slice(0, 8) };
+  const cut = t => t.trim().slice(0, 80), rank = { main: 0, side: 1 }, m = mainGoal();
+  const next = g => [...new Set([g.then, ...g.steps.filter(s => !s.done).map(s => s.t), g.instead].map(cut).filter(Boolean))].slice(0, 8);
+  const goals = S.goals.filter(g => g.status !== "done").sort((a, b) => (rank[a.status] ?? 2) - (rank[b.status] ?? 2)).map(g => ({ i: g.sq || g.id, t: cut(g.title), a: g.area.trim(), l: next(g), ...(g === m ? { m: 1 } : {}) }));
+  goals.push(...squares().filter(q => !q.id).map(q => ({ i: q.a + "." + q.i, t: cut(q.text), a: q.area.trim(), l: [] })));
+  return goals.length ? { app: KEY, kind: "goal", v: 1, title: m ? cut(m.title) : "", lines: m ? next(m) : [], goals } : null;
 }
 /* The state from a backup, ready to become S. Throws Error("not-ours" | "needs-password" | "wrong-password" | "damaged"),
    or "no-crypto" when the file has a password and this browser can't open it. */

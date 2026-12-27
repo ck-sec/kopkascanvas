@@ -522,10 +522,14 @@ test("other files are refused", async () => {
   const s = await p.openBackup({ app: "goal-planner", kind: "backup", made: "<b>", state: everywhere("<img>") }); assert.equal(s.saved, ""); assert.equal(s.areas.length, 8);
 });
 
-test("only the main goal and its next steps go to the app blocker", () => {
-  const p = planner(); assert.equal(p.handover(), null); goalIn(p, { title: "Private side goal", status: "side", steps: ["x"] });
+test("the app blocker gets every open goal and idea, but no reasons", () => {
+  const p = planner(); assert.equal(p.handover(), null);
+  p.S.areas[2].name = "Health"; p.S.areas[2].steps[0] = "Run 10 km"; p.S.areas[2].steps[1] = "Sleep by 11"; p.S.areas[2].steps[5] = "Old wish"; p.S.areas[4].steps[3] = "Call a friend";
+  goalIn(p, { title: "Drive less", status: "later", area: "Home" }); goalIn(p, { title: "Old wish", status: "done", sq: "2.5" }); goalIn(p, { title: "Run 10 km", status: "side", area: "Health", sq: "2.0", steps: [{ t: "Shoes" }], if: "secret" });
   goalIn(p, { title: "Learn Korean", status: "main", why: "secret reason", then: "open the book", steps: [{ t: "Buy the book", done: true }, { t: "Ten words" }, { t: "Ten words" }, { t: "a".repeat(200) }] });
-  eq(p.handover(), { app: "goal-planner", kind: "goal", v: 1, title: "Learn Korean", lines: ["open the book", "Ten words", "a".repeat(80)] }); assert.ok(!JSON.stringify(p.handover()).match(/secret|Private/));
+  const h = p.handover(), l = ["open the book", "Ten words", "a".repeat(80)], ids = p.S.goals.map(g => g.id);
+  eq(h, { app: "goal-planner", kind: "goal", v: 1, title: "Learn Korean", lines: l, goals: [{ i: ids[3], t: "Learn Korean", a: "", l, m: 1 }, { i: "2.0", t: "Run 10 km", a: "Health", l: ["Shoes"] }, { i: ids[0], t: "Drive less", a: "Home", l: [] }, { i: "2.1", t: "Sleep by 11", a: "Health", l: [] }, { i: "4.3", t: "Call a friend", a: "", l: [] }] });
+  assert.ok(!JSON.stringify(h).match(/secret|Old wish/)); p.S.goals.pop(); eq([p.handover().title, p.handover().lines, p.handover().goals.length], ["", [], 4]);
 });
 
 /* ---------- all together ---------- */
