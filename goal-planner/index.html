@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a/c6elSX+wY/KoSlrGT72ID0irx6/ehiSgvAUDhYIb4='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9jBjC98GquCfXx3duosBABsH8stzfkEmRMAKf66d4Qc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Goal Planner 2027 · Christoph Kopka</title>
 <meta name="description" content="A free, open-source goal planner that works offline and keeps your goals on your own device. Collect ideas, choose one main goal, plan your week and look back.">
 <meta name="author" content="Christoph Kopka">
@@ -880,12 +880,20 @@ async function makeBackup(password) {
 }
 /* Every goal that isn't done and every idea in the grid, for the app blocker Instead: the title, the area and what could be done next.
    Reasons, dates and the week stay here. `title` and `lines` are the main goal once more, for the app's first versions. */
+/* This week and the next, Monday first, with 1 to 7 for the days: f comes back every week, b has its date. A goal's usual days count as planned, also when nobody opened that week yet. */
+function weekOver() {
+  const t = now(), from = add(t, -dow(t)), to = add(from, 13), inIt = d => d >= from && d <= to, text = s => s.trim().slice(0, 80), id = g => g ? { g: g.sq || g.id } : {};
+  const f = S.fixed.filter(x => x.days.length && x.title.trim()).map(x => ({ i: x.id, t: text(x.title), d: x.days.map(d => d + 1).sort().join(""), h: x.time, n: x.min }));
+  const b = S.blocks.filter(x => inIt(x.date)).map(x => ({ i: x.id, ...id(goal(x.goal)), t: text(titleOf(x)), d: x.date, h: x.time, n: x.min, ...(x.done ? { x: 1 } : {}) }));
+  const usual = [0, 7].flatMap(n => gaps(add(weekStart(t), n))).filter(x => inIt(x.d)).map(({ g, d }) => ({ i: "", ...id(g), t: text(doing(g)), d, h: g.time, n: g.min }));
+  return { f, b: [...b, ...usual].sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0) };
+}
 function handover() {
   const cut = t => t.trim().slice(0, 80), rank = { main: 0, side: 1 }, m = mainGoal();
   const next = g => [...new Set([g.then, ...g.steps.filter(s => !s.done).map(s => s.t), g.instead].map(cut).filter(Boolean))].slice(0, 8);
   const goals = S.goals.filter(g => g.status !== "done").sort((a, b) => (rank[a.status] ?? 2) - (rank[b.status] ?? 2)).map(g => ({ i: g.sq || g.id, t: cut(g.title), a: g.area.trim(), l: next(g), ...(g === m ? { m: 1 } : {}) }));
   goals.push(...squares().filter(q => !q.id).map(q => ({ i: q.a + "." + q.i, t: cut(q.text), a: q.area.trim(), l: [] })));
-  return goals.length ? { app: KEY, kind: "goal", v: 1, title: m ? cut(m.title) : "", lines: m ? next(m) : [], goals } : null;
+  return goals.length ? { app: KEY, kind: "goal", v: 1, title: m ? cut(m.title) : "", lines: m ? next(m) : [], goals, w: weekOver() } : null;
 }
 /* The state from a backup, ready to become S. Throws Error("not-ours" | "needs-password" | "wrong-password" | "damaged"),
    or "no-crypto" when the file has a password and this browser can't open it. */
@@ -1909,7 +1917,7 @@ ${m && m.until >= t ? `<p class="small opt">Main goal ${m.since > t ? `from ${ti
 ${p === "iphone" ? `<p class="small">Do this before you type anything in. The installed planner has its own storage. Already started in Safari? Save a backup here and open it there.</p>` : ""}${saved || p === "iphone" ? "" : `<div><a class="btn little" href="./index.html" download="goal-planner.html">Download the empty planner</a></div>`}`; }),
   backup: sub("Keep a copy.", () => ["chest", {}], () => `<p class="lede">Your plan exists only on this device. If you clear the browser’s data or lose the device, it’s gone.</p><p>${S.saved ? `Last backup: ${day(S.saved, { day: "numeric", month: "long", year: "numeric" })}` : "You haven’t saved a backup yet."}</p><div class="row"><button class="btn go" data-a="backup">Save a backup</button><button class="btn" data-a="restore">Open a backup</button></div>`),
   /* Not in the menu. The Android app Instead opens the planner here (#send), and the link hands the goals back to it on the phone itself. */
-  send: { ...sub("Send it to Instead.", () => ["phone", {}], () => { const l = handover().goals, n = new Set(l.map(g => g.a).filter(Boolean)).size; return `${mainGoal() ? ticket(mainGoal(), "Your main goal") : ""}<p class="lede">The app blocker gets ${l.length === 1 ? "your goal" : `all ${l.length} of your goals and ideas`}${n > 1 ? ` from ${n} areas` : ""}, with the next small steps.${l.length > 1 ? " There you choose which of them it offers you." : ""}</p><p class="small">${l.length > 1 ? "They go" : "It goes"} straight to the app on this phone, not over the internet.</p>`; }), needs: "goals",
+  send: { ...sub("Send it to Instead.", () => ["phone", {}], () => { const { goals: l, w } = handover(), n = new Set(l.map(g => g.a).filter(Boolean)).size; return `${mainGoal() ? ticket(mainGoal(), "Your main goal") : ""}<p class="lede">The app blocker gets ${l.length === 1 ? "your goal" : `all ${l.length} of your goals and ideas`}${n > 1 ? ` from ${n} areas` : ""}, with the next small steps${w.f.length + w.b.length ? ", and your plan for this week and the next" : ""}.${l.length > 1 ? " There you choose which of them it offers you." : ""}</p><p class="small">${l.length > 1 ? "They go" : "It goes"} straight to the app on this phone, not over the internet.</p>`; }), needs: "goals",
     foot: () => `<button class="btn back" data-a="go" data-k="today">${chev(-1)}<span class="${roomy() ? "" : "sr"}">Back</span></button><span class="sp"></span><a class="btn go" href="intent://plan?d=${encodeURIComponent(JSON.stringify(handover())).replace(/'/g, "%27")}#Intent;scheme=instead;package=com.kopkascanvas.instead;S.browser_fallback_url=${encodeURIComponent("https://kopkascanvas.com/goal-planner/")};end">Send ${handover().goals.length === 1 ? "it" : "them"}</a>` },
   paper: sub("On paper and in your calendar.", () => ["clock", { at: timeNow() }], () => `<div class="menu">${[["leaf", "stool", "Print the week", weekName(V.ws), "week"], ["leaf", "flag", "Print the grid", wishes().length ? "All 81 squares" : "To fill in by hand", "grid"], ["ics", "clock", "Calendar file", "For your calendar app", ""]].map(([a, p, t, s, k]) => `<button data-a="${a}" data-k="${k}">${pic(p)}<span>${t}<small>${s}</small></span></button>`).join("")}</div>`),
   print: { ...sub("", () => ["draw", {}], () => ""), kind: "wide",

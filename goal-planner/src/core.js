@@ -466,12 +466,20 @@ async function makeBackup(password) {
 }
 /* Every goal that isn't done and every idea in the grid, for the app blocker Instead: the title, the area and what could be done next.
    Reasons, dates and the week stay here. `title` and `lines` are the main goal once more, for the app's first versions. */
+/* This week and the next, Monday first, with 1 to 7 for the days: f comes back every week, b has its date. A goal's usual days count as planned, also when nobody opened that week yet. */
+function weekOver() {
+  const t = now(), from = add(t, -dow(t)), to = add(from, 13), inIt = d => d >= from && d <= to, text = s => s.trim().slice(0, 80), id = g => g ? { g: g.sq || g.id } : {};
+  const f = S.fixed.filter(x => x.days.length && x.title.trim()).map(x => ({ i: x.id, t: text(x.title), d: x.days.map(d => d + 1).sort().join(""), h: x.time, n: x.min }));
+  const b = S.blocks.filter(x => inIt(x.date)).map(x => ({ i: x.id, ...id(goal(x.goal)), t: text(titleOf(x)), d: x.date, h: x.time, n: x.min, ...(x.done ? { x: 1 } : {}) }));
+  const usual = [0, 7].flatMap(n => gaps(add(weekStart(t), n))).filter(x => inIt(x.d)).map(({ g, d }) => ({ i: "", ...id(g), t: text(doing(g)), d, h: g.time, n: g.min }));
+  return { f, b: [...b, ...usual].sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0) };
+}
 function handover() {
   const cut = t => t.trim().slice(0, 80), rank = { main: 0, side: 1 }, m = mainGoal();
   const next = g => [...new Set([g.then, ...g.steps.filter(s => !s.done).map(s => s.t), g.instead].map(cut).filter(Boolean))].slice(0, 8);
   const goals = S.goals.filter(g => g.status !== "done").sort((a, b) => (rank[a.status] ?? 2) - (rank[b.status] ?? 2)).map(g => ({ i: g.sq || g.id, t: cut(g.title), a: g.area.trim(), l: next(g), ...(g === m ? { m: 1 } : {}) }));
   goals.push(...squares().filter(q => !q.id).map(q => ({ i: q.a + "." + q.i, t: cut(q.text), a: q.area.trim(), l: [] })));
-  return goals.length ? { app: KEY, kind: "goal", v: 1, title: m ? cut(m.title) : "", lines: m ? next(m) : [], goals } : null;
+  return goals.length ? { app: KEY, kind: "goal", v: 1, title: m ? cut(m.title) : "", lines: m ? next(m) : [], goals, w: weekOver() } : null;
 }
 /* The state from a backup, ready to become S. Throws Error("not-ours" | "needs-password" | "wrong-password" | "damaged"),
    or "no-crypto" when the file has a password and this browser can't open it. */
