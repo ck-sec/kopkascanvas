@@ -522,6 +522,12 @@ test("other files are refused", async () => {
   const s = await p.openBackup({ app: "goal-planner", kind: "backup", made: "<b>", state: everywhere("<img>") }); assert.equal(s.saved, ""); assert.equal(s.areas.length, 8);
 });
 
+test("only the main goal and its next steps go to the app blocker", () => {
+  const p = planner(); assert.equal(p.handover(), null); goalIn(p, { title: "Private side goal", status: "side", steps: ["x"] });
+  goalIn(p, { title: "Learn Korean", status: "main", why: "secret reason", then: "open the book", steps: [{ t: "Buy the book", done: true }, { t: "Ten words" }, { t: "Ten words" }, { t: "a".repeat(200) }] });
+  eq(p.handover(), { app: "goal-planner", kind: "goal", v: 1, title: "Learn Korean", lines: ["open the book", "Ten words", "a".repeat(80)] }); assert.ok(!JSON.stringify(p.handover()).match(/secret|Private/));
+});
+
 /* ---------- all together ---------- */
 test("a year of random use never breaks the rules", () => {
   for (const seed of [1, 2, 3, 4]) {
