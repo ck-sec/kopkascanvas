@@ -528,8 +528,19 @@ test("the app blocker gets every open goal and idea, but no reasons", () => {
   goalIn(p, { title: "Drive less", status: "later", area: "Home" }); goalIn(p, { title: "Old wish", status: "done", sq: "2.5" }); goalIn(p, { title: "Run 10 km", status: "side", area: "Health", sq: "2.0", steps: [{ t: "Shoes" }], if: "secret" });
   goalIn(p, { title: "Learn Korean", status: "main", why: "secret reason", then: "open the book", steps: [{ t: "Buy the book", done: true }, { t: "Ten words" }, { t: "Ten words" }, { t: "a".repeat(200) }] });
   const h = p.handover(), l = ["open the book", "Ten words", "a".repeat(80)], ids = p.S.goals.map(g => g.id);
-  eq(h, { app: "goal-planner", kind: "goal", v: 1, title: "Learn Korean", lines: l, goals: [{ i: ids[3], t: "Learn Korean", a: "", l, m: 1 }, { i: "2.0", t: "Run 10 km", a: "Health", l: ["Shoes"] }, { i: ids[0], t: "Drive less", a: "Home", l: [] }, { i: "2.1", t: "Sleep by 11", a: "Health", l: [] }, { i: "4.3", t: "Call a friend", a: "", l: [] }] });
+  eq(h, { app: "goal-planner", kind: "goal", v: 1, title: "Learn Korean", lines: l, goals: [{ i: ids[3], t: "Learn Korean", a: "", l, m: 1 }, { i: "2.0", t: "Run 10 km", a: "Health", l: ["Shoes"] }, { i: ids[0], t: "Drive less", a: "Home", l: [] }, { i: "2.1", t: "Sleep by 11", a: "Health", l: [] }, { i: "4.3", t: "Call a friend", a: "", l: [] }], w: { f: [], b: [] } });
   assert.ok(!JSON.stringify(h).match(/secret|Old wish/)); p.S.goals.pop(); eq([p.handover().title, p.handover().lines, p.handover().goals.length], ["", [], 4]);
+});
+
+test("the app blocker gets the plan of this week and the next", () => {
+  const p = planner("2027-01-14"); // a Thursday
+  p.S.fixed.push(p.newFixed({ title: "Work", days: [0, 1, 2, 3, 4], time: "09:00", min: 480 }), p.newFixed({ title: "No days", days: [] }));
+  const g = goalIn(p, { title: "Learn Korean", status: "main", sq: "0.1", days: [1, 4], time: "07:30", min: 25, why: "secret", since: "2027-01-01" }), id = p.S.goals[0].id;
+  const put = o => p.S.blocks.push(p.newBlock(o)); put({ date: "2027-01-12", time: "08:00", min: 25, goal: id, done: true }); put({ date: "2027-01-10", time: "08:00", goal: id }); put({ date: "2027-01-25", time: "08:00", goal: id }); put({ date: "2027-01-24", time: "", min: 45, title: "Dinner" });
+  const w = p.handover().w, B = p.S.blocks;
+  eq(w.f, [{ i: p.S.fixed[0].id, t: "Work", d: "12345", h: "09:00", n: 480 }]);
+  eq(w.b, [{ i: B[0].id, g: "0.1", t: "Learn Korean", d: "2027-01-12", h: "08:00", n: 25, x: 1 }, ...["15", "19", "22"].map(d => ({ i: "", g: "0.1", t: "Learn Korean", d: `2027-01-${d}`, h: "07:30", n: 25 })), { i: B[3].id, t: "Dinner", d: "2027-01-24", h: "", n: 45 }]);
+  assert.ok(!JSON.stringify(w).includes("secret"));
 });
 
 /* ---------- all together ---------- */
