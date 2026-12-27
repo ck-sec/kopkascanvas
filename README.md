@@ -18,17 +18,19 @@ Christoph Kopka's portfolio. The page opens with the CK-1 Pocket Lab, a handheld
 
 ## The game
 
-`quest/` is a page of its own: a small land seen from above, a story, and six games in it. A king makes everybody speak jargon, Christoph is the only one who can still say it in plain words, and that sentence is the next game. Figures, places, music and sounds are original and made in code: no library, no picture files, no sound files.
+`quest/` is a page of its own: an island seen from above, a story, and six games on it. The fog of the Phish King makes everybody speak jargon, Christoph is the only one who can still say it in plain words, and that sentence is the next game. You choose the order, the clock runs towards 9:00, and every place gets its colours back once its game is won. Figures, places, music and sounds were made for this game, and it uses no library.
 
-- `quest.js` is the story: who says what, which game starts where, and the twelve trophies (`CUPS`).
+- `quest.js` is the story: who stands where and says what, which game starts where, the clock, the friends and the twelve trophies (`CUPS`).
 - **The `real` line of a trophy is a true line from Christoph's life. Everything else in the game is made up. Keep it that way.**
-- The games are `chickens.js`, `plane.js`, `road.js`, `dodge.js` and `duel.js` (round by round, for "Too Expensive" and the Phish King). `games.js` lists all six for the story and for "Just the games".
-- `land.js` is the map, `walk.js` everybody who walks on it, `core.js` the windows with text, the signs and the trophies, `page.js` the handheld around it: buttons, keyboard, menus, pause and the loop that draws.
-- The drawings: `pen.js` (outline, shade, letters), `folk.js` (people), `beasts.js` (animals and monsters), `things.js` (houses and trees), `stuff.js` (letters, balls, paper planes).
-- `sound.js` makes the music and the sounds. `early.js` remembers a press on Start until everything has loaded.
+- The games are `chickens.js`, `plane.js`, `pages.js` (the plan with 600 pages), `price.js` ("Too expensive!"), `dodge.js` and `king.js` (the Phish King). `games.js` lists all six for "Just the games".
+- `map.js` holds the island: the five places, what stands where and where one can walk. `world.js` draws it, with fog, light and camera, and moves everybody around things.
+- `hero.js` is Christoph: running, throwing, catching, rolling. `foes.js` are the goblins, their letters and everything the ball can hit.
+- `core.js` has the windows with text, the signs and the trophies. `page.js` is the handheld around it: buttons, keyboard, menus, pause and the loop that draws.
+- The drawings are picture sheets in `art/`. `atlas.js` says which figure is where on them, and `art.js` loads and draws them.
+- `sound.js` makes the music and the sounds, without sound files. `early.js` remembers a press on Start until everything has loaded.
 - `quest/#chickens`, `#plane`, `#road`, `#duel`, `#dodge` and `#king` start a single game.
-- Trophies, best scores and the best time stay in the browser (`localStorage`, `ck4-…`), and so does "Sound off" (`ck2-muted`). Nothing is sent anywhere.
-- The pictures and the film in `img/quest/` are drawn with the same figures.
+- Trophies (`ck4-cups`), best scores (`ck5-best`), the best time (`ck5-time`) and "Sound off" (`ck2-muted`) stay in the browser's `localStorage`. Nothing is sent anywhere.
+- The pictures and the film in `img/quest/` come from the game itself.
 
 ## Security
 

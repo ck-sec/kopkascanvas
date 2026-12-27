@@ -99,6 +99,12 @@ export function createSound() {
     pick() { tone('triangle', 520, 780, .07, .2); },
     warn(hot) { if (hot) tone('sawtooth', 240, 480, .3, .06); else tone('triangle', 700, 700, .05, .05); },
     ui(up = 1) { tone('triangle', up > 0 ? 540 : 420, up > 0 ? 810 : 300, .07, .14); },
+    /* the island: goblins, a gong, a cow, a sheep */
+    squeal() { const f = 620 + Math.random() * 260; tone('square', f, f * 1.9, .09, .1); tone('triangle', f * 1.9, f * .42, .34, .24, .08); hiss('bandpass', 1900, 600, 1.2, .16, .3); },
+    gong() { for (const [f, v, d] of [[98, .5, 2.6], [147.3, .26, 2.2], [233, .2, 1.8], [311, .12, 1.4], [466, .07, 1]]) tone('sine', f, f * .985, d, v, 0, .004); hiss('bandpass', 1300, 500, .7, .5, .5); },
+    moo() { tone('sawtooth', 150, 172, .5, .16, 0, .06); tone('sawtooth', 172, 118, .45, .14, .42, .02); tone('sine', 150, 120, .85, .26, 0, .06); },
+    baa() { for (let i = 0; i < 6; i++) tone('sawtooth', 430 - i * 12, 400 - i * 12, .055, .1, i * .07, .008); },
+    flip() { hiss('highpass', 2600, 5200, .8, .06, .34); tone('triangle', 900, 1300, .05, .12); },
     win() { [[392, 0], [523, .13], [659, .26], [784, .39], [1047, .56]].forEach(([f, t], i) => { const d = i === 4 ? .9 : .18; tone('sawtooth', f, f, d, .07, t, .015); tone('triangle', f, f, d, .17, t, .01); tone('triangle', f / 2, f / 2, d, .12, t, .01); }); }
   };
   return S;
