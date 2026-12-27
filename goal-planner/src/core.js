@@ -464,6 +464,12 @@ async function makeBackup(password) {
   if (password) o.locked = await lock(text, password); else o.state = JSON.parse(text);
   return o;
 }
+/* The main goal and what could be done for it next, for the app blocker Instead: nothing else leaves the planner. */
+function handover() {
+  const m = mainGoal(); if (!m) return null;
+  const lines = [m.then, ...m.steps.filter(s => !s.done).map(s => s.t), m.instead].map(t => t.trim().slice(0, 80)).filter(Boolean);
+  return { app: KEY, kind: "goal", v: 1, title: m.title.slice(0, 80), lines: [...new Set(lines)].slice(0, 8) };
+}
 /* The state from a backup, ready to become S. Throws Error("not-ours" | "needs-password" | "wrong-password" | "damaged"),
    or "no-crypto" when the file has a password and this browser can't open it. */
 async function openBackup(o, password) {
