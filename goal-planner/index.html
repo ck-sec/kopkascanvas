@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oNX8Sx/7/Ag0rTdgd3mQ8NfqLcLGihoJ55+jjbr6aqU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-hf8cYy2RPVF39hERcQlNF+7cpa4/T86MoNNls79CGrI='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Goal Planner 2027 · Christoph Kopka</title>
 <meta name="description" content="A free, open-source goal planner that works offline and keeps your goals on your own device. Collect ideas, choose one main goal, plan your week and look back.">
 <meta name="author" content="Christoph Kopka">
@@ -2353,6 +2353,7 @@ const grow = CSS.supports("field-sizing", "content"); // older browsers: let the
 const fit = one => { if (!grow) (one ? [one] : $$("#page .cell textarea")).forEach(t => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }); };
 /* A word that is too long for its square gets smaller type instead of a break in the middle. */
 const names = () => { const l = [...$("#page").querySelectorAll(".todo .dy ~ span")]; l.forEach(s => { s.hidden = false; }); l.map(s => s.previousElementSibling).map(b => b.scrollHeight > b.clientHeight + 2).forEach((cut, i) => { l[i].hidden = cut; }); }; // a name that doesn't fit gets the place of its time
+let pen2d; const textWidth = (t, font) => { pen2d = pen2d || document.createElement("canvas").getContext("2d"); pen2d.font = font; return pen2d.measureText(t).width; };
 const small = (at = $("#page")) => (at.matches("textarea") ? [at] : at.querySelectorAll(".cell textarea, .tile > span:first-child")).forEach(e => { e.style.fontSize = ""; const c = getComputedStyle(e), text = e.value || e.placeholder || e.textContent, w = Math.max(0, ...text.split(/[\s-]+/).map(x => textWidth(x, `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`))) * (e.value === "" && e.dataset.i >= 0 ? .88 : 1), free = e.parentNode.clientWidth - 2 * parseFloat(getComputedStyle(e.value === undefined ? e.parentNode : e).paddingLeft) - 1; if (w > free) e.style.fontSize = Math.max(9.5, parseFloat(c.fontSize) * free / w).toFixed(1) + "px"; });
 const view = window.visualViewport; let tall = innerHeight;
 function typing() { // the keyboard of a phone is open: the box moves up and gets as high as what's left
