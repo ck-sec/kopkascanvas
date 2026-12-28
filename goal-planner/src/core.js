@@ -494,8 +494,13 @@ const dayNames = v => { // ["Mon", "Tue"], "Mon, Wed", "Mon-Fri", "weekdays", "d
   if (x) for (let i = D3.indexOf(x[1]); i !== D3.indexOf(x[2]); i = (i + 1) % 7) r.push(i);
   if (/weekday/.test(l)) r.push(0, 1, 2, 3, 4); if (/weekend/.test(l)) r.push(5, 6); return toDays(r);
 };
-const fromAi = o => list(o && o.goals).filter(g => g && typeof g === "object" && str(g.title).trim()).slice(0, 12).map(g => ({ from: str(g.from, 160).trim(), title: str(g.title, 200).trim(), area: str(g.area, 80).trim(), why: str(g.why, 600).trim(), measure: str(g.measure, 400).trim(),
-  start: toDay(g.start), by: toDay(g.by), days: dayNames(g.days), time: toTime(g.time), min: toMin(g.minutes ?? g.min), if: ifPart(g.if), then: thenPart(g.then), steps: list(g.steps).map(s => str(s && s.t ? s.t : s, 200).trim()).filter(Boolean).slice(0, 20).map(t => ({ t, done: false })) }));
+const dayPart = v => { const t = str(v).toLowerCase(), i = [/morning/, /midday|noon|lunch/, /evening|night/].findIndex(x => x.test(t)); return i < 0 ? "" : i; }; // "afternoon" has a noon in it and is the middle of the day here
+const fromAi = o => list(o && o.goals).filter(g => g && typeof g === "object" && str(g.title).trim()).slice(0, 12).map(g => ({ main: g.main === true || g.main === "true", from: str(g.from, 160).trim(), title: str(g.title, 200).trim(), area: str(g.area, 80).trim(), why: str(g.why, 600).trim(), measure: str(g.measure, 400).trim(),
+  start: toDay(g.start), by: toDay(g.by), days: dayNames(g.days), time: toTime(g.time), part: toTime(g.time) ? "" : dayPart(g.part || g.time), min: toMin(g.minutes ?? g.min), if: ifPart(g.if), then: thenPart(g.then), steps: list(g.steps).map(s => str(s && s.t ? s.t : s, 200).trim()).filter(Boolean).slice(0, 20).map(t => ({ t, done: false })) }));
+/* What is fixed in the week and the other ideas, from the same plan. Nothing is made up: without days or a time it is left out. */
+const fixedAi = o => list(o && o.fixed).filter(f => f && typeof f === "object" && str(f.title).trim()).slice(0, 20).map(f => { const time = toTime(f.time ?? f.from), to = toTime(f.to), n = time && to ? (mins(to) - mins(time) + 1440) % 1440 : 0;
+  return { title: str(f.title, 120).trim(), days: dayNames(f.days), time, min: n || toMin(f.minutes ?? f.min, 60) }; }).filter(f => f.days.length && f.time && f.min <= 960);
+const ideasAi = o => list(o && o.ideas).filter(x => x && typeof x === "object").slice(0, 8).map(x => ({ area: str(x.area, 80).trim(), ideas: [...new Set(list(x.ideas).map(t => typeof t === "string" ? t.slice(0, 160).trim() : "").filter(Boolean))].slice(0, 8) })).filter(x => x.ideas.length);
 /* The goal that a plan would update: the same title or wish, then the goal of the square with that wish, then a loose match. Reached goals stay as they are. */
 function twin(p, skip = []) {
   const c = S.goals.filter(g => g.status !== "done" && !skip.includes(g.id)), names = [p.from, p.title].filter(Boolean), sq = p.from ? squares().filter(q => c.some(g => g.id === q.id)) : [];
@@ -527,15 +532,28 @@ function addPlans(plans) {
     if (g) {
       ["title", "area", "why", "measure"].forEach(k => { if (n[k]) g[k] = n[k]; });
       if (n.start || n.by) setDates(g.id, { ...(n.start ? { start: n.start } : {}), ...(n.by ? { by: n.by } : {}) });
-      setPlan(g.id, { days: n.days.length ? n.days : g.days, time: n.time || g.time, min: n.days.length || n.time ? n.min : g.min, if: n.if || g.if, then: n.then || g.then });
+      setPlan(g.id, { days: n.days.length ? n.days : g.days, time: n.time || (n.part === "" ? g.time : ""), part: n.time || n.part === "" ? g.part : n.part, min: n.days.length || n.time ? n.min : g.min, if: n.if || g.if, then: n.then || g.then });
       if (n.steps.length) g.steps = [...g.steps.filter(x => x.done && !has(n.steps, x.t)), ...n.steps.map(x => newStep({ ...has(g.steps, x.t), t: x.t }))].slice(0, MOST);
     } else S.goals.push(g = n);
     toGrid(str(p.from, 160).trim(), g); if (!out.includes(g)) out.push(g);
+    if (p.main && !mainGoal() && g.status !== "done") setStatus(g.id, "main"); // a main goal that is already there stays
   });
   S.started = true; return out;
 }
+/* Fixed things from a plan: the same title is updated, everything else is added. */
+function addFixed(l) { list(l).forEach(f => { const n = newFixed(f), i = S.fixed.findIndex(x => bare(x.title) === bare(n.title)); if (i < 0) S.fixed.push(n); else S.fixed[i] = { ...n, id: S.fixed[i].id }; }); }
+/* The ideas that are not in the grid yet and still have room there, as { a, i, area, text }. An area that has a name keeps it, a new one needs an empty lane. */
+function newIdeas(l) {
+  const seen = new Set([...squares().map(q => bare(q.text)), ...S.goals.map(g => bare(g.title))]), free = S.areas.map(x => ({ name: x.name, steps: [...x.steps] })), out = [];
+  list(l).forEach(x => {
+    let a = free.findIndex(y => y.name && bare(y.name) === bare(x.area)); if (a < 0) a = free.findIndex(y => alike(y.name, x.area)); if (a < 0) a = free.findIndex(y => !y.name && !y.steps.some(Boolean)); if (a < 0) return;
+    x.ideas.forEach(t => { const i = free[a].steps.findIndex(s => !s); if (i < 0 || seen.has(bare(t))) return; seen.add(bare(t)); free[a].steps[i] = t; free[a].name ||= x.area; out.push({ a, i, area: x.area, text: t }); });
+  });
+  return out;
+}
+function addIdeas(l) { const n = newIdeas(l); n.forEach(x => { S.areas[x.a].steps[x.i] = x.text; if (!S.areas[x.a].name) S.areas[x.a].name = x.area; }); return n.length; }
 const aiText = skill => { const m = mainGoal(), a = S.areas.filter(x => x.name || x.steps.some(Boolean)).map(x => `- ${x.name || "No name yet"}: ${x.steps.filter(Boolean).join("; ") || "empty"}`), f = S.fixed.map(x => `- ${x.title}: ${daysText(x.days)}, ${x.time}, ${x.min} minutes`);
-  return str(skill, 1e5).replace(/^---\n[\s\S]*?\n---\n/, "").trim() + `\n\n# My situation\n\nToday is ${now()}. I am planning ${S.year}.\n\nMy grid:\n${a.join("\n") || "- still empty"}\n\nFixed in my week:\n${f.join("\n") || "- nothing entered yet"}\n\n${m ? `My main goal${m.by ? "" : " for the next three months"}: ${m.title}\n${[m.instead && "What I do instead: " + m.instead, m.measure && "What I want to be able to do: " + m.measure, m.by && `From ${m.since} to ${m.by}`, whenText(m) && "When: " + whenText(m), m.if && m.then && `If ${m.if}, then ${m.then}.`].filter(Boolean).map(x => `- ${x}\n`).join("")}\nI have already chosen it. Please skip step 1, start with step 2 for this goal and ask me your first question.` : "Please start with step 1 now and ask me your first question."}\n`; };
+  return str(skill, 1e5).replace(/^---\n[\s\S]*?\n---\n/, "").trim() + `\n\n# My situation\n\nToday is ${now()}. I am planning ${S.year}.\n\nMy grid:\n${a.join("\n") || "- still empty"}\n\nFixed in my week:\n${f.join("\n") || "- nothing entered yet"}\n\n${m ? `My main goal${m.by ? "" : " for the next three months"}: ${m.title}\n${[m.instead && "What I do instead: " + m.instead, m.measure && "What I want to be able to do: " + m.measure, m.by && `From ${m.since} to ${m.by}`, whenText(m) && "When: " + whenText(m), m.if && m.then && `If ${m.if}, then ${m.then}.`].filter(Boolean).map(x => `- ${x}\n`).join("")}\nI have already chosen it, and I already have the planner. Please skip steps 1 and 5, start with step 2 for this goal and ask me your first question.` : "I already have the planner, so please skip step 5. Start with step 1 now and ask me your first question."}\n`; };
 
 /* ---------- files ---------- */
 const b64 = b => { let s = ""; new Uint8Array(b).forEach(c => { s += String.fromCharCode(c); }); return btoa(s); }, unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
