@@ -454,12 +454,48 @@ test("findJson() finds the plan in whatever an AI writes", () => {
 });
 test("fromAi() makes a checked plan out of messy answers", () => {
   const p = planner(), one = o => plain(p.fromAi(plan({ title: "T", ...o })))[0];
-  eq(p.fromAi(plan(K)), [{ from: "learn korean", title: "Pass the beginner test", area: "Languages", why: "Films", measure: "Practice tests", start: "", by: "2027-10-31", days: WD, time: "07:30", min: 15, if: "the coffee is running", then: "I do my flashcards", steps: [{ t: "Install a flashcard app", done: false }, { t: "Learn the alphabet", done: false }] }]);
+  eq(p.fromAi(plan(K)), [{ main: false, from: "learn korean", title: "Pass the beginner test", area: "Languages", why: "Films", measure: "Practice tests", start: "", by: "2027-10-31", days: WD, time: "07:30", part: "", min: 15, if: "the coffee is running", then: "I do my flashcards", steps: [{ t: "Install a flashcard app", done: false }, { t: "Learn the alphabet", done: false }] }]);
   for (const [d, r] of [["daily", ALL], ["every day", ALL], ["weekdays", WD], ["Weekend", [5, 6]], ["Mon, Wed and Friday", [0, 2, 4]], ["Mon-Fri", WD], [["Mon \u2013 Wed"], [0, 1, 2]], ["Saturday to Monday", [0, 5, 6]], [["Tuesday", "thu"], [1, 3]], [[], []], [null, []], [[1, null, nasty()], []], ["", []]]) assert.deepEqual(one({ days: d }).days, r, String(JSON.stringify(d)));
   for (const [t, r] of [["7:30 AM", "07:30"], ["7:30 p.m.", "19:30"], ["7pm", "19:00"], ["12:15 am", "00:15"], ["12 pm", "12:00"], ["19.45", "19:45"], ["19h30", "19:30"], ["0730", "07:30"], ["24:00", ""], ["7:75", ""], ["morning", ""], ["", ""], [7, "07:00"], [null, ""]]) assert.equal(one({ time: t }).time, r, String(t));
   for (const [m, r] of [[15, 15], ["20 minutes", 20], [0, 30], [-5, 30], [99999, 1440], ["x", 30], [undefined, 30], [nasty(), 30]]) assert.equal(one({ minutes: m }).min, r); assert.equal(one({ min: 25 }).min, 25);
   assert.equal(one({ if: "If I'm home, " }).if, "I'm home"); assert.equal(one({ then: "Then I read ." }).then, "I read"); assert.equal(one({ by: "2027-10-17" }).by, "2027-10-17"); assert.equal(one({ by: "2027-02" }).by, "2027-02-28", "a month alone means its last day"); assert.equal(one({ by: "2027-02-30" }).by, "2027-02-28"); assert.equal(one({ by: "2027-13" }).by, ""); assert.equal(one({ start: "2027-02-01" }).start, "2027-02-01"); assert.deepEqual(one({ steps: ["a", { t: "b" }, "", null, 3] }).steps.map(s => s.t), ["a", "b", "3"]);
   assert.equal(p.fromAi(plan(...Array(30).fill(K))).length, 12); eq(p.fromAi(null), []); eq(p.fromAi(plan(null, 5, {}, nasty())), []); assert.equal(one({ title: "<b>x</b>" }).title, "<b>x</b>");
+});
+test("a part of the day is enough when nobody knows the hour", () => {
+  const p = planner(), one = o => plain(p.fromAi(plan({ title: "T", ...o })))[0];
+  for (const [t, r] of [["morning", 0], ["In the Morning", 0], ["midday", 1], ["afternoon", 1], ["lunch break", 1], ["evening", 2], ["at night", 2], ["whenever", ""], ["", ""], [null, ""], [nasty(), ""]]) assert.equal(one({ time: t }).part, r, String(JSON.stringify(t)));
+  assert.equal(one({ part: "evening" }).part, 2); assert.equal(one({ time: "07:30", part: "evening" }).part, "", "the hour wins"); assert.equal(one({ time: "evening" }).time, "");
+  const [g] = p.addPlans(p.fromAi(plan({ ...K, time: "evening" }))); eq([g.time, g.part, g.days], ["", 2, WD]);
+  p.addPlans(p.fromAi(plan({ ...K, time: "06:15" }))); assert.equal(g.time, "06:15"); p.addPlans(p.fromAi(plan({ ...K, time: "" }))); assert.equal(g.time, "06:15", "no answer changes nothing");
+  p.addPlans(p.fromAi(plan({ ...K, time: "midday" }))); eq([g.time, g.part], ["", 1]); assert.equal(p.S.goals.length, 1);
+});
+test("the first goal of a plan becomes the main goal, but never pushes one out", () => {
+  const p = planner(), two = plan({ ...K, main: true }, { title: "Read 12 books", from: "read more" }); p.addPlans(p.fromAi(two)); eq(p.S.goals.map(g => [g.title, g.status]), [["Pass the beginner test", "main"], ["Read 12 books", "later"]]);
+  const q = planner(), old = goalIn(q, { title: "Run a half marathon" }); q.setStatus(old.id, "main"); q.addPlans(q.fromAi(two)); assert.equal(q.mainGoal().id, old.id); eq(q.S.goals.map(g => g.status), ["main", "later", "later"]);
+  const d = planner(), done = goalIn(d, { title: "Pass the beginner test" }); d.setStatus(done.id, "done"); d.addPlans(d.fromAi(two)); assert.equal(d.S.goals.find(g => g.id === done.id).status, "done", "a finished goal stays finished");
+  const n = planner(); n.addPlans(n.fromAi(plan(K))); assert.equal(n.mainGoal(), undefined, "an old plan without the line works as before");
+});
+test("fixed times come in with a plan, once", () => {
+  const p = planner(), f = (...x) => plain(p.fixedAi({ fixed: x }));
+  eq(f({ title: "Work", days: ["Mon", "Tue", "Wed", "Thu", "Fri"], time: "08:30", to: "17:00" }), [{ title: "Work", days: WD, time: "08:30", min: 510 }]);
+  eq(f({ title: "Night shift", days: "Sat", from: "22:00", to: "06:00" }, { title: "Training", days: ["Tue"], time: "6 pm", minutes: 90 }).map(x => [x.time, x.min]), [["22:00", 480], ["18:00", 90]]);
+  eq(f({ title: "No days", time: "08:00" }, { title: "No time", days: ["Mon"] }, { days: ["Mon"], time: "08:00" }, null, 5, nasty(), { title: "All day", days: ["Mon"], time: "08:00", to: "07:00" }), []); eq(p.fixedAi(null), []); eq(p.fixedAi({ fixed: "work" }), []);
+  p.addFixed(p.fixedAi({ fixed: [{ title: "Work", days: ["Mon"], time: "09:00", to: "17:00" }] })); const id = p.S.fixed[0].id; p.addFixed(p.fixedAi({ fixed: [{ title: "work ", days: ["Mon", "Tue"], time: "08:00", to: "16:00" }, { title: "Football", days: ["Wed"], time: "19:00", to: "20:30" }] }));
+  eq(p.S.fixed.map(x => [x.title, x.days, x.time, x.min]), [["work", [0, 1], "08:00", 480], ["Football", [2], "19:00", 90]]); assert.equal(p.S.fixed[0].id, id);
+  p.save(); const q = planner("2027-01-06", { localStorage: p.localStorage, keep: true }); eq(plain(q.S.fixed), plain(p.S.fixed));
+});
+test("the other ideas go into empty squares and nothing is overwritten", () => {
+  const p = planner(), ideas = (...x) => p.ideasAi({ ideas: x }); p.S.areas[0] = { name: "Health", steps: ["Sleep earlier", "", "", "", "", "", "", ""] };
+  const l = ideas({ area: "health", ideas: ["sleep earlier!", "swim again"] }, { area: "Money", ideas: ["save for a trip", " ", null, 4, "save for a trip"] }, { area: "Empty", ideas: [] }, null);
+  eq(p.newIdeas(l), [{ a: 0, i: 1, area: "health", text: "swim again" }, { a: 1, i: 0, area: "Money", text: "save for a trip" }]); eq(p.S.areas[0].steps.slice(0, 2), ["Sleep earlier", ""], "looking changes nothing");
+  assert.equal(p.addIdeas(l), 2); eq([p.S.areas[0].name, p.S.areas[0].steps[1], p.S.areas[1].name, p.S.areas[1].steps[0]], ["Health", "swim again", "Money", "save for a trip"]); assert.equal(p.addIdeas(l), 0, "twice adds nothing");
+  const full = planner(); full.S.areas.forEach((a, i) => { a.name = "Area " + (i + 1); a.steps = a.steps.map((_, k) => "Thing " + i + k); }); assert.equal(full.addIdeas(ideas({ area: "Area 1", ideas: ["one more"] }, { area: "New", ideas: ["x"] })), 0);
+  eq(p.ideasAi(null), []); eq(p.ideasAi({ ideas: "swim" }), []); assert.equal(p.ideasAi({ ideas: Array(30).fill({ area: "A", ideas: Array(30).fill(0).map((_, i) => "n" + i) }) }).length, 8);
+});
+test("the example in the skill file is a plan the planner takes whole", () => {
+  const p = planner(), skill = readFileSync(new URL("../skill/SKILL.md", import.meta.url), "utf8"), o = p.findJson(skill.slice(skill.indexOf("```json"), skill.indexOf("```", skill.indexOf("```json") + 7) + 3));
+  p.addPlans(p.fromAi(o)); p.addFixed(p.fixedAi(o)); p.addIdeas(p.ideasAi(o)); const g = p.mainGoal(); eq([g.title, g.days, g.time, g.min], ["Fill a sketchbook with 50 drawings", [0, 3], "20:15", 25]);
+  eq([p.S.fixed.length, p.S.fixed[0].min], [1, 510]); eq(p.squares().map(q => q.text), ["Fill a sketchbook with 50 drawings", "sleep before eleven", "swim again"]);
 });
 test("a plan turns the vague square into the concrete goal", () => {
   const p = planner(); p.S.areas[0] = { name: "Languages", steps: ["Learn Korean!", "watch films", "", "", "", "", "", ""] }; assert.equal(p.twin(p.fromAi(plan(K))[0]), undefined);
@@ -504,9 +540,9 @@ test("the skill file is a real ZIP file with the same text as SKILL.md", () => {
 });
 test("aiText() gives the AI the grid and what's fixed", () => {
   const p = planner(); p.S.areas[0] = { name: "Health", steps: ["run a half marathon", "sleep earlier", "", "", "", "", "", ""] }; p.S.areas[1].steps[0] = "read more"; p.S.fixed.push(p.newFixed({ title: "Work", days: WD, time: "09:00", min: 480 }));
-  assert.equal(p.aiText("  SKILL \n"), "SKILL\n\n# My situation\n\nToday is 2027-01-06. I am planning 2027.\n\nMy grid:\n- Health: run a half marathon; sleep earlier\n- No name yet: read more\n\nFixed in my week:\n- Work: Mon to Fri, 09:00, 480 minutes\n\nPlease start with step 1 now and ask me your first question.\n");
+  assert.equal(p.aiText("  SKILL \n"), "SKILL\n\n# My situation\n\nToday is 2027-01-06. I am planning 2027.\n\nMy grid:\n- Health: run a half marathon; sleep earlier\n- No name yet: read more\n\nFixed in my week:\n- Work: Mon to Fri, 09:00, 480 minutes\n\nI already have the planner, so please skip step 5. Start with step 1 now and ask me your first question.\n");
   assert.match(planner().aiText("x"), /- still empty[\s\S]*- nothing entered yet/);
-  const g = goalIn(p, { title: "Run a half marathon" }); p.setStatus(g.id, "main"); assert.match(p.aiText("x"), /minutes\n\nMy main goal for the next three months: Run a half marathon\n\nI have already chosen it\. Please skip step 1, start with step 2 for this goal and ask me your first question\.\n$/);
+  const g = goalIn(p, { title: "Run a half marathon" }); p.setStatus(g.id, "main"); assert.match(p.aiText("x"), /minutes\n\nMy main goal for the next three months: Run a half marathon\n\nI have already chosen it, and I already have the planner\. Please skip steps 1 and 5, start with step 2 for this goal and ask me your first question\.\n$/);
   p.setDates(g.id, { start: "2027-01-11", by: "2027-10-17" }); Object.assign(g, { measure: "Finish without walking", days: [1, 5], time: "18:30", if: "I get home", then: "I put on my shoes" }); assert.match(p.aiText("x"), /My main goal: Run a half marathon\n- What I want to be able to do: Finish without walking\n- From 2027-01-11 to 2027-10-17\n- When: [^\n]*18:30[^\n]*\n- If I get home, then I put on my shoes\.\n\nI have/);
 });
 
