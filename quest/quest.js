@@ -1,4 +1,6 @@
-/* The story: who says what, which game starts where, and what you get for it. */
+/* The island as a game: who stands where, what they say, the clock, the friends, and what you find on the way. */
+import { F, INK, TAU, V, any, at, clamp, ease, face, hyp, put, rnd, say, seen, shadow, word } from './art.js';
+import { PLACES } from './map.js';
 
 /* The trophies. "real" is a true line from Christoph's life; everything else in this game is made up. */
 export const CUPS = {
@@ -15,106 +17,144 @@ export const CUPS = {
   phone: { name: 'No Google', real: 'Real life: his phone runs without Google. The guide is on this website.' },
   tools: { name: 'Builder', real: 'Real life: builds free tools, like the Goal Planner and Hybrid Coach.' }
 };
-const HIDDEN = [['run', 6.5, 36.5], ['phone', 27.9, 34.9], ['tools', 38.6, 35.9], ['stage', 54.4, 31.4], ['hsk', 49.8, 13.2], ['top', 34.6, 15.4]];
-/* people along the way: look, x, y, place, empty word, real word */
-const FOLK = [
-  ['granny', 15.4, 30.6, 1, 'synergy!', 'Good morning!', 0], ['cow', 18.4, 34.4, 1, '', '', 0, 'cow'], ['sheep', 26.6, 34.6, 1, '', '', .6, 'sheep'], ['sheep', 24.6, 37.9, 1, '', '', 0, 'sheep'],
-  ['lady', 32.2, 32.6, 2, 'leverage!', 'Coffee?', 1], ['suit', 39.4, 33, 2, 'let’s circle back', 'Yes. Or no.', 1], ['sailor', 36.2, 35.6, 2, 'deep dive', 'Nice day!', .6], ['granny', 41.6, 31.6, 2, 'paradigm!', 'One ticket, please', 0],
-  ['lady', 55, 31.2, 3, 'KPIs!', 'A letter for me!', .6], ['suit', 50, 32.6, 3, 'as per my last mail', 'Thank you.', .8],
-  ['suit', 48.9, 18.4, 4, 'headwinds!', 'What a view!', .5], ['sailor', 41.6, 13.6, 4, 'low-hanging fruit', 'Clouds!', .5],
-  ['boy', 27, 14.8, 5, 'quick win?', 'Go, go, go!', .5], ['granny', 35, 14.9, 5, 'win-win!', 'Red! Red!', 0], ['green3', 34.4, 11.4, 5, 'going forward', 'Good game!', 0], ['green', 33.2, 10.3, 5, 'action item', 'Hello!', 0],
-  ['suit', 20.4, 11.2, 6, 'click here!', 'No, thanks.', .5]
-];
+const NAMES = { farmer: ['Farmer', 1.25], founder: ['Founder', .85], post: ['Postmaster', .7], courier: ['Courier', 1.3], gate: ['Gatekeeper', 1.35], coach: ['Coach', .8], seven: ['Number 7', 1.15], boy: ['Boy', 1.7], granny: ['Granny', 1.4], k: ['The Phish King', .55] };
+/* what happens at the five places. gift: what you can do from then on */
+const STORY = {
+  farm: { who: 'farmer', jar: 'Five mobile egg assets left the platform! We need a retrieval strategy!', plain: 'Catch five chickens.', thanks: 'All five! And listen: I can talk again!', gift: ['A CHICKEN!', 'It sits on your head and takes one hit for you'], cup: 'farm', pic: 'hen0' },
+  town: { who: 'founder', jar: 'We must leverage our go-to-market flywheel to onboard early adopters!', plain: 'Nobody knows us. Fly our flyers to the people.', thanks: 'They know us! They really do!', gift: ['DOUBLE HIT!', 'Your ball jumps on to a second goblin'], cup: 'city', pic: 'founder1' },
+  castle: { who: 'post', jar: 'Kindly align the 600-page end-to-end transformation roadmap!', plain: 'Nobody reads 600 pages. Build one road.', thanks: 'The mail is rolling! My courier shows you how to run.', gift: ['FAST FEET!', 'You run faster'], cup: 'castle', pic: 'courier1' },
+  cloud: { who: 'gate', jar: 'Cloud adoption is blocked by commercial headwinds!', plain: 'A monster shouts “too expensive”. Ask it why.', thanks: 'All these years we only shouted back. You listened!', gift: ['GOOD EARS!', 'You hear where trophies are hidden'], cup: 'cloud', pic: 'p4' },
+  court: { who: 'coach', jar: 'Execute a multi-directional ball deployment!', plain: 'Dodge. Throw. Win.', thanks: 'What a team! Take number 7 with you.', gift: ['TWO BALLS!', 'Number 7 throws with you'], cup: 'arena', pic: 'seven2' }
+};
+const ORDER = Object.keys(STORY), HIDDEN = { run: [7.75, 14.8], hsk: [14.9, 15.3], stage: [26.3, 16.3], phone: [33.5, 19.8], top: [28.5, 23.7], tools: [27.7, 5.5] };
+const MUTTER = { farmer: ['egg assets …', 'retrieval!'], founder: ['flywheel …', 'leverage!'], post: ['page 341 …', 'roadmap!'], courier: ['milestones …'], gate: ['headwinds …'], coach: ['deployment!'], seven: ['touch base …'], granny: ['paradigm …', 'synergy …'], boy: ['optimise!'] }, HELLO = { farmer: 'My chickens!', founder: 'Hello!', post: 'It rolls!', courier: 'A letter!', gate: 'Come in!', coach: 'Good arm!', seven: 'Again!', granny: 'Good morning!', boy: 'Yum!' };
+const DAY = 300, PACE = 1.36;
 
-export function createQuest(g, W, games) {
-  const { land, sound } = g, h = W.hero, Q = { won: {}, at: 0, time: 0, playing: false, level: 1 };
-  const me = (text, o) => g.say('Christoph', text, { pitch: .92, actor: h, ...o });
-  function reset(done = []) {
-    W.people.length = 0; W.items.length = 0; W.party.length = 0; W.bird = false; W.mode = null; W.target = null; W.focus = null; W.free = false; W.fogThin = 1; W.fogHero = true; W.night = 0; W.tint = null; W.hideHero = false; W.quiet = false; W.under = null; h.pose = null; h.mood = null; h.talk = 0; g.bits.length = 0; W.cam.z = 1;
-    land.gone.forEach((_, i) => { land.gone[i] = i === 0 || done.includes(land.places[i].id) ? 9 : 0; }); land.gate.v = done.includes('cloud') ? 1 : 0;
-    for (const [look, x, y, zone, jar, word, roam, kind] of FOLK) W.addPerson({ look, kind, x, y, zone, jar, word, roam: roam || 0, d: 'd' });
-    for (const [id, x, y] of HIDDEN) if (!Q.cups[id]) W.items.push({ id, x, y });
-  }
-  Q.cups = g.keep.json('ck4-cups') || {};
-  const cup = id => { if (!Q.cups[id]) { Q.cups[id] = 1; g.keep.set('ck4-cups', JSON.stringify(Q.cups)); } Q.fresh[id] = 1; g.toast(CUPS[id]); };
-  Q.fresh = {}; g.cups = () => { const n = Object.keys(Q.fresh).length, e = document.getElementById('cups'); e.children[1].textContent = `${n}/12`; e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); };
-  W.onItem = i => { sound.ding(6, 1); cup(i.id); };
-  /* the fog rolls away from a place */
-  const lift = i => { let t = 0; sound.whoosh(1); g.until(dt => { t += dt; land.gone[i] = Math.min(9, t * t * 5 + .1); return land.gone[i] >= 9; }); };
-  const say = (p, text, o = {}) => g.say(p.name, text, { pitch: p.pitch || 1, actor: p, ...o }), jar = (p, a, b) => g.jargon(p.name, a, b, { pitch: p.pitch || 1, actor: p });
-  /* what you learned: one level more, like in every good role play game */
-  async function learned(skill, text) { Q.level++; document.getElementById('lv').textContent = 'Level ' + Q.level; h.mood = 'happy'; h.pose = 'up'; h.arms = [[2.5], [-2.5]]; sound.win(); g.burst(h.x, h.y - 1.2, 18, { v: 4.5, up: 2.5, col: ['#ffd23c', '#ffffff', '#ff8fb8'], kind: 'star', r: .12 }); await g.say('', `Level ${Q.level}! You learned: ${skill}. ${text}`, { cls: 'big' }); h.mood = h.pose = null; }
-  /* walk to somebody, then the next part starts */
-  const goTo = p => { W.free = true; W.back(); W.target = p; return new Promise(ok => { p.then = ok; }); };
-  const hud = on => { document.getElementById('lv').hidden = document.getElementById('cups').hidden = !on; };
-  /* into a game and back again */
-  async function play(make, o = {}) { const game = make(g, W, o); hud(false); await g.change(() => { game.start && game.start(); if (!game.onMap) g.scene = game; }, 'swirl'); const r = await new Promise(ok => { game.onDone = ok; if (game.go) game.go(); }); await g.change(() => { if (game.end) game.end(); g.chips(null); g.banner(''); g.hint(''); g.bits.length = 0; g.scene = W; W.mode = null; if (!o.solo) sound.tune('walk'); }, 'iris'); if (!o.solo) hud(true); return r; }
-  Q.play = play; Q.reset = reset;
+export function createQuest(g, W, H, E, games) {
+  const { sound, pad } = g, Q = { won: {}, fresh: {}, time: 0, clock: 0, playing: false, over: false, run: 0, solo: false, people: [], mode: null, best: 1, cups: g.keep.json('ck4-cups') || {} }, S = { labels: ['Throw', 'Roll'] };
+  const $ = id => document.getElementById(id), P = n => Q.people.find(p => p.n === n), me = (text, o) => g.say('Christoph', text, { pitch: .92, pic: 'talk', who: H, ...o });
+  Q.scene = S; g.quiet = () => !!Q.mode || g.scene !== S || !document.getElementById('banner').hidden; const heads = {}, head = (n, bg) => { const k = n + (bg || ''); if (!heads[k]) { heads[k] = document.createElement('canvas'); face(heads[k], n, 128, bg); } return heads[k]; };
+  /* ---------- people ---------- */
+  const person = (n, x, y, o = {}) => { const p = { n, name: (NAMES[n] || [n])[0], pitch: (NAMES[n] || [0, 1])[1], x, y, f: 1, k: 0, hop: 0, t: rnd(0, 5), talk: 0, z: 0, s: 1, zone: null, ...o }; p.draw = c => { const jump = p.k && p.hop > 0 ? Math.abs(Math.sin(p.t * 7)) * .22 : 0, tk = p.talk ? Math.sin(g.t * 16) * .025 : 0, b = Math.sin(p.t * 2.6) * .014 + tk, go = p.go ? Math.abs(Math.sin(p.t * 12)) * .12 : 0; shadow(c, p.x, p.y, .46 * p.s, .3); put(c, p.pic || (F[n + p.k] ? n + (p.go && n === 'courier' ? 1 : p.k) : n), p.x, p.y - jump - p.z - go, p.f * p.s * (1 - b * .6), p.s * (1 + b), p.go ? Math.sin(p.t * 12) * .06 : 0); }; Q.people.push(p); return p; };
+  /* cows and sheep */
+  const beast = (n, x, y, f = 1) => { const p = person(n, x, y, { f, beast: true, hx: x, hy: y }); p.draw = c => { const go = p.go ? Math.abs(Math.sin(p.t * 7)) * .07 : 0; shadow(c, p.x, p.y, .7, .28); put(c, n, p.x, p.y - go - p.z, p.f * (1 - p.sq * .5), 1 + p.sq + Math.sin(p.t * 2) * .01); }; p.sq = 0; return p; };
+  function herd(p, dt) { p.t += dt; p.sq *= Math.exp(-dt * 7); if (p.z > 0 || p.vz) { p.vz -= 20 * dt; p.z = Math.max(0, p.z + p.vz * dt); if (!p.z) { p.vz = 0; p.sq = -.15; } } p.left = (p.left ?? rnd(1, 4)) - dt; if (p.left < 0) { p.left = rnd(2, 6); p.go = !p.go; const a = rnd(0, TAU), far = hyp(p.x - p.hx, p.y - p.hy) > 2; p.vx = far ? Math.sign(p.hx - p.x) * .8 : Math.cos(a) * .8; p.vy = far ? Math.sign(p.hy - p.y) * .5 : Math.sin(a) * .5; if (Math.abs(p.vx) > .1) p.f = p.vx > 0 ? 1 : -1; } if (p.go && W.move(p, p.vx * dt, p.vy * dt)) p.go = false; }
+  /* ---------- the beginning ---------- */
+  Q.reset = (done = [], o = {}) => {
+    W.reset(done); E.clear(); E.props(); Q.people.length = 0; Q.mode = null; Q.won = {}; for (const k of done) Q.won[k] = 1; g.bits.length = 0; W.focus = null; W.zoom = 1; W.under = null; W.near = H; S.labels = ['Throw', 'Roll'];
+    Object.assign(H, { free: true, hidden: false, pose: null, inv: 0, guard: null, onA: () => { if (!challenge()) return false; king(); return true; }, hold: true, limit: null, talk: 0, crown: null, speed: 1, slow: 1, chain: 0, queue: 0, cool: 0, st: '', targets: allTargets, onHurt: hurt, bump: null, toss: null }); H.stack.length = 0; H.power.jump = 0; H.power.two = 0; bird = 0;
+    for (const k of ORDER) { const p = PLACES[k], q = person(p.who, p.at[0], p.at[1], { zone: k, k: Q.won[k] ? 1 : 0 }); q.f = p.at[0] < p.x ? 1 : -1; } person('courier', 34.4, 9.3, { zone: 'castle', f: -1 }); person('seven', 25.2, 20.5, { zone: 'court', f: -1 }); person('granny', 35.6, 18.4, { zone: 'town', f: -1 }); if (!o.bare) person('boy', 21.9, 17.7, { zone: 'camp', f: -1 });
+    if (!Q.won.tower && !o.bare) person('k', 21, 8.3, { pic: 'ks', s: .92 }); beast('cow', 14.4, 17.4, -1); beast('sheep', 10.6, 23.2); beast('sheep', 5.4, 15.2, -1); if (!o.bare) goblins(); for (const k of done) if (STORY[k]) power(k);
+  };
+  /* who waits where */
+  function goblins() { for (const [k, x, y, zone] of [[1, 15, 17.6, 'farm'], [1, 12.2, 19, 'farm'], [2, 9.8, 21.9, 'farm'], [1, 6.7, 19.6, 'farm'], [1, 27.9, 18.7, 'town'], [2, 32.4, 20.7, 'town'], [1, 36, 19.4, 'town'], [3, 30.4, 22.4, 'town'], [1, 28.4, 12.3, 'castle'], [2, 31.4, 11.6, 'castle'], [1, 35, 10.4, 'castle'], [3, 33.6, 13.4, 'castle'], [1, 13.6, 10.9, 'cloud'], [2, 11.7, 9.4, 'cloud'], [1, 8.6, 11.4, 'cloud'], [1, 18.6, 20.4, 'court'], [2, 25.4, 22.4, 'court'], [1, 22.4, 21.6, 'court'], [1, 21, 12.4, 'tower'], [1, 19, 11.6, 'tower'], [2, 23.2, 10.9, 'tower'], [3, 21, 10.6, 'tower']]) if (!Q.won[zone]) E.add(k, x, y, { zone }); }
+  /* new ones come out of the fog, but never many at once */
+  let late = 5; function wander(dt) { late -= dt; if (late > 0 || Q.mode || g.talk || !H.free || Q.over || W.fog(H.x, H.y) < .8) return; late = rnd(3.5, 6); if (E.list.filter(e => hyp(e.x - H.x, e.y - H.y) < 8).length > 2) return; for (let i = 0; i < 12; i++) { const a = rnd(0, TAU), x = H.x + Math.cos(a) * 7.4, y = H.y + Math.sin(a) * 6; if (W.free(x, y) && W.free(x + .3, y) && W.fog(x, y) > .8) { const e = E.add(Math.random() < .68 ? 1 : 2, x, y); e.see = 9; g.burst(x, y - .8, 7, { v: 1.6, g: -1, r: .24, col: ['#b79bff', '#8f6fe0'], kind: 'puff', life: .5 }); return; } } }
+  /* ---------- what you can do ---------- */
+  let bird = 0; const allTargets = () => { const l = E.targets(); if (Q.mode && Q.mode.targets) l.push(...Q.mode.targets()); for (const p of Q.people) if (p.beast && Math.abs(p.x - H.x) < 9) l.push(p.aim ||= { p, r: .6, top: 1.8, get x() { return p.x; }, get y() { return p.y - .3; }, hit() { p.vz = 5.5; p.z = .01; p.sq = .25; p.left = 0; if (p.n === 'cow') sound.moo(); else sound.baa(); g.pop(p.n === 'cow' ? 'Moo!' : 'Baa!', p.x, p.y - 1.8, { h: .4 }); } }); if (!Q.mode && !Q.busy && !Q.won.tower) { const k = P('k'); if (k) l.push(k.aim ||= { r: .8, top: 3, x: k.x, y: k.y - .3, hit() { k.k = 1; k.hop = .45; sound.nope(); g.pop(any(['Rude!', 'Hey!', 'My crown!']), k.x, k.y - 2.6, { col: '#d9c4ff', h: .5 }); } }); } return l; };
+  function power(k) { if (k === 'farm') { bird = 1; H.crown = hen; } else if (k === 'town') H.power.jump = 1; else if (k === 'castle') H.speed = 1.2; else if (k === 'court') H.power.two = 1; }
+  function hen(c, y, n) { if (!bird || H.stack.length) return; const f = F[n], tall = (f[6] - .02) * (n === 'dive' ? .75 : 1), s = H.left ? -1 : 1; put(c, H.run ? 'hen1' : 'hen0', H.x + (n === 'dive' ? .75 * s : 0), y - tall + .12 + (H.run ? Math.sin(H.step * 2) * .03 : 0), s * .62, .62); }
+  const guard = () => { if (!bird) return false; bird = 0; sound.squawk(2); g.shake(.3); g.freeze(.06); g.pop('Thanks, chicken!', H.x, H.y - 2.4, { col: '#ffe066', h: .42 }); g.burst(H.x, H.y - 1.9, 14, { v: 4, up: 2, g: 3, r: .13, col: '#fff', kind: 'leaf', life: 1 }); E.junk.push({ n: 'hen2', x: H.x, y: H.y, z: 1.9, vx: H.left ? 3 : -3, vy: 0, vz: 7, a: 0, w: 2, t: 0, life: 1.1 }); let t = 0; const run = g.run; g.until(dt => (t += dt) > 13 || run !== g.run).then(() => { if (run === g.run && Q.won.farm) { bird = 1; sound.bok(); g.pop('Bok!', H.x, H.y - 2.4, { h: .4 }); } }); return true; };
+  function hurt() { if (Q.playing && !Q.over && !Q.mode) { Q.clock += 4; g.pop('−4 seconds', H.x, H.y - 2.2, { col: '#ff8a7a', h: .44 }); } if (Q.mode && Q.mode.onHurt) Q.mode.onHurt(); }
+  E.onHit = e => { if (Q.playing && !Q.mode) { Q.clock = Math.max(0, Q.clock - 1); } Q.best = Math.max(Q.best, H.chain); if (Q.mode && Q.mode.onHit) Q.mode.onHit(e); };
+  E.onPick = () => { if (Q.playing && !Q.over) { Q.clock = Math.max(0, Q.clock - 5); g.pop('+5 seconds', H.x, H.y - 2.2, { col: '#ffe066', h: .44 }); chip(true); } };
+  /* number 7 throws along: a second ball that looks for its own goblin */
+  const two = { on: 0, x: 0, y: 0, z: .8, vx: 0, vy: 0, t: 0, a: 0 }; const throwIt = H.throwIt; H.throwIt = () => { const n = H.ball.st; throwIt(); if (H.power.two && !two.on && n === 'hand' && H.st === 'wind') { const t = H.aim(), l = H.targets().filter(q => q.foe && !q.off && q !== t && hyp(q.x - H.x, q.y - H.y) < 6.5).sort((a, b) => hyp(a.x - H.x, a.y - H.y) - hyp(b.x - H.x, b.y - H.y))[0] || (t && t.foe ? t : null); if (l) Object.assign(two, { on: 1, x: H.x, y: H.y, goal: l, t: 0, back: false, late: .16 }); } };
+  function second(dt) { if (!two.on) return; if (two.late > 0) { two.late -= dt; two.x = H.x; two.y = H.y; if (two.late <= 0) sound.fling(.6); return; } two.t += dt; two.a += dt * 14; const q = two.back ? H : two.goal, d = hyp(q.x - two.x, q.y - two.y) || 1, v = 15 * dt; if (!two.back && (two.goal.off || two.t > 1)) two.back = true; two.x += (q.x - two.x) / d * Math.min(v, d); two.y += (q.y - two.y) / d * Math.min(v, d); if (d < .5) { if (two.back) two.on = 0; else { two.goal.hit({ hot: 0 }, (two.goal.x - H.x) / (hyp(two.goal.x - H.x, two.goal.y - H.y) || 1), (two.goal.y - H.y) / (hyp(two.goal.x - H.x, two.goal.y - H.y) || 1)); two.back = true; } } }
 
-  /* ---------- from the first letter to the camp fire ---------- */
-  const findKing = () => W.people.find(p => p.kind === 'king') || W.addPerson({ kind: 'king', x: 15.6, y: 12.6, size: .82, name: 'The Phish King', pitch: .55, zone: 6 });
-  const STEPS = {
-    async intro() {
-      /* the king sends a letter to everybody */
-      const king = findKing(); W.fogThin = 0; W.fogHero = false; W.quiet = true; W.cam.x = 14.2; W.cam.y = 5.6; W.focus = { x: 14.2, y: 5.6, z: 1 }; W.put(7.6, 34.6, 'r'); W.cam.x = 14.2; W.cam.y = 5.6; sound.tune('king', .8); await g.wait(.5); await W.look(15.2, 12.7, 1.5); king.mood = 'cast';
-      await say(king, 'DEAR VALUED HUMANS! From today, everybody speaks JARGON.'); king.mood = 'smug';
-      await say(king, 'Nobody understands. So everybody clicks! Kind regards, the PHISH KING (definitely real).');
-      /* the fog comes, and the camera flies over the land to the camp */
-      sound.omen(); let t = 0; g.until(dt => { t += dt / 1.2; W.fogThin = Math.min(1, t); return t >= 1; }); await g.wait(.9); W.fogHero = true; W.quiet = false; await W.look(9.4, 33.9, 1.6);
-      sound.tune('camp'); const boy = W.addPerson({ look: 'boy', x: 15, y: 33.9, d: 'l', name: 'Boy', pitch: 1.7, zone: 0 }); W.focus = null; boy.mood = 'wow'; W.auto = true; await W.go(boy, 10.9, 34.7, 7); W.auto = false; h.d = 'r'; sound.tune('walk');
-      await jar(boy, 'Help! Mum says I must OPTIMISE my morning intake!', 'Eat your breakfast.'); h.mood = 'happy';
-      await say(boy, 'You can say it in plain words? Please help the others!'); h.mood = null; boy.mood = 'happy'; await me('How hard can it be?'); boy.mood = null; boy.roam = .5; boy.word = 'Yum!'; hud(true); g.hint(`${g.padKey}<span>Walk</span>`); const x = h.x; g.until(() => { if (Math.abs(h.x - x) > 1.4 || g.talk) { g.hint(''); return true; } return false; });
-    },
-    async farm() {
-      const farmer = W.addPerson({ look: 'farmer', x: 20.4, y: 32.2, d: 'd', name: 'Farmer', pitch: 1.25, zone: 1, word: 'My chickens!' }); await goTo(farmer); W.face(farmer, h); farmer.mood = 'sad';
-      await jar(farmer, 'Five mobile egg assets left the platform! We need a retrieval strategy!', 'Catch five chickens.');
-      await play(games.duel, { kind: 'chicken' }); await play(games.chickens, {}); farmer.mood = 'happy'; W.face(farmer, h); lift(1); W.bird = true;
-      await say(farmer, 'All five! Thank you! And listen: I can talk again!'); await learned('JUST START', 'The chicken comes with you. It just does.'); cup('farm');
-    },
-    async city() {
-      const founder = W.addPerson({ look: 'founder', x: 35.4, y: 31.2, d: 'd', name: 'Founder', pitch: .85, zone: 2 }); await goTo(founder); W.face(founder, h); founder.mood = 'sad';
-      await jar(founder, 'We must leverage our go-to-market flywheel to onboard early adopters!', 'Nobody knows us. Fly our flyers to the people.');
-      await play(games.plane, {}); founder.mood = 'happy'; lift(2); await say(founder, 'They know us! They really do! I’m coming with you.'); await join(founder); await learned('SPREAD THE WORD', 'The founder joins you.'); cup('city');
-    },
-    async castle() {
-      const post = W.addPerson({ look: 'post', x: 50.4, y: 28.6, d: 'd', name: 'Postmaster', pitch: .7, zone: 3, word: 'It rolls!' }), courier = W.addPerson({ look: 'courier', x: 51.8, y: 29, d: 'd', zone: 3, jar: 'milestones …', word: 'Hi!' }); await goTo(post); W.face(post, h); post.mood = 'sad';
-      await jar(post, 'Kindly align the 600-page end-to-end transformation roadmap!', 'Nobody reads 600 pages. Build one road.');
-      await play(games.road, {}); post.mood = 'happy'; lift(3); await say(post, 'The mail is rolling! Take my best courier with you.'); await join(courier); await learned('SHOW THE WAY', 'The courier joins you.'); cup('castle');
-    },
-    async cloud() {
-      const guard = W.addPerson({ look: 'lady', x: 47.3, y: 15.6, d: 'l', name: 'Gatekeeper', pitch: 1.35, zone: 4, word: 'Come in!' }), tag = W.addPerson({ kind: 'pricey', x: 45.35, y: 14.95, size: .62, mood: 'angry', zone: 4, near: 2.1, high: 2.7 }); await goTo(tag); guard.mood = 'sad'; W.face(guard, h);
-      await jar(guard, 'Cloud adoption is blocked by commercial headwinds!', 'A monster shouts “too expensive”. Ask it why.');
-      await play(games.duel, { kind: 'pricey' }); tag.mood = 'calm'; tag.size = .27; lift(4); land.gate.v = 1; guard.mood = 'happy'; sound.bell(); await say(guard, 'All these years we only shouted back. You listened!'); await join(tag); await learned('LISTEN', 'The little monster joins you.'); cup('cloud');
-    },
-    async arena() {
-      const coach = W.addPerson({ look: 'coach', x: 31, y: 13.1, d: 'd', name: 'Coach', pitch: .8, zone: 5, word: 'What a team!' }), seven = W.addPerson({ look: 'seven', x: 29.4, y: 11.6, d: 'r', name: 'Number 7', pitch: 1.15, zone: 5, jar: 'touch base!', word: 'Again!' }); await goTo(coach); W.face(coach, h);
-      await jar(coach, 'Execute a multi-directional ball deployment!', 'Dodge. Throw. Win.');
-      await play(games.dodge, {}); coach.mood = 'happy'; lift(5); await say(coach, 'What a team! Take number 7 with you, you will need every arm.'); await join(seven); await learned('TEAM UP', 'Number 7 joins you.'); cup('arena');
-    },
-    async tower() {
-      const king = findKing(); king.mood = 'smug'; king.near = 2.3; king.high = 3.9; await goTo(king); sound.tune('king', .8); W.face(h, king);
-      await say(king, 'DEAR CUSTOMER! You have won a free crown! Just CLICK HERE!'); await me('No, thank you. Everybody ready?');
-      await play(games.duel, { kind: 'king', party: true }); king.mood = 'ouch'; king.size = .4; king.high = 2; land.gone.forEach((_, i) => { if (i) lift(i); }); await say(king, 'I only wanted some mail … Nobody ever writes to me.', { pitch: 1.6 }); king.mood = 'calm'; await g.say('Courier', 'I’ll write to you. A real letter.', { pitch: 1.3, actor: W.party.find(p => p.look === 'courier') }); await learned('LOOK TWICE', 'And the whole land can talk again.'); cup('tower');
-    },
-    async fire() { Q.playing = false; await g.wait(1); await g.until(() => !g.toastBusy()); hud(false); await g.change(() => fireside(), 'iris'); await ending(); if (Q.onEnd) Q.onEnd(); }
+  /* ---------- trophies ---------- */
+  const count = () => Object.keys(Q.fresh).length; Q.count = count;
+  const cup = id => { if (Q.fresh[id]) return; if (!Q.cups[id]) { Q.cups[id] = 1; g.keep.set('ck4-cups', JSON.stringify(Q.cups)); } Q.fresh[id] = 1; if (Q.playing || Q.after) g.toast(CUPS[id]); chip(); }; Q.cup = cup;
+  g.cups = () => { const e = $('cups'); e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); };
+  /* hidden ones: hit it, or run there */
+  let puck = 0, puckTo = 0, strikes = 0, lit = 0; E.onThing = (t, b) => {
+    if (t.n === 'gong') { sound.gong(); g.shake(.4); for (let i = 0; i < 3; i++) setTimeout(() => g.ring(t.x, t.y - 2.1, 1.6 + i, { col: '#ffd23c', life: .6 }), i * 90); if (!Q.fresh.hsk && (Q.playing || Q.after)) { g.pop('Nǐ hǎo!', t.x, t.y - 3.2, { col: '#ffe066', h: .8, life: 1.6 }); cup('hsk'); } }
+    else if (t.n === 'phone') { t.w = 1.3; sound.ding(8, 1); g.burst(t.x, t.y - 1.6, 14, { v: 4, up: 1, r: .12, col: ['#8fe0a0', '#fff'], kind: 'star' }); if (!Q.fresh.phone && (Q.playing || Q.after)) { g.pop('Privacy!', t.x, t.y - 3.2, { col: '#9ff0b0', h: .7, life: 1.5 }); cup('phone'); } }
+    else if (t.n === 'striker') { strikes++; const p = b && b.hot > 1 ? 99 : Math.min(99, 61 + strikes * 13 + (Math.random() * 6 | 0)); puckTo = puck > 0 ? Math.max(puckTo, p) : p; puck ||= .01; sound.stampdown(); g.shake(.35); }
+    else if (t.n === 'coop') sound.squawk(1); else if (t.n === 'stand') { sound.cheer(.8); g.burst(t.x, t.y - 2.6, 16, { v: 3.5, up: 3, r: .1, col: ['#ffd23c', '#ff8fa8', '#8fe0d0'], kind: 'petal', life: 1.3 }); } else if (t.n === 'finish') { sound.cheer(.4); }
+    if (Q.mode && Q.mode.onThing) Q.mode.onThing(t, b);
   };
-  Q.ORDER = Object.keys(STEPS);
-  /* start at the beginning, or in the middle (from) with everything that would have happened before */
-  Q.start = async from => {
-    const run = g.newRun(); Q.fresh = {}; Q.level = 1; Q.time = 0; Q.playing = true; const n = Math.max(0, Q.ORDER.indexOf(from)); reset(Q.ORDER.slice(1, n)); g.scene = W; hud(false);
-    if (n) { const p = [null, 'founder', 'courier', 'pricey', 'seven']; W.bird = n > 1; for (let i = 1; i < n - 1 && i < 5; i++) W.party.push(p[i] === 'pricey' ? { kind: 'pricey', size: .27, mood: 'calm' } : { look: p[i] }); Q.level = Math.max(1, n); const a = [[8.7, 35], [8.7, 35], [22, 33], [36, 32.6], [49, 29.6], [45.4, 16.6], [30, 14.4], [18, 13]][n]; W.put(a[0], a[1], 'r'); hud(true); sound.tune('walk'); }
-    document.getElementById('lv').textContent = 'Level ' + Q.level; document.getElementById('cups').children[1].textContent = '0/12';
-    for (const k of Q.ORDER.slice(n)) { await STEPS[k](); if (run !== g.run) return; }
-  };
-  async function join(p) { const i = W.people.indexOf(p); if (i >= 0) W.people.splice(i, 1); p.roam = 0; p.solo = true; W.party.push(p); p.mood = p.kind ? 'calm' : null; const q = W.trail[Math.min(W.trail.length - 1, Math.round(W.party.length * 14.5))]; sound.horn(); W.auto = true; await W.go(p, q.x, q.y, 5); W.auto = false; p.solo = false; }
-  /* everybody sits around the fire in the evening */
-  function fireside() {
-    W.free = false; W.target = null; W.people.length = 0; W.items.length = 0; W.quiet = true; W.fogThin = 0; W.night = .62; W.tint = '#7f78cf'; W.glow = c => { const r = 3.4 + Math.sin(g.t * 9) * .08, q = c.createRadialGradient(9.1, 33.7, .2, 9.1, 33.7, r); q.addColorStop(0, 'rgba(255,190,90,.62)'); q.addColorStop(.5, 'rgba(255,140,60,.25)'); q.addColorStop(1, 'rgba(255,120,60,0)'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = q; c.fillRect(4, 29, 10, 10); c.restore(); };
-    const spots = [[10.9, 34.5, 'l'], [11.1, 33.4, 'l'], [7.2, 33.5, 'r'], [7.4, 34.7, 'r'], [10.2, 32.7, 'd']]; W.party.forEach((p, i) => { p.solo = true; p.on = false; p.step = 0; [p.x, p.y, p.d] = spots[i] || spots[4]; p.mood = p.kind ? 'calm' : 'happy'; }); W.addPerson({ look: 'boy', x: 8.1, y: 32.9, d: 'd', name: 'Boy', pitch: 1.7, zone: 0 }); W.put(9.1, 32.75, 'd'); W.focus = { x: 9.1, y: 33.4, z: 1.12 }; W.cam.x = 9.1; W.cam.y = 33.4; W.cam.z = 1.12; sound.tune('camp');
+  function secrets(dt) {
+    const near = (k, r) => { const [x, y] = HIDDEN[k]; return hyp(H.x - x, (H.y - y) * 1.2) < r; }; if (Q.mode || !(Q.playing || Q.after)) return;
+    if (!Q.fresh.run && near('run', 1.1)) { sound.cheer(1); g.pop('42 km!', H.x, H.y - 2.5, { col: '#ffe066', h: .8, life: 1.5 }); g.burst(7.75, 12.6, 34, { v: 5, up: 1, g: 4, r: .12, col: ['#ffd23c', '#ff8fa8', '#8fe0d0', '#fff'], kind: 'petal', life: 1.6 }); W.thing('finish').w = 1; cup('run'); }
+    if (!Q.fresh.stage && near('stage', 1.25)) { lit = 1; sound.cheer(1); g.pop('Applause!', 26.3, 13.4, { col: '#ffe066', h: .8, life: 1.5 }); g.burst(26.3, 12.6, 30, { v: 5, up: 1, g: 4, r: .12, col: ['#ffd23c', '#ff8fa8', '#fff'], kind: 'petal', life: 1.6 }); cup('stage'); }
+    if (!Q.fresh.tools && near('tools', 1.35)) { sound.ding(9, 1); g.pop('Beep!', 27.7, 3, { col: '#9ff0b0', h: .7, life: 1.5 }); g.burst(27.7, 4, 16, { v: 4, up: 2, r: .11, col: ['#8fe0a0', '#ffd23c'], kind: 'star' }); W.thing('bench').w = 1; cup('tools'); }
+    if (lit) W.lights.push({ x: 26.3, y: 14.6, r: 3.6, a: 1, white: true });
+    if (puck > 0) { puck += dt * 1.25; if (puck >= 1) { puck = 0; const s = W.thing('striker'); g.pop(puckTo + '%', s.x, s.y - 3.3, { col: puckTo > 98 ? '#ffe066' : '#fff', h: .9, life: 1.5 }); if (puckTo > 98) { sound.bell(); sound.cheer(1); g.burst(s.x, s.y - 3, 26, { v: 5, up: 1, r: .12, col: ['#ffd23c', '#fff'], kind: 'star' }); cup('top'); } else { sound.nope(); g.pop('Harder!', s.x, s.y - 2, { h: .5, life: 1.2 }); } } }
   }
-  async function ending() { const boy = W.people[0]; await g.wait(.9); await say(boy, 'So … what do you actually do?'); await me('I take complicated things and make them simple.'); boy.mood = 'happy'; await say(boy, 'That’s all?'); h.mood = 'happy'; await me('How hard can it be?'); sound.bok(); await g.say('Chicken', 'Bok.', { pitch: 1.9 }); }
+
+  /* ---------- the clock ---------- */
+  let clockEl = null, shown = ''; function chip(up) { const s = Math.min(DAY, Q.clock), m = 55 + Math.floor(s / 60), txt = s >= DAY ? '9:00' : `8:${String(m).padStart(2, '0')}`, e = $('clock'), late = s > DAY - 45; clockEl ||= $('hands'); $('cups').lastElementChild.textContent = `${count()}/12`; if (shown !== txt) { shown = txt; e.lastElementChild.textContent = txt; if (Q.playing && s > 1) { up = true; sound.tock(m % 5); } } e.classList.toggle('late', late); if (up) { e.classList.remove('up'); void e.offsetWidth; e.classList.add('up'); } clockEl.setAttribute('transform', `rotate(${(s % 60) * 6} 12 13.4)`); }
+  Q.chip = chip; const hud = on => { for (const id of ['clock', 'cups', 'pals']) $(id).hidden = !on; if (Q.after) $('clock').hidden = true; if (on) { chip(); pals(); } }; Q.hud = hud;
+  function pals() { const e = $('pals'); const l = ORDER.filter(k => Q.won[k]); if (e.dataset.s === l.join()) return; e.dataset.s = l.join(); e.innerHTML = ''; for (const k of l) { const c = document.createElement('canvas'); face(c, STORY[k].pic, 96, '#ffe9b8'); e.append(c); } }
+  Q.tick = dt => time(dt); function time(dt) { if (!Q.playing) return; Q.time += dt; if (g.talk || Q.over || g.covered() || Q.still) return; Q.clock += dt * PACE; if (Q.clock >= DAY && !Q.mode) { Q.clock = DAY; Q.over = true; nine(); } chip(); }
+  async function nine() { const run = g.run; for (let i = 0; i < 3; i++) setTimeout(() => run === g.run && sound.gong(), i * 420); g.shake(.7); E.flee(H.x, H.y, 99); g.banner('9 O’CLOCK!', 'The King is sending his letter. Stop him!', 'red'); sound.tune('king', .9); await g.wait(2.2); if (run === g.run) g.banner(''); }
+
+  /* ---------- into a game and back ---------- */
+  const play = async (k, o = {}) => { const make = games[k], run = g.run, m = make(g, W, H, E, Q, o); E.shots.length = E.rings.length = 0; m.id = k; if (m.map) { Q.mode = m; H.free = true; H.limit = m.yard || null; if (m.start) m.start(); } else await g.change(() => { hud(false); if (m.start) m.start(); g.scene = m; }, { x: .5, y: .5 }); const r = await new Promise(ok => { m.onDone = ok; if (m.go) m.go(); }); if (run !== g.run) return r; if (m.map) { if (m.end) m.end(); Q.mode = null; H.limit = null; } else await g.change(() => { if (m.end) m.end(); g.scene = S; g.bits.length = 0; if (!o.solo) hud(true); }, {}); g.chips(null); g.hint(''); H.inv = 1; if (!o.solo) sound.tune('walk'); return r; }; Q.play = play;
+  const speak = (p, text, o = {}) => g.say(p.name, text, { pitch: p.pitch, who: p, pic: p.n === 'k' ? 'ks' : p.n + (p.k || ''), ...o }); Q.speak = speak; Q.me = me; Q.P = P; Q.person = person;
+  /* one of the five places */
+  async function visit(k) {
+    const s = STORY[k], p = P(s.who), run = g.run; Q.busy = true; g.hint(''); H.free = false; H.hold = true; E.calmDown = 9; E.flee(PLACES[k].x, PLACES[k].y, PLACES[k].r * .8); H.face(p); p.f = H.x > p.x ? 1 : -1; if (s.who === 'post' || s.who === 'founder') p.f = 1; W.look((H.x + p.x) / 2, p.y - .6, .4, 1.12);
+    await g.jargon(p.name, s.jar, s.plain, { pitch: p.pitch, who: p, pic: s.who + 0 }); if (run !== g.run) return; W.focus = null; await play(k); if (run !== g.run) return;
+    /* the colour comes back */
+    H.free = false; p.k = 1; p.hop = 9; Q.won[k] = 1; for (const q of Q.people) if (q.zone === k) { q.k = F[q.n + 1] && q.n !== 'courier' && q.n !== 'seven' ? 1 : 0; q.hop = 9; } H.face(p); H.pose = 'cheer'; W.wake(k); E.flee(PLACES[k].x, PLACES[k].y, PLACES[k].r + 1); sound.win(); g.shake(.3); W.look(PLACES[k].x * .5 + H.x * .5, PLACES[k].y * .5 + H.y * .5, .8, .8); await g.wait(1.5); H.pose = null; W.focus = null; await speak(p, s.thanks, { pic: s.who + 1 }); if (run !== g.run) return;
+    power(k); H.guard = guard; H.free = true; Q.busy = false; E.calmDown = 1.2; hud(true); g.banner(s.gift[0], s.gift[1], 'gold'); sound.horn(); g.burst(H.x, H.y - 1.6, 20, { v: 4.6, up: 2, col: ['#ffd23c', '#fff', '#ff8fb8'], kind: 'star', r: .12 }); g.wait(1.9).then(() => { if (run === g.run && !Q.over) g.banner(''); }); cup(s.cup); if (ORDER.every(q => Q.won[q]) && !Q.over) { await g.wait(2.2); if (run === g.run && !Q.over) { g.banner('ALL AWAKE!', 'Now to the King, before 9 o’clock'); await g.wait(2.2); if (run === g.run) g.banner(''); } }
+    else if (friends() === 3 && !Q.over) { await g.wait(2.2); if (run === g.run && !Q.busy && !Q.over) { g.hint('<span>Fight the King now, or wake the others first?</span>'); await g.wait(5); if (run === g.run && !Q.busy) g.hint(''); } }
+  }
+  /* ---------- the king ---------- */
+  async function king() {
+    const run = g.run; Q.busy = true; g.hint(''); H.free = false; E.flee(21, 8, 40); let k = P('k'); if (!k) k = person('k', 21, 8.3, { s: .92 }); k.pic = 'ks'; sound.tune('king', .8); W.look(21, 9.2, .8, 1); H.face(k); await g.wait(.7);
+    await speak(k, 'DEAR CUSTOMER! You have won a free crown! Just CLICK HERE!', { pic: 'ks' }); if (run !== g.run) return; await me('No, thank you.', { pic: 'arms' }); if (run !== g.run) return; W.focus = null; Q.still = true; await play('king', { k }); if (run !== g.run) return;
+    H.free = false; k.pic = 'kd'; W.look(21, 9, .7, 1.1); g.banner(''); await g.wait(.6); await speak(k, 'I only wanted some mail … Nobody ever writes to me.', { pitch: 1.5, pic: 'kd' }); if (run !== g.run) return;
+    const c = P('courier'); if (Q.won.castle) await g.say('Courier', 'I’ll write to you. A real letter.', { pitch: 1.3, pic: 'courier0', who: c }); else await me('I’ll write to you. A real letter.', { pic: 'talk' }); if (run !== g.run) return;
+    W.wake('tower'); for (const q of Q.people) { q.k = F[q.n + 1] && q.n !== 'courier' && q.n !== 'seven' ? 1 : 0; q.hop = 9; } Q.won.tower = 1; H.pose = 'cheer'; sound.win(); W.look(21, 12, 2.4, .5); await g.wait(3.4); H.pose = null; /* only this one now, the others are in the cupboard at the end */ g.noToast(); cup('tower'); await g.wait(1.4); await g.until(() => !g.toastBusy()); Q.playing = false; await g.change(fireside, {}); if (run !== g.run) return; await ending(); if (run === g.run && Q.onEnd) Q.onEnd();
+  }
+  const atKing = () => hyp(H.x - 21, (H.y - 8.6) * 1.1) < 2.1; Q.king = king;
+  /* he only takes you seriously with three friends, or at 9 o'clock. And with goblins around you, A still throws the ball */
+  const friends = () => ORDER.filter(k => Q.won[k]).length, ready = () => Q.over || friends() > 2, challenge = () => !Q.mode && !Q.busy && Q.playing && !Q.won.tower && ready() && atKing() && !E.list.some(e => !e.off && hyp(e.x - H.x, e.y - H.y) < 4);
+  /* everybody sits around the fire */
+  function fireside() { E.clear(); hud(false); H.put(19.5, 18.35, 'd'); H.pose = 'sit'; H.hold = false; H.free = false; H.crown = null; Q.people.length = 0; const l = [['boy', 21.55, 18.4, -1, 0], ['farmer', 18.1, 18.2, 1, 1], ['founder', 23.65, 17.3, -1, 1], ['courier', 22.6, 16.45, -1, 0], ['post', 18.45, 19.75, 1, 1], ['gate', 22.5, 19.7, -1, 1], ['seven', 21.55, 15.95, -1, 0], ['coach', 20.2, 15.75, 1, 1]]; for (const [n, x, y, f, k] of l) person(n, x, y, { f, k, hop: 0 }); person('k', 24.75, 19.35, { pic: 'ks', f: -1, s: .62 }); W.bright = 0; for (const k in PLACES) W.awake[k] = k === 'camp' ? 1 : .001; W.focus = { x: 20.9, y: 17.7, z: 1.02 }; W.jump(20.9, 17.7, 1.02); W.fire = true; sound.tune('camp'); }
+  async function ending() { const boy = P('boy'); await g.wait(.9); await speak(boy, 'So … what do you actually do?', { pic: 'boy0' }); await me('I take complicated things and make them simple.', { pic: 'talk' }); boy.k = 1; await speak(boy, 'That’s all?', { pic: 'boy1' }); await me('How hard can it be?', { pic: 'arms' }); sound.bok(); await g.say('Chicken', 'Bok.', { pitch: 1.9, pic: 'hen0' }); }
   Q.fireside = fireside;
-  Q.tick = dt => { if (Q.playing) Q.time += dt; };
-  /* straight to a place, for direct links and for tests */
+  /* ---------- the start: the king sends his letter ---------- */
+  Q.start = async (o = {}) => {
+    const run = g.newRun(); Q.fresh = {}; Q.time = 0; Q.clock = 0; Q.over = false; Q.still = false; Q.busy = true; Q.playing = true; Q.after = false; Q.solo = false; Q.best = 1; lit = 0; puck = 0; strikes = 0; Q.reset(o.done || []); g.scene = S; hud(false); H.guard = guard;
+    if (o.done) { H.put(...(o.at || [19.6, 18.6]), 'd'); W.jump(H.x, H.y); Q.busy = false; hud(true); sound.tune('walk'); return; }
+    const k = P('k'); H.put(19.5, 18.7, 'r'); H.free = false; E.calmDown = 60; W.jump(21, 8.2, 1.25); W.focus = { x: 21, y: 8.2, z: 1.25 }; sound.tune('king', .8); W.look(21, 7.4, 3.4, 1); await g.wait(.5); if (run !== g.run) return;
+    k.pic = 'ka'; g.shake(.4); await speak(k, 'DEAR HUMANS! From today, everybody speaks JARGON. And at 9 o’clock my letter goes to ALL of you!', { pic: 'ka' }); if (run !== g.run) return; k.pic = 'ks'; sound.omen(); const boy = P('boy'); boy.x = 25.4; boy.y = 18.6; await W.look(20.6, 17.6, 1.5, 1); W.focus = null; if (run !== g.run) return; sound.tune('walk');
+    boy.go = true; await g.until(dt => { boy.t += dt; boy.x -= dt * 7; return boy.x < 20.9; }); boy.go = false; boy.f = -1; H.face(boy); if (run !== g.run) return;
+    await g.jargon('Boy', 'Help! Mum says I must OPTIMISE my morning intake!', 'Eat your breakfast.', { pitch: 1.7, who: boy, pic: 'boy0' }); if (run !== g.run) return; boy.k = 1; boy.hop = 3; await speak(boy, 'You can say it in plain words! Wake the others up, before 9 o’clock!', { pic: 'boy1' }); if (run !== g.run) return; H.pose = 'arms'; await me('How hard can it be?', { pic: 'arms' }); if (run !== g.run) return; H.pose = null; boy.k = 0;
+    H.free = true; Q.busy = false; E.calmDown = 1.5; hud(true); lessons(run); const e = E.add(1, 25.6, 17.9); e.see = 12; e.t = 0;
+  };
+  /* the first steps: one line at a time, and only as long as nobody does it */
+  async function lessons(run) { const x = H.x, y = H.y; H.thrown = 0; const n = E.hits; g.hint(`${g.padKey}<span>Run</span>`); await g.until(() => hyp(H.x - x, H.y - y) > 1.6 || H.thrown); if (run !== g.run) return; g.hint(`${g.keyA}<span>Throw the ball</span>`); await g.until(() => E.hits > n || Q.busy); if (run !== g.run) return; g.hint(''); await g.wait(.5); if (!Q.busy) g.hint(`${g.keyB}<span>Roll: nothing can hit you</span>`); let t = 0; await g.until(dt => (t += dt) > 5 || H.st === 'dash' || Q.busy); if (run !== g.run) return; g.hint(''); if (!Q.busy) { g.hint('<span>Follow the faces. Any order you like</span>'); t = 0; await g.until(dt => (t += dt) > 4 || Q.busy); if (run === g.run && !Q.mode) g.hint(''); } }
+  /* after the end: walk around as long as you like */
+  Q.roam = () => { g.newRun(); Q.playing = false; Q.after = true; Q.over = true; Q.busy = false; const f = { ...Q.fresh }; Q.reset([...ORDER, 'tower']); Q.fresh = f; for (const q of Q.people) if (F[q.n + 1] && q.n !== 'courier' && q.n !== 'seven') q.k = 1; W.fire = false; g.scene = S; H.guard = guard; H.put(19.6, 18.8, 'd'); W.jump(H.x, H.y); hud(true); sound.tune('walk'); };
+
+  /* ---------- the scene ---------- */
+  S.update = dt => { H.update(dt); second(dt); E.update(dt); for (const p of Q.people) if (p.beast) herd(p, dt); else { p.t += dt; p.hop = Math.max(0, p.hop - dt); } if (Q.mode) Q.mode.update(dt); secrets(dt); wander(dt); W.update(dt); time(dt);
+    /* you come close: they start to talk */
+    if (!Q.busy && !Q.mode && H.free && !g.talk && Q.playing) { if (!Q.over) for (const k of ORDER) { if (Q.won[k]) continue; const p = P(STORY[k].who); if (hyp(H.x - p.x, (H.y - p.y) * 1.2) < 1.25) { visit(k); break; } } const all = Q.over || ORDER.every(k => Q.won[k]); if (!Q.busy && atKing() && all) king(); }
+    /* while a game is played, its place is half awake already */
+    if (Q.mode && PLACES[Q.mode.id] && !Q.won[Q.mode.id]) { const p = PLACES[Q.mode.id], k = Q.mode.dawn = Math.min(1, (Q.mode.dawn || 0) + dt * .9); W.lights.push({ x: p.x, y: p.y, r: 11.5, a: .44 * k, day: true, sat: 10.5 * k }); }
+    /* on a wide screen the camera looks up a little when you stand before the King */ W.lift = Q.playing && !Q.mode && !Q.busy && !Q.won.tower && hyp(H.x - 21, H.y - 8.3) < 4.6 ? clamp(1.9 - (V.h - 10.2) * .5, 0, 1.9) : 0; if (!W.focus) W.zoom = Q.mode && Q.mode.zoom || 1; if (!Q.noAim) W.aim(dt, Q.mode && Q.mode.camera ? Q.mode.camera() : H); if (!H.hidden) W.lights.push({ x: H.x, y: H.y - .8, r: 3.8, a: .55, white: true }, { x: H.x, y: H.y - .8, r: 2, a: .5, sat: 1.7 }); for (const e of E.list) if (seen(e.x, e.y, 2)) W.lights.push({ x: e.x, y: e.y - .9, r: 1.8, a: .6, white: true, sat: 1.3 });
+  };
+  const heroActor = { get y() { return H.y; }, get x() { return H.x; }, draw: c => H.draw(c) };
+  S.draw = (c, dt) => {
+    const l = [heroActor, ...Q.people.filter(p => !p.hidden && seen(p.x, p.y, 4)), ...E.actors()]; if (Q.mode && Q.mode.actors) l.push(...Q.mode.actors()); W.draw(c, H, l); H.drawBall(c); if (two.on && !(two.late > 0)) { shadow(c, two.x, two.y, .22, .26); put(c, 'ball', two.x, two.y - .8, 1.05, 1.05, two.a); } E.above(c); if (Q.mode && Q.mode.above) Q.mode.above(c, dt); if (puck > 0) { const s = W.thing('striker'), k = Math.sin(Math.min(1, puck * 1.35) * Math.PI / 2) * puckTo / 100; at(c, s.x - .12, s.y - .55 - k * 2.1); c.fillStyle = '#ffd23c'; c.strokeStyle = INK; c.lineWidth = .06; c.beginPath(); c.arc(0, 0, .15, 0, TAU); c.fill(); c.stroke(); }
+    W.lightUp(c, dt, W.fire ? .82 : 1); g.drawBits(c, dt); if (Q.mode && Q.mode.top) Q.mode.top(c, dt); bubbles(c); g.drawPops(c, dt); badges(c);
+  };
+  /* what people mutter, and what they say when they can talk again */
+  function bubbles(c) { if (Q.mode || g.talk || !Q.playing && !Q.after) return; if (Q.playing && !Q.busy && !Q.over && !Q.won.tower) { const k = P('k'), n = 3 - friends(); if (k) k.pic = 'ks'; if (k && challenge()) say(c, word('A: Fight the King now', { box: '#e4322f', col: '#fff', k: 'ask' }), k.x, k.y - 3.9 - Math.abs(Math.sin(g.t * 5)) * .12, .46); else if (k && n > 0 && hyp(H.x - k.x, H.y - k.y) < 4.4) { k.pic = Math.sin(g.t * 9) > 0 ? 'ks' : 'ka'; say(c, word(`HA! Come back with ${n}${n < 3 ? ' more' : ''} friend${n > 1 ? 's' : ''}!`, { box: '#fff3d0', col: '#5a2f9e', k: 'later' }), clamp(k.x, V.x - V.w / 2 + 2.9, V.x + V.w / 2 - 2.9), Math.max(k.y - 3.7, V.y - V.h / 2 + (n < 3 ? 2.6 : 1.7)), .42); } } for (const p of Q.people) { if (p.beast || p.n === 'k' || !seen(p.x, p.y, 1)) continue; const need = STORY[p.zone] && STORY[p.zone].who === p.n && !Q.won[p.zone] && !Q.over, awake = !p.zone || p.zone === 'camp' || Q.won[p.zone] || W.bright > .5, d = hyp(H.x - p.x, H.y - p.y); if (need) { const b = Math.abs(Math.sin(g.t * 4)) * .16; say(c, word('!', { box: '#fff3d0', col: '#d8322a', k: 'need' }), p.x, p.y - 2.55 - b, .55); } else if (d < 3.2) { const l = awake ? HELLO[p.n] : (MUTTER[p.n] || ['synergy …'])[Math.floor(p.t / 2.6) % (MUTTER[p.n] || [1]).length]; if (l) say(c, word(l, { box: awake ? '#fff8e6' : '#d9d0f2', col: awake ? INK : '#5a4a94', it: !awake, k: awake ? 'a' : 'j' }), clamp(p.x, V.x - V.w / 2 + 1.4, V.x + V.w / 2 - 1.4), p.y - 2.45, .34); } } }
+  /* faces at the edge of the picture: over there is somebody who needs you */
+  function badges(c) {
+    if (Q.mode || Q.busy || !Q.playing || g.talk) return; const w = V.w / 2, h = V.h / 2, m = Math.min(1, V.w / 14), r = .52 * m, list = Q.over ? ['tower'] : [...ORDER.filter(k => !Q.won[k]), ...(ready() ? ['tower'] : [])], used = [];
+    for (const k of list) { const [x, y] = k === 'tower' ? [21, 7.4] : PLACES[k].at, dx = x - V.x, dy = y - .9 - V.y; if (Math.abs(dx) < w - .3 && Math.abs(dy) < h - .3) continue; const top = h - r * 1.5 - 1.15 * m, low = h - r * 1.5, side = w - r * 1.5, q = Math.min(side / Math.max(.01, Math.abs(dx)), (dy < 0 ? top : low) / Math.max(.01, Math.abs(dy))); let X = V.x + dx * q, Y = V.y + dy * q; for (const u of used) if (hyp(u[0] - X, u[1] - Y) < r * 2.2) { if (Math.abs(dx) * h > Math.abs(dy) * w) Y += Y >= u[1] ? r * 2.3 : -r * 2.3; else X += X >= u[0] ? r * 2.3 : -r * 2.3; } used.push([X, Y]);
+      const a = Math.atan2(dy, dx), last = Q.over || ORDER.every(k => Q.won[k]), b = 1 + Math.sin(g.t * 5 + x) * (last ? .12 : .04), s = r * b; at(c, X, Y); c.globalAlpha = k === 'tower' && !last ? .8 : 1; c.fillStyle = k === 'tower' ? '#c9b3ff' : '#ffd23c'; c.strokeStyle = INK; c.lineWidth = .07; c.lineJoin = 'round'; c.beginPath(); c.moveTo(Math.cos(a) * s * 1.62, Math.sin(a) * s * 1.62); c.lineTo(Math.cos(a + .55) * s * 1.05, Math.sin(a + .55) * s * 1.05); c.lineTo(Math.cos(a - .55) * s * 1.05, Math.sin(a - .55) * s * 1.05); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.arc(0, 0, s, 0, TAU); c.fill(); c.stroke(); c.save(); c.beginPath(); c.arc(0, 0, s * .88, 0, TAU); c.clip(); c.drawImage(head(k === 'tower' ? 'ks' : STORY[k].who + 0, k === 'tower' ? '#e6dcff' : '#ffe9b8'), -s, -s, s * 2, s * 2); c.restore(); c.globalAlpha = 1; }
+    /* good ears: small notes point to hidden trophies */
+    if (Q.won.cloud) for (const k in HIDDEN) if (!Q.fresh[k]) { const [x, y] = HIDDEN[k], dx = x - V.x, dy = y - 1 - V.y; if (Math.abs(dx) < w - .3 && Math.abs(dy) < h - .3) { put(c, 'cup', x, y - 3.3 - Math.abs(Math.sin(g.t * 3)) * .2, .5); continue; } if (hyp(x - H.x, y - H.y) > 13) continue; const q = Math.min((w - .45) / Math.max(.01, Math.abs(dx)), (h - .45) / Math.max(.01, Math.abs(dy))); c.globalAlpha = .85; put(c, 'cup', V.x + dx * q, V.y + dy * q + .22, .42 + Math.sin(g.t * 6) * .03); c.globalAlpha = 1; }
+  }
   return Q;
 }
+export { ORDER, STORY };

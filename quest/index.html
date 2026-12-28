@@ -14,33 +14,42 @@
 <meta property="og:image" content="https://kopkascanvas.com/img/quest/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A small hero with glasses, a moustache and a chicken on the head stands with friends before a purple fish king with a crown">
+<meta property="og:image:alt" content="A small hero with round glasses, a moustache, a red cape and a chicken on the head stands with friends in front of a huge fish king with a crown and a fishing rod">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://kopkascanvas.com/quest/">
 <meta name="theme-color" content="#1f9c90">
-<link rel="icon" href="../favicon.ico" sizes="16x16 32x32 48x48">
-<link rel="icon" href="../icons/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="icon" href="../favicon.ico?v=2" sizes="16x16 32x32 48x48">
+<link rel="icon" href="../icons/icon-192.png?v=2" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
 <link rel="preload" href="../fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="game.css">
 <!-- The first picture waits until this whole page is there, or the fade from the website would break off. -->
 <link rel="expect" href="#keys" blocking="render">
-<link rel="modulepreload" href="beasts.js">
+<link rel="modulepreload" href="art.js">
+<link rel="modulepreload" href="atlas.js">
 <link rel="modulepreload" href="chickens.js">
 <link rel="modulepreload" href="core.js">
 <link rel="modulepreload" href="dodge.js">
-<link rel="modulepreload" href="duel.js">
-<link rel="modulepreload" href="folk.js">
+<link rel="modulepreload" href="foes.js">
 <link rel="modulepreload" href="games.js">
-<link rel="modulepreload" href="land.js">
-<link rel="modulepreload" href="pen.js">
+<link rel="modulepreload" href="hero.js">
+<link rel="modulepreload" href="king.js">
+<link rel="modulepreload" href="map.js">
+<link rel="modulepreload" href="pages.js">
 <link rel="modulepreload" href="plane.js">
+<link rel="modulepreload" href="price.js">
 <link rel="modulepreload" href="quest.js">
-<link rel="modulepreload" href="road.js">
 <link rel="modulepreload" href="sound.js">
-<link rel="modulepreload" href="stuff.js">
-<link rel="modulepreload" href="things.js">
-<link rel="modulepreload" href="walk.js">
+<link rel="modulepreload" href="world.js">
+<link rel="preload" href="art/hero.webp" as="image" type="image/webp">
+<link rel="preload" href="art/folk.webp" as="image" type="image/webp">
+<link rel="preload" href="art/foes.webp" as="image" type="image/webp">
+<link rel="preload" href="art/town.webp" as="image" type="image/webp">
+<link rel="preload" href="art/things.webp" as="image" type="image/webp">
+<link rel="preload" href="art/ground0.webp" as="image" type="image/webp">
+<link rel="preload" href="art/ground1.webp" as="image" type="image/webp">
+<link rel="preload" href="art/ground2.webp" as="image" type="image/webp">
+<link rel="preload" href="art/ground3.webp" as="image" type="image/webp">
 </head>
 <body>
 <main class="ck" id="ck">
@@ -48,12 +57,10 @@
     <div class="screen" id="screen">
       <canvas id="cv"></canvas>
       <div class="ui" id="ui">
-        <div class="lv" id="lv" hidden>Level 1</div>
+        <div class="clock" id="clock" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="r" d="M9.6 1.4h4.8v3H9.6z"/><circle cx="12" cy="13.4" r="9.4"/><path class="h" d="M12 13.4 9.4 10.6"/><path class="m" id="hands" d="M12 13.4V6.6"/></svg><span>8:55</span></div>
         <div class="cups" id="cups" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h12v2h4v3.5c0 3-2 5-4.6 5.4A6 6 0 0 1 13.4 16v2.5H17V22H7v-3.5h3.6V16a6 6 0 0 1-4-3.1C4 12.5 2 10.5 2 7.5V4h4V2zm0 4.3H4.3v1.2c0 1.4.7 2.4 1.9 2.9A9 9 0 0 1 6 8.5V6.3zm12 0v2.2c0 .7 0 1.3-.2 1.9 1.2-.5 1.9-1.5 1.9-2.9V6.3H18z"/></svg><span>0/12</span></div>
+        <div class="pals" id="pals" hidden></div>
         <div class="hud" id="hud" hidden><div class="chip"></div><div class="chip"></div></div>
-        <div class="status win" id="status" hidden></div>
-        <div class="status win boss" id="boss" hidden></div>
-        <div class="pops" id="pops" aria-hidden="true"></div>
         <div class="banner" id="banner" hidden><b></b><span></span></div>
         <p class="hint" id="hint" hidden></p>
         <div class="toast" id="toast" role="status" hidden></div>
@@ -61,6 +68,7 @@
         <section class="title" id="title">
           <h1>How hard<br>can it be?</h1>
           <p class="line">A five minute quest</p>
+          <p class="load" id="load"></p>
           <noscript><p class="line">The game needs JavaScript. My story in short is on <a href="../">the website</a>.</p></noscript>
           <div class="row"><button type="button" class="go sel" data-go="start">Start</button><button type="button" class="go" data-go="games">Just the games</button></div>
         </section>
@@ -83,8 +91,9 @@
 <a class="leave out" href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m0 0 6-6m-6 6 6 6"/></svg>Back to the website</a>
 <script src="early.js"></script>
 <aside class="keys" id="keys">
-  <p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd><span>walk, choose</span></p>
-  <p><kbd class="w">Space</kbd><span>A</span></p>
+  <p><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd><span>run, choose</span></p>
+  <p><kbd class="w">Space</kbd><span>A: throw, talk</span></p>
+  <p><kbd class="w">Shift</kbd><span>B: roll</span></p>
   <p><kbd>P</kbd><span>pause</span></p>
 </aside>
 <script type="module" src="page.js"></script>
