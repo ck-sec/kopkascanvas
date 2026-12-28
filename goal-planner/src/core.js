@@ -32,6 +32,11 @@ const clock = t => {
   if (!t) return ""; if (core.h12 === undefined) try { core.h12 = !!new Intl.DateTimeFormat((typeof navigator === "object" && navigator.language) || "en-GB", { hour: "numeric" }).resolvedOptions().hour12; } catch { core.h12 = false; } // an odd language setting must not stop the page
   const [h, m] = t.split(":").map(Number); return core.h12 ? new Date(2000, 0, 1, h, m).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : t;
 };
+/* A day has three parts, like on a whiteboard: 0 is the morning until 11, 1 is midday until 17, 2 the evening. What has a time is in the part
+   of that time, everything else says so itself (part). `reach` are all the parts it takes up: work from 9 to 5 is in the morning and at midday. */
+const PART = ["Morning", "Midday", "Evening"], EDGE = [0, 660, 1020, 1440], toPart = v => [0, 1, 2].includes(v) ? v : "";
+const partAt = t => mins(t) < EDGE[1] ? 0 : mins(t) < EDGE[2] ? 1 : 2, partOf = x => x.time ? partAt(x.time) : toPart(x.part) === "" ? 2 : x.part;
+const reach = x => [0, 1, 2].filter(p => p === partOf(x) || x.time && Math.min(mins(x.time) + x.min, EDGE[p + 1]) - Math.max(mins(x.time), EDGE[p]) >= 60);
 const dur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + r + " min" : "") : r + " min"; };
 
 /* ---------- state ---------- */
@@ -41,7 +46,7 @@ const sundayStart = () => { try { const l = new Intl.Locale(navigator.language),
 /* `began` is the day the planner was first used, so nobody is asked to look back on a week before that.
    mains: from the first to the last day, both included. For the goal that is the main goal now, `to` is the planned end. */
 const blank = () => ({ app: KEY, v: 1, year: +now().slice(0, 4) + (now().slice(5, 7) > "09" ? 1 : 0), sun: sundayStart(), lookback: 6, motto: "", started: false, saved: "", began: now(),
-  areas: Array.from({ length: 8 }, () => ({ name: "", steps: Array(8).fill("") })), goals: [], mains: [], fixed: [], blocks: [], reviews: {} });
+  areas: Array.from({ length: 8 }, () => ({ name: "", steps: Array(8).fill("") })), goals: [], mains: [], fixed: [], blocks: [], no: [], reviews: {} }); // no: "goal@day" for a session that was taken out, so that it isn't suggested again
 
 /* Every saved, restored or pasted plan passes through here, so a broken or edited file can't bring in anything unexpected.
    All of these take anything at all and never throw. Text can still contain HTML, so the screen puts it through esc(). */
@@ -67,11 +72,11 @@ const MOST = 60, newStep = x => ({ t: str(x && typeof x === "object" ? x.t : x, 
 const newGoal = o => { const k = str(o.status), sq = /^[0-7]\.[0-7]$/.test(str(o.sq)) ? o.sq : ""; return {
   id: isId(o.id) ? o.id : uid(), title: str(o.title, 200).trim() || "Untitled", status: k === "small" ? "side" : Object.hasOwn(STATUS, k) ? k : "later",
   since: isDate(o.since) ? o.since : "", until: isDate(o.until) ? o.until : "", area: str(o.area, 80), why: str(o.why, 600), measure: str(o.measure, 400), instead: str(o.instead, 200).trim(), start: toDay(o.start), by: toDay(o.start) > (toDay(o.by) || "9") ? "" : toDay(o.by),
-  days: toDays(o.days), time: toTime(o.time), min: toMin(o.min), if: ifPart(o.if), then: thenPart(o.then),
+  days: toDays(o.days), time: toTime(o.time), part: toPart(o.part), min: toMin(o.min), if: ifPart(o.if), then: thenPart(o.then),
   steps: list(o.steps).slice(0, MOST).map(newStep).filter(x => x.t),
   sq, wish: sq ? str(o.wish, 160) : "" }; }; // the goal's square in the grid as "area.step", and what that square said last
 const newFixed = o => ({ id: isId(o.id) ? o.id : uid(), title: str(o.title, 120).trim() || "Untitled", days: toDays(o.days), time: toTime(o.time) || "09:00", min: toMin(o.min, 60) });
-const newBlock = o => ({ id: isId(o.id) ? o.id : uid(), date: isDate(o.date) ? o.date : "", time: toTime(o.time), min: toMin(o.min), title: str(o.title, 200).trim(), goal: isId(o.goal) ? o.goal : "", done: !!o.done, extra: !!o.extra, was: o.done && isDate(o.was) ? o.was : "" }); // was: its own day, when it was done before that
+const newBlock = o => ({ id: isId(o.id) ? o.id : uid(), date: isDate(o.date) ? o.date : "", time: toTime(o.time), part: toPart(o.part), min: toMin(o.min), title: str(o.title, 200).trim(), goal: isId(o.goal) ? o.goal : "", done: !!o.done, extra: !!o.extra, was: o.done && isDate(o.was) ? o.was : "" }); // was: its own day, when it was done before that
 
 /* Three months: from a day up to the 15th to the end of the month two months later, after the 15th one month longer.
    Before the planner's year begins, a main goal without a start of its own counts from 1 January. */
@@ -112,6 +117,7 @@ function clean(o) {
   s.fixed = things(o.fixed, 200, newFixed);
   const perDay = {}; s.blocks = things(list(o.blocks).filter(b => b && isDate(b.date) && (perDay[b.date] = (perDay[b.date] || 0) + 1) <= 60), 20000, newBlock); // a broken file with thousands of entries on one day would freeze the page
   const ids = new Set(s.goals.map(g => g.id)); s.blocks.forEach(b => { if (!ids.has(b.goal)) b.goal = ""; }); // a block's goal always exists
+  s.no = list(o.no).map(x => str(x).split("@")).filter(([g, d]) => ids.has(g) && isDate(d)).slice(-500).map(x => x.slice(0, 2).join("@"));
   for (const [k, r] of Object.entries(o.reviews && typeof o.reviews === "object" ? o.reviews : {})) {
     if (!r || !isDate(k) || dow(k)) continue;
     const x = { well: str(r.well, 4000), dropped: str(r.dropped, 4000), change: str(r.change, 4000), ...(CLOSER.includes(r.closer) ? { closer: r.closer } : {}), ...(isDate(r.on) ? { on: r.on } : {}) };
@@ -140,12 +146,13 @@ const weekDays = ws => Array.from({ length: 7 }, (_, i) => add(ws, i));
 const dayOrder = () => S.sun ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
 const weekName = ws => { const e = add(ws, 6), same = ws.slice(0, 7) === e.slice(0, 7); return fmt(ws, same ? { day: "numeric" } : { day: "numeric", month: "short" }) + "–" + fmt(e, { day: "numeric", month: "short" }); };
 const overlap = (a, b) => !!(a.time && b.time) && mins(a.time) < mins(b.time) + b.min && mins(b.time) < mins(a.time) + a.min;
-const byTime = (a, b) => { const x = a.time || "99", y = b.time || "99"; return x < y ? -1 : x > y ? 1 : 0; };
+const byTime = (a, b) => { const at = v => v.time || ["10:59", "16:59", "99"][partOf(v)], x = at(a), y = at(b); return x < y ? -1 : x > y ? 1 : 0; };
 const daysText = d => { const k = d.join(""); return !d.length ? "" : k === "0123456" ? "every day" : k === "01234" ? "Mon to Fri" : k === "56" ? "weekends" : dayOrder().filter(x => d.includes(x)).map(x => DAY[x]).join(", "); };
-const whenText = g => [daysText(g.days), g.time && clock(g.time), g.days.length && dur(g.min)].filter(Boolean).join(" · ");
+const whenText = g => [daysText(g.days), g.time ? clock(g.time) : g.days.length && toPart(g.part) !== "" && inPart(g.part), g.days.length && dur(g.min)].filter(Boolean).join(" · ");
+const inPart = p => ["in the morning", "at midday", "in the evening"][p];
 const blocksOn = d => S.blocks.filter(b => b.date === d).sort(byTime);
 const fixedOn = d => S.fixed.filter(f => f.days.includes(dow(d))).sort(byTime);
-const doing = g => g.instead || g.title; // a goal like "less phone" stands in the week as what is done instead
+const doing = g => g.instead || (stops(g.title) ? g.title : wording(g.title).name); // a goal like "less phone" stands in the week as what is done instead, and "read every day at 9 pm" as "read"
 const titleOf = b => { const g = goal(b.goal); return b.title || (g && doing(g)) || "Untitled"; };
 const byDay = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : byTime(a, b), ownDay = b => b.was || b.date; // the day it was planned for
 
@@ -212,18 +219,19 @@ function removeGoal(id) { // what was done stays, under the goal's name
   setStatus(id, "later"); dropOpen(id);
   S.mains.forEach(e => { if (e.goal === id) e.title = g.title; });
   S.blocks.forEach(b => { if (b.goal === id) { b.title = b.title || g.title; b.goal = ""; b.extra = true; } }); // extra: copyWeek leaves it out
-  S.goals = S.goals.filter(x => x !== g);
+  S.goals = S.goals.filter(x => x !== g); S.no = S.no.filter(x => !x.startsWith(id + "@"));
 }
 /* Changes when and how long. Open blocks from today on that still had the old time and length move along. Returns how many. */
 function setPlan(id, p) {
   const g = goal(id), t = now(); if (!g) return 0;
-  const old = { time: g.time, min: g.min }, time = toTime(p.time); let n = 0;
+  const old = { time: g.time, min: g.min, part: g.part }, time = toTime(p.time); let n = 0;
   if (p.time !== undefined && (time || !str(p.time).trim())) g.time = time;
+  if (p.part !== undefined) g.part = toPart(p.part);
   if (p.min !== undefined) g.min = toMin(p.min, g.min);
   if (p.days !== undefined) g.days = toDays(p.days);
   if (p.if !== undefined) g.if = ifPart(p.if);
   if (p.then !== undefined) g.then = thenPart(p.then);
-  if (g.time !== old.time || g.min !== old.min) S.blocks.forEach(b => { if (b.goal === id && !b.done && b.date >= t && b.time === old.time && b.min === old.min) { b.time = g.time; b.min = g.min; n++; } });
+  if (g.time !== old.time || g.min !== old.min || g.part !== old.part) S.blocks.forEach(b => { if (b.goal === id && !b.done && b.date >= t && b.time === old.time && b.min === old.min && b.part === old.part) { b.time = g.time; b.min = g.min; b.part = g.part; n++; } });
   return n;
 }
 
@@ -268,20 +276,96 @@ function takeSquare(a, i) { // the goal for a square (i = -1: for the area itsel
 /* ---------- the week ---------- */
 /* The usual days that are still free. A session moved to another day or done before its day counts too, so a goal with four usual days never gets a fifth session. */
 const gaps = (ws, id) => active().filter(g => !id || g.id === id).flatMap(g => {
-  const ds = weekDays(ws).filter(d => d >= now() && inTime(g, d)), usual = ds.filter(d => g.days.includes(dow(d))), has = S.blocks.filter(b => b.goal === g.id && (ds.includes(b.date) || ds.includes(b.was)));
+  const ds = weekDays(ws).filter(d => d >= now() && inTime(g, d)), usual = ds.filter(d => g.days.includes(dow(d)) && !S.no.includes(g.id + "@" + d)), has = S.blocks.filter(b => b.goal === g.id && (ds.includes(b.date) || ds.includes(b.was)));
   return usual.filter(d => !has.some(b => b.date === d || b.was === d)).slice(0, Math.max(0, usual.length - has.length)).map(d => ({ g, d }));
 });
 const canPlace = (ws, id) => gaps(ws, id).length;
-function place(ws, id) { const x = gaps(ws, id); x.forEach(({ g, d }) => S.blocks.push(newBlock({ date: d, time: g.time, min: g.min, goal: g.id }))); return x.length; }
-/* Puts the goal on that day or takes it off again, and keeps its usual days in step. Returns 1 (added), -1 (removed) or 0 (it's done, so it stays). */
-function toggleDay(id, date) {
-  const g = goal(id); if (!g || !isDate(date)) return 0;
-  const on = S.blocks.filter(b => b.goal === id && b.date === date), open = on.filter(b => !b.done), day = dow(date);
-  if (!on.length) { S.blocks.push(newBlock({ date, time: g.time, min: g.min, goal: id })); g.days = toDays([...g.days, day]); return 1; }
-  if (!open.length) return 0;
-  S.blocks = S.blocks.filter(b => !open.includes(b)); if (open.length === on.length) g.days = g.days.filter(x => x !== day);
-  return -1;
+function place(ws, id) { const x = gaps(ws, id); x.forEach(({ g, d }) => S.blocks.push(newBlock({ date: d, time: g.time, part: g.part, min: g.min, goal: g.id }))); return x.length; }
+/* Puts a goal into a part of a day, whatever its usual time is. The day becomes one of its usual days, and a goal that waited is on the side from now on. */
+function put(id, date, part) {
+  const g = goal(id); if (!g || !isDate(date) || toPart(part) === "") return;
+  if (!active().includes(g)) setStatus(id, "side");
+  if (!g.days.length) { const s = suggest(g); if (s) g.min = s.min; if (s && s.time && partAt(s.time) === part) g.time = s.time; if (!g.time) g.part = part; }
+  const own = g.time && partAt(g.time) === part, b = newBlock({ date, time: own ? g.time : "", part, min: g.min, goal: id });
+  g.days = toDays([...g.days, dow(date)]); S.no = S.no.filter(x => x !== id + "@" + date); S.blocks.push(b); return b;
 }
+function takeOut(id) { // deletes an entry, and the planner doesn't suggest that goal for that day again
+  const b = S.blocks.find(x => x.id === id); if (!b) return; S.blocks = S.blocks.filter(x => x !== b);
+  if (b.goal && ownDay(b) >= now()) S.no = [...S.no.filter(x => x.slice(-10) >= add(now(), -7)), b.goal + "@" + ownDay(b)];
+}
+
+/* ---------- suggestions ---------- */
+/* What a goal says about its own time, in English or German: "Read for 15 minutes every day at 9 pm" is { name: "Read", days: all, time: "21:00", min: 15 }.
+   n is how often a week when it names no days. The words at the start of a goal always stay in its name. */
+const DAYS_IN = ["mon(?:day)?s?|montags?", "tue(?:s|sday)?s?|dienstags?", "wed(?:nesday)?s?|mittwochs?", "thu(?:r|rs|rsday)?s?|donnerstags?", "fri(?:day)?s?|freitags?", "sat(?:urday)?s?|samstags?", "sun(?:day)?s?|sonntags?"], ANY = `(?:${DAYS_IN.join("|")})`;
+const COUNT = { once: 1, one: 1, einmal: 1, twice: 2, two: 2, zweimal: 2, three: 3, dreimal: 3, four: 4, viermal: 4, five: 5, six: 6 }, told = new Map();
+function wording(title) {
+  if (told.has(title)) return told.get(title);
+  const o = { name: title, days: [], n: 0, time: "", part: "", min: 0 }; let s = " " + title + " ";
+  const find = (re, f) => { // the first place that makes sense counts, and every one that isn't at the start goes out of the name
+    let hit = false; const g = new RegExp(re.source, "gi"); s = s.replace(g, (...m) => { const at = m[m.length - 2], x = Object.assign(m.slice(0, -2), { index: at }); if (!hit) { if (f(x) === false) return m[0]; hit = true; } return s.slice(0, at).trim() ? " " : m[0]; }); };
+  const hour = (h, m, half) => { const t = toTime(`${h}:${m || "00"}${half ? " " + half + "m" : ""}`); if (!t) return false; o.time = t; };
+  find(/\s(?:(?:at|um|@|gegen)\s*)?(\d{1,2})(?:[:.](\d{2}))?\s?(?:([ap])\.?\s?m\b\.?|uhr\b(?:\s?(\d{2}))?)/i, m => hour(m[1], m[2] || m[4], m[3]));
+  if (!o.time) find(/\s(?:(?:at|um|@|gegen)\s*)?(\d{1,2}):(\d{2})(?![:\d])/i, m => hour(m[1], m[2]));
+  find(/\s(?:for\s|f\u00fcr\s)?(\d{1,3})[\s-]?(minutes?|mins?|minuten|hours?|h|stunden?)(?:\s(?:a|per|each|every|pro|am|jeden)\s(day|tag))?(?=[\s,.;)])/i, m => {
+    if (/(?:\b(?:in|under|below|than|within|unter|by|sub)|<)\s*$/i.test(s.slice(0, m.index))) return false; // "a half marathon in 2 hours" is a result
+    const n = +m[1] * (/^[hs]/i.test(m[2]) ? 60 : 1); if (!n || n > 240) return false; o.min = n; if (m[3]) o.days = [0, 1, 2, 3, 4, 5, 6]; });
+  find(/\s(every|each|jeden)\s(morning|evening|night|noon|afternoon|morgen|abend|mittag|nachmittag)s?(?=[\s,.;)])/i, m => { o.days = [0, 1, 2, 3, 4, 5, 6]; o.part = /^mor/i.test(m[2]) ? 0 : /noon|mittag/i.test(m[2]) ? 1 : 2; });
+  find(/\s(?:in the|at|am|before|vor dem)\s(morning|evening|night|noon|midday|lunch|afternoon|morgen|abend|mittag|nachmittag|bed)s?(?=[\s,.;)])/i, m => { o.part = /^mor/i.test(m[1]) ? 0 : /noon|mid|lunch|mittag/i.test(m[1]) ? 1 : 2; });
+  if (o.time) o.part = partAt(o.time);
+  find(/\s(?:every\s?day|each day|daily|t\u00e4glich|jeden tag)(?=[\s,.;)])/i, () => { o.days = [0, 1, 2, 3, 4, 5, 6]; });
+  find(/\s(?:on |every |each )?(?:weekdays?|werktags)(?=[\s,.;)])/i, () => { o.days = [0, 1, 2, 3, 4]; });
+  find(/\s(?:on |at |every |each |am |jedes )(?:the )?(?:weekends?|wochenende)(?=[\s,.;)])/i, () => { o.days = [5, 6]; });
+  find(new RegExp(`\\s(?:on|every|each|am|jeden)\\s${ANY}(?:\\s?(?:,|&|\\+|and|und|\\s)\\s?${ANY})*(?=[\\s,.;)])`, "i"), m => { o.days = DAYS_IN.flatMap((d, i) => new RegExp(`\\b(?:${d})\\b`, "i").test(m[0]) ? [i] : []); });
+  find(/\s(?:(\d)\s?(?:x|\u00d7|times|mal)?|(once|twice|einmal|zweimal|dreimal|viermal)|(one|two|three|four|five|six) times)\s?(?:a|per|each|every|pro|die|in der)\s(?:week|woche)(?=[\s,.;)])/i, m => { const n = +(m[1] || COUNT[(m[2] || m[3]).toLowerCase()]); if (!n || n > 7) return false; o.n = n; });
+  s = s.replace(/\s+/g, " ").replace(/\s([,.;)])/g, "$1").replace(/(?:[\s,;:(\u2013-]|\s(?:at|for|on|and|um|und|f\u00fcr))+$/i, "").trim();
+  if (bare(s).length > 2) o.name = s; if (told.size > 2000) told.clear(); told.set(title, o); return o;
+}
+/* How often, how long and when something like this usually works: a start, not a rule. The first line that fits counts. parts: the best one first. */
+const KINDS = [
+  [/\bstoic|meditat|journal|diary|gratitude|breath|pray|tagebuch|achtsam/, 7, 10, [0, 2]], [/\bsleep|\bbed\b|bedtime|schlaf|ins bett/, 7, 15, [2]],
+  [/stretch|yoga|mobility|\bwalk|\bsteps\b|push-?ups?|plank|dehn|spazier/, 5, 15, [1, 0, 2]],
+  [/\bcall\b|\bphone (?:my|mum|mom|dad)|anruf|telefonier/, 1, 30, [2, 1], 1], [/friend|family|parents|grand(?:ma|pa|parents)|date night|dinner|freund|familie|eltern|besuch|visit|\bhost\b/, 1, 120, [2, 1], 1],
+  [/\bcook|\bmeals?\b|\bbake|\bkoch|\bbacken/, 2, 45, [2, 1]],
+  [/\bruns?\b|running|jog|marathon|\bgym\b|workout|\btrain(?:ing)?\b|exercis|strength|\blift|swim|cycl|\bbike|climb|sport|\blauf|kraft|schwimm|radfahr|muscle|muskel|\bkg\b|\d ?km\b|\bfit\b/, 3, 45, [2, 0]],
+  [/\bread|\bbooks?\b|\blesen|b\u00fccher|\bbuch\b/, 5, 20, [2, 1]],
+  [/learn|study|language|vocab|korean|spanish|french|german|italian|japanese|english|course|exam|certif|practi[cs]e|lern|sprach|\bkurs|pr\u00fcfung|\u00fcben/, 5, 20, [0, 2]],
+  [/write|writing|draw|paint|guitar|piano|music|\bcode|coding|build|video|film|blog|podcast|project|schreib|zeichn|malen|gitarre|klavier|projekt/, 3, 45, [2, 0]],
+  [/clear|clean|tidy|\bfix|cellar|balcony|declutter|\btax|budget|money|\bsav(?:e|ing)|aufr\u00e4um|putz|keller|\bsparen|steuer/, 1, 45, [1, 0], 1]];
+const SPREAD = { 1: [[5], [6], [2], [0], [1], [3], [4]], 2: [[1, 4], [0, 3], [2, 5], [1, 5], [3, 6]], 3: [[0, 2, 4], [1, 3, 5], [0, 2, 5], [1, 3, 6]], 4: [[0, 1, 3, 5], [0, 2, 4, 6], [1, 2, 4, 5]], 5: [[0, 1, 2, 3, 4]], 6: [[0, 1, 2, 3, 4, 5]], 7: [[0, 1, 2, 3, 4, 5, 6]] };
+/* How many of the goals' sessions are in every part of the seven days of that week already. */
+function loadOf(ws, but) {
+  const n = Array.from({ length: 7 }, () => [0, 0, 0]); weekDays(ws).forEach(d => blocksOn(d).forEach(b => { if (b.goal !== but) n[dow(d)][partOf(b)]++; }));
+  gaps(ws).forEach(({ g, d }) => { if (g.id !== but) n[dow(d)][partOf(g)]++; }); return n;
+}
+/* A plan for a goal without usual days: { days, time, part, min }. What its own words say comes first, then what is usual for something like it.
+   It goes where the least is going on, and around what's fixed. null for a goal about stopping something, as long as nobody said what is done instead. */
+function suggest(g, load = loadOf(weekStart(now()), g.id)) {
+  const text = g.instead || g.title, w = wording(text), t = norm(g.title + " " + g.instead); if (stops(g.title) && !g.instead) return null;
+  const [, often, long, parts] = KINDS.find(k => k[0].test(t)) || [0, 3, 30, [2, 1, 0]], min = w.min || (g.min !== 30 ? g.min : long), time = g.time || w.time, set = time ? partAt(time) : toPart(g.part) !== "" ? g.part : w.part;
+  const free = (d, p) => { const a = [360, 660, 1020][p], b = [660, 1020, 1320][p]; return b - a - S.fixed.filter(f => f.days.includes(d)).reduce((s, f) => s + Math.max(0, Math.min(b, mins(f.time) + f.min) - Math.max(a, mins(f.time))), 0); };
+  const cost = (d, p) => load[d][p] * 3 + load[d].reduce((s, n) => s + n) + (free(d, p) >= min ? 0 : p === 1 && min <= 20 ? 2 : 20); // something short also fits into a lunch break
+  let best = null; for (const days of w.days.length ? [w.days] : SPREAD[w.n || often]) (set === "" ? parts : [set]).forEach((p, i) => { const c = days.reduce((s, d) => s + cost(d, p), 0) / days.length + i * 1.5; if (!best || c < best.c - .01) best = { c, days, part: p }; });
+  return { days: best.days, time, part: best.part, min };
+}
+/* What the planner would put into this week: the usual days that are still free, and for goals without any a suggestion. Nothing of it is in the plan until somebody takes it. */
+function ideasFor(ws) {
+  const ds = weekDays(ws), load = loadOf(ws), out = [], main = mainGoal();
+  for (const g of [main, ...active().filter(x => x !== main)]) {
+    if (!g) continue; if (g.days.length) { out.push(...gaps(ws, g.id).map(({ d }) => ({ g, d, time: g.time, part: partOf(g), min: g.min }))); continue; }
+    if (S.blocks.some(b => b.goal === g.id && (ds.includes(b.date) || ds.includes(b.was)))) continue; const s = suggest(g, load); if (!s) continue;
+    s.days.forEach(d => { load[d][s.part]++; }); out.push(...ds.filter(d => d >= now() && s.days.includes(dow(d)) && inTime(g, d) && !S.no.includes(g.id + "@" + d)).map(d => ({ g, d, time: s.time, part: s.part, min: s.min, s })));
+  }
+  return out;
+}
+/* Takes suggestions into the plan, all of them or one: { id, date }. A goal without usual days keeps the suggested ones. Returns the new entries. */
+function takeIdeas(ws, only) {
+  const l = ideasFor(ws).filter(x => !only || x.g.id === only.id && x.d === only.date);
+  return l.map(x => { if (x.s && !x.g.days.length) setPlan(x.g.id, x.s); const b = newBlock({ date: x.d, time: x.time, part: x.part, min: x.min, goal: x.g.id }); S.blocks.push(b); return b; });
+}
+/* How often a week it is meant to happen, for "2 of 5 this week". */
+const often = g => g.days.length || ((suggest(g) || { days: [] }).days.length);
+
 /* Copies the week before into this one, from today on. Skips extras, goals that aren't active, and days that already have the same thing. */
 function copyWeek(ws) {
   const t = now(), from = weekDays(add(ws, -7)), to = weekDays(ws), there = S.blocks.filter(b => to.includes(ownDay(b))), fresh = [];
@@ -308,6 +392,7 @@ function move(id, p) { // changes only what is given: { date, time, min, title, 
   const b = S.blocks.find(x => x.id === id), time = toTime(p.time); if (!b) return;
   if (isDate(p.date) && p.date !== b.date) { b.date = p.date; b.was = ""; }
   if (p.time !== undefined && (time || !str(p.time).trim())) b.time = time;
+  if (p.part !== undefined) b.part = toPart(p.part);
   if (p.min !== undefined) b.min = toMin(p.min, b.min);
   if (p.title !== undefined) b.title = str(p.title, 200).trim();
   if (p.goal === "" || goal(p.goal)) b.goal = p.goal;
@@ -317,8 +402,8 @@ function move(id, p) { // changes only what is given: { date, time, min, title, 
    nor fixed, otherwise on the later one. Nothing on done items or past days, and past days don't show what's fixed. */
 function dayItems(date) {
   const past = date < now(), yields = x => x.kind === "block" && !x.main;
-  const all = [...(past ? [] : fixedOn(date)).map(f => ({ kind: "fixed", id: f.id, title: f.title, time: f.time, min: f.min, done: false, main: false, goal: "", clash: "" })),
-    ...blocksOn(date).map(b => ({ kind: "block", id: b.id, title: titleOf(b), time: b.time, min: b.min, done: b.done, main: isMain(b), goal: b.goal, clash: "" }))].sort(byTime);
+  const all = [...(past ? [] : fixedOn(date)).map(f => ({ kind: "fixed", id: f.id, title: f.title, time: f.time, part: "", min: f.min, done: false, main: false, goal: "", clash: "" })),
+    ...blocksOn(date).map(b => ({ kind: "block", id: b.id, title: titleOf(b), time: b.time, part: b.part, min: b.min, done: b.done, main: isMain(b), goal: b.goal, clash: "" }))].sort(byTime);
   if (!past) all.forEach((x, i) => all.slice(i + 1).forEach(y => {
     if (!overlap(x, y)) return;
     const [mark, other] = yields(x) && !yields(y) ? [x, y] : [y, x];
@@ -466,12 +551,12 @@ async function makeBackup(password) {
 }
 /* Every goal that isn't done and every idea in the grid, for the app blocker Instead: the title, the area and what could be done next.
    Reasons, dates and the week stay here. `title` and `lines` are the main goal once more, for the app's first versions. */
-/* This week and the next, Monday first, with 1 to 7 for the days: f comes back every week, b has its date. A goal's usual days count as planned, also when nobody opened that week yet. */
+/* This week and the next, Monday first, with 1 to 7 for the days: f comes back every week, b has its date, and without a time p says which part of the day. A goal's usual days count as planned, also when nobody opened that week yet. */
 function weekOver() {
   const t = now(), from = add(t, -dow(t)), to = add(from, 13), inIt = d => d >= from && d <= to, text = s => s.trim().slice(0, 80), id = g => g ? { g: g.sq || g.id } : {};
   const f = S.fixed.filter(x => x.days.length && x.title.trim()).map(x => ({ i: x.id, t: text(x.title), d: x.days.map(d => d + 1).sort().join(""), h: x.time, n: x.min }));
-  const b = S.blocks.filter(x => inIt(x.date)).map(x => ({ i: x.id, ...id(goal(x.goal)), t: text(titleOf(x)), d: x.date, h: x.time, n: x.min, ...(x.done ? { x: 1 } : {}) }));
-  const usual = [0, 7].flatMap(n => gaps(add(weekStart(t), n))).filter(x => inIt(x.d)).map(({ g, d }) => ({ i: "", ...id(g), t: text(doing(g)), d, h: g.time, n: g.min }));
+  const b = S.blocks.filter(x => inIt(x.date)).map(x => ({ i: x.id, ...id(goal(x.goal)), t: text(titleOf(x)), d: x.date, h: x.time, ...(x.time ? {} : { p: partOf(x) }), n: x.min, ...(x.done ? { x: 1 } : {}) }));
+  const usual = [0, 7].flatMap(n => gaps(add(weekStart(t), n))).filter(x => inIt(x.d)).map(({ g, d }) => ({ i: "", ...id(g), t: text(doing(g)), d, h: g.time, ...(g.time ? {} : { p: partOf(g) }), n: g.min }));
   return { f, b: [...b, ...usual].sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0) };
 }
 function handover() {

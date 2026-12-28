@@ -293,13 +293,33 @@ test("place() fills a week from today on", () => {
   p.S.blocks = p.S.blocks.filter(x => x.date !== "2027-01-09"); assert.equal(p.canPlace(ws), 1);
   assert.equal(p.place("2026-12-28"), 0, "nothing in the past"); assert.equal(p.place("2027-01-11"), 7); assert.equal(p.place("2027-01-11", "gone"), 0);
 });
-test("toggleDay() puts a goal on a day and takes it off again", () => {
-  const p = planner("2027-01-06"), g = goalIn(p, { title: "A", days: [0], time: "18:00", min: 20, status: "side" });
-  assert.equal(p.toggleDay(g.id, "2027-01-07"), 1); eq(g.days, [0, 3]); eq(p.S.blocks.map(b => [b.date, b.time, b.min, b.goal]), [["2027-01-07", "18:00", 20, g.id]]);
-  assert.equal(p.toggleDay(g.id, "2027-01-07"), -1); eq(g.days, [0]); assert.equal(p.S.blocks.length, 0);
-  p.toggleDay(g.id, "2027-01-08"); p.S.blocks[0].done = true; assert.equal(p.toggleDay(g.id, "2027-01-08"), 0, "done stays done"); assert.equal(p.S.blocks.length, 1); eq(g.days, [0, 4]);
-  blockIn(p, { date: "2027-01-08", goal: g.id, time: "20:00" }); assert.equal(p.toggleDay(g.id, "2027-01-08"), -1); eq(p.S.blocks.map(b => b.done), [true]); eq(g.days, [0, 4], "it still happens on that day");
-  assert.equal(p.toggleDay("gone", "2027-01-08"), 0); assert.equal(p.toggleDay(g.id, "nonsense"), 0);
+test("put() puts any goal into a part of a day, takeOut() takes it out for good", () => {
+  const p = planner(), g = goalIn(p, { title: "A", days: [0], time: "18:00", min: 20, status: "side" }), w = goalIn(p, { title: "Read every day at 21:00" });
+  eq([p.put(g.id, "2027-01-07", 2), p.put(g.id, "2027-01-08", 0)].map(b => [b.date, b.time, b.part, b.min]), [["2027-01-07", "18:00", 2, 20], ["2027-01-08", "", 0, 20]], "its own time only counts in that part of the day"); eq(g.days, [0, 3, 4]);
+  p.put(w.id, "2027-01-07", 1); assert.equal(w.status, "side", "what is in the week doesn't wait any more"); eq([w.days, w.time, w.part, w.min], [[3], "", 1, 20]);
+  p.S.goals = p.S.goals.filter(x => x !== w); p.S.blocks = p.S.blocks.filter(b => b.goal === g.id); assert.equal(p.canPlace("2027-01-04"), 0);
+  p.takeOut(p.S.blocks[0].id); assert.equal(p.S.blocks.length, 1); assert.equal(p.canPlace("2027-01-04"), 0, "it doesn't come back in that week"); assert.equal(p.canPlace("2027-01-11"), 3); eq(p.clean(plain(p.S)).no, [g.id + "@2027-01-07"]);
+  assert.equal(p.put("gone", "2027-01-08", 0), undefined); assert.equal(p.put(g.id, "nonsense", 0), undefined); assert.equal(p.put(g.id, "2027-01-08", 7), undefined); p.takeOut("gone");
+});
+test("a goal's own words say when it happens", () => {
+  const p = planner(), w = t => { const o = p.wording(t); return [o.name, o.days.join(""), o.n, o.time, o.part, o.min]; };
+  for (const [t, ...x] of [["Daily Stoic every day at 6:45 am", "Daily Stoic", "0123456", 0, "06:45", 0, 0], ["Read for 15 minutes every day", "Read", "0123456", 0, "", "", 15], ["Train on Mon, Wed and Fri at 18:30", "Train", "024", 0, "18:30", 2, 0], ["Gym twice a week", "Gym", "", 2, "", "", 0],
+    ["Lernen 3x pro Woche um 18 Uhr", "Lernen", "", 3, "18:00", 2, 0], ["Call home every Sunday", "Call home", "6", 0, "", "", 0], ["Meditate every morning, 10 minutes", "Meditate", "0123456", 0, "", 0, 10], ["Be up at 6 am on weekdays", "Be up", "01234", 0, "06:00", 0, 0],
+    ["Run a half marathon in 2 hours", "Run a half marathon in 2 hours", "", 0, "", "", 0], ["Sleep by 11", "Sleep by 11", "", 0, "", "", 0], ["Learn Korean", "Learn Korean", "", 0, "", "", 0], ["Every day", "Every day", "0123456", 0, "", "", 0], ["", "", "", 0, "", "", 0]]) eq(w(t), x, t);
+  assert.equal(p.doing(p.newGoal({ title: "Less phone in the evening" })), "Less phone in the evening");
+});
+test("suggestions fit around what's fixed, and nothing is in the plan until it's taken", () => {
+  const p = planner("2027-01-04"), W = "2027-01-04"; p.S.fixed.push(p.newFixed({ title: "Work", days: WD, time: "09:00", min: 480 }));
+  const m = goalIn(p, { title: "Daily Stoic every day at 6:45 am", status: "main", since: "2027-01-01", until: "2027-03-31" }), r = goalIn(p, { title: "Run a half marathon", status: "side" }), stop = goalIn(p, { title: "Less phone", status: "side" }); goalIn(p, { title: "Learn Korean" });
+  const l = p.ideasFor(W), of = g => l.filter(x => x.g.id === g.id).map(x => [p.dow(x.d), x.time, x.part, x.min]); assert.equal(p.S.blocks.length, 0); eq(of(m), ALL.map(d => [d, "06:45", 0, 10])); eq(of(r), [0, 2, 4].map(d => [d, "", 2, 45]), "not while he works"); eq(of(stop), [], "it needs something to do instead");
+  assert.equal(l.length, 10, "goals that wait aren't suggested"); eq(p.takeIdeas(W, { id: r.id, date: "2027-01-06" }).map(b => b.date), ["2027-01-06"]); eq(r.days, [0, 2, 4]); assert.equal(p.ideasFor(W).length, 9, "the rest is still suggested");
+  assert.equal(p.takeIdeas(W).length, 9); assert.equal(p.ideasFor(W).length, 0); assert.equal(p.takeIdeas(W).length, 0); assert.equal(p.ideasFor("2027-01-11").length, 10, "the same again next week");
+  p.S.fixed.push(p.newFixed({ title: "Late shift", days: [0], time: "17:00", min: 300 })); assert.notEqual(p.suggest(p.newGoal({ title: "Paint" })).days[0], 0); p.takeOut(p.S.blocks.find(b => b.goal === r.id).id); assert.equal(p.ideasFor(W).length, 0, "taken out is taken out");
+});
+test("a day has three parts", () => {
+  const p = planner("2027-01-04"), x = (time, min, part) => plain(p.reach({ time, min, part })); eq([x("09:00", 480), x("10:45", 30), x("", 600, 1), x("16:30", 120), x("23:00", 480)], [[0, 1], [0], [1], [1, 2], [2]]);
+  for (const [time, part, title] of [["", 2, "e"], ["", 0, "b"], ["07:00", "", "a"], ["", 1, "d"], ["12:00", "", "c"], ["", "", "f"]]) blockIn(p, { date: "2027-01-04", time, part, title }); assert.equal(p.blocksOn("2027-01-04").map(b => b.title).join(""), "abcdef");
+  const b = p.S.blocks[0]; p.move(b.id, { part: 0, date: "2027-01-05" }); eq([b.date, b.part, p.partOf(b)], ["2027-01-05", 0, 0]); eq(p.clean({ goals: [{ title: "A", part: 9 }], blocks: [{ date: "2027-01-04", part: "1" }] }).blocks[0].part, "");
 });
 test("setPlan() takes the open blocks along", () => {
   const p = planner("2027-01-06"), g = goalIn(p, { title: "A", days: WD, time: "07:30", min: 15, status: "side" }), at = (date, o = {}) => blockIn(p, { date, time: "07:30", min: 15, goal: g.id, ...o });
@@ -368,7 +388,7 @@ test("a clash is shown once, on the thing that can move", () => {
 });
 test("dayItems() has everything a day needs", () => {
   const p = planner("2027-01-06"), g = goalIn(p, { title: "A", days: ALL }); p.setStatus(g.id, "main"); const f = p.newFixed({ title: "Work", days: WD, time: "09:00", min: 480 }), b = blockIn(p, { date: "2027-01-06", time: "07:30", min: 15, goal: g.id }), c = blockIn(p, { date: "2027-01-06", title: "Bike ride", done: true }); p.S.fixed.push(f);
-  eq(p.dayItems("2027-01-06"), [{ kind: "block", id: b.id, title: "A", time: "07:30", min: 15, done: false, main: true, goal: g.id, clash: "" }, { kind: "fixed", id: f.id, title: "Work", time: "09:00", min: 480, done: false, main: false, goal: "", clash: "" }, { kind: "block", id: c.id, title: "Bike ride", time: "", min: 30, done: true, main: false, goal: "", clash: "" }]);
+  eq(p.dayItems("2027-01-06"), [{ kind: "block", id: b.id, title: "A", time: "07:30", part: "", min: 15, done: false, main: true, goal: g.id, clash: "" }, { kind: "fixed", id: f.id, title: "Work", time: "09:00", part: "", min: 480, done: false, main: false, goal: "", clash: "" }, { kind: "block", id: c.id, title: "Bike ride", time: "", part: "", min: 30, done: true, main: false, goal: "", clash: "" }]);
   eq(p.dayItems("2027-01-09"), []); assert.equal(p.dayItems("2027-01-07").length, 1);
 });
 test("red follows the main goal of the time", () => {
@@ -539,7 +559,7 @@ test("the app blocker gets the plan of this week and the next", () => {
   const put = o => p.S.blocks.push(p.newBlock(o)); put({ date: "2027-01-12", time: "08:00", min: 25, goal: id, done: true }); put({ date: "2027-01-10", time: "08:00", goal: id }); put({ date: "2027-01-25", time: "08:00", goal: id }); put({ date: "2027-01-24", time: "", min: 45, title: "Dinner" });
   const w = p.handover().w, B = p.S.blocks;
   eq(w.f, [{ i: p.S.fixed[0].id, t: "Work", d: "12345", h: "09:00", n: 480 }]);
-  eq(w.b, [{ i: B[0].id, g: "0.1", t: "Learn Korean", d: "2027-01-12", h: "08:00", n: 25, x: 1 }, ...["15", "19", "22"].map(d => ({ i: "", g: "0.1", t: "Learn Korean", d: `2027-01-${d}`, h: "07:30", n: 25 })), { i: B[3].id, t: "Dinner", d: "2027-01-24", h: "", n: 45 }]);
+  eq(w.b, [{ i: B[0].id, g: "0.1", t: "Learn Korean", d: "2027-01-12", h: "08:00", n: 25, x: 1 }, ...["15", "19", "22"].map(d => ({ i: "", g: "0.1", t: "Learn Korean", d: `2027-01-${d}`, h: "07:30", n: 25 })), { i: B[3].id, t: "Dinner", d: "2027-01-24", h: "", p: 2, n: 45 }]);
   assert.ok(!JSON.stringify(w).includes("secret"));
 });
 
@@ -549,7 +569,7 @@ test("a year of random use never breaks the rules", () => {
     const p = planner("2026-12-20"), r = random(seed), pick = a => a[Math.floor(r() * a.length)], n = k => Math.floor(r() * k); p.S.sun = seed % 2 === 0; let today = "2026-12-20", ticked = 0;
     const g = () => (pick(p.S.goals) || {}).id, near = () => p.add(today, n(21) - 7), ws = () => p.weekStart(p.add(today, n(3) * 7 - 7));
     const acts = [() => { today = p.add(today, n(9)); day(p, today); }, () => { p.S.areas[n(8)].steps[n(8)] = pick(["learn korean", "Learn Korean words", "run", "read more books", "", "cook"]); }, () => { const a = n(8), i = n(9) - 1; p.leaveSquare(a, i); }, () => { p.takeSquare(n(8), n(9) - 1); }, () => p.setStatus(g(), pick(["main", "main", "side", "later", "paused", "done"])), () => p.again(g(), pick([undefined, p.add(today, n(300) - 20)])), () => p.setDates(g(), pick([{ start: p.add(today, n(200) - 60) }, { by: p.add(today, n(300) - 30) }, { start: p.add(today, n(60)), by: p.add(today, n(300)) }, { start: "", by: "" }])),
-      () => { const can = p.canPlace(ws()), w = ws(), c = p.canPlace(w); assert.equal(p.place(w), c); assert.equal(p.canPlace(w), 0); return can; }, () => p.toggleDay(g(), near()), () => p.setPlan(g(), { time: pick(["07:30", "19:00", "", "x"]), min: pick([10, 30, "45"]), days: Array.from({ length: n(5) }, () => n(7)) }), () => p.copyWeek(ws()), () => { const b = pick(p.S.blocks); if (b) p.move(b.id, { date: near(), time: pick(["08:00", ""]), min: 20 }); },
+      () => { const can = p.canPlace(ws()), w = ws(), c = p.canPlace(w); assert.equal(p.place(w), c); assert.equal(p.canPlace(w), 0); return can; }, () => p.put(g(), near(), n(4)), () => { const w = ws(), c = p.ideasFor(w).length; assert.equal(p.takeIdeas(w).length, c); assert.equal(p.ideasFor(w).length, 0); }, () => p.takeOut((pick(p.S.blocks.filter(x => !x.done)) || {}).id), () => p.setPlan(g(), { time: pick(["07:30", "19:00", "", "x"]), min: pick([10, 30, "45"]), days: Array.from({ length: n(5) }, () => n(7)) }), () => p.copyWeek(ws()), () => { const b = pick(p.S.blocks); if (b) p.move(b.id, { date: near(), time: pick(["08:00", ""]), min: 20 }); },
       () => { const b = pick(p.S.blocks.filter(x => !x.done && x.date <= today)); if (b) { p.move(b.id, { done: true }); ticked++; } }, () => { const b = pick(p.S.blocks.filter(x => !x.done && x.date > today)); if (b) { const own = b.date; p.tick(b.id); assert.deepEqual([b.date, b.was], [today, own]); if (r() < 0.4) { p.tick(b.id); assert.deepEqual([b.date, b.was, b.done], [own, "", false]); } else ticked++; } }, () => { p.addStep(g(), pick(["Buy a notebook", "Call the club"])); p.tickStep(g(), n(4)); }, () => { p.review(ws(), { closer: pick(["yes", "bit", "no"]), ...(r() < 0.5 ? { on: today } : {}) }); }, () => { p.addPlans(p.fromAi(plan({ ...K, title: pick(["Learn Korean every day", "Run a half marathon", "Read ten pages"]), from: pick(["", "learn korean", "run"]) }))); }, () => { if (r() < 0.15) p.removeGoal(g()); }, () => { p.S.reviews[p.weekKey(ws())] = { well: "x", dropped: "", change: "" }; }];
     for (let i = 0; i < 700; i++) {
       pick(acts)(); const S = p.S, m = plain(S.mains), main = p.mainGoal(), where = `seed ${seed}, step ${i}, ${today}`;

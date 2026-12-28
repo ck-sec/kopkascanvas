@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9jBjC98GquCfXx3duosBABsH8stzfkEmRMAKf66d4Qc='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-oNX8Sx/7/Ag0rTdgd3mQ8NfqLcLGihoJ55+jjbr6aqU='; style-src 'unsafe-inline'; img-src 'self' data:; font-src data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Goal Planner 2027 · Christoph Kopka</title>
 <meta name="description" content="A free, open-source goal planner that works offline and keeps your goals on your own device. Collect ideas, choose one main goal, plan your week and look back.">
 <meta name="author" content="Christoph Kopka">
@@ -212,21 +212,23 @@ textarea.f-in { min-height: 76px; resize: none; field-sizing: content; display: 
 
 /* ---- the week ---- */
 .weekbar { display: flex; align-items: center; gap: 10px; } .weekbar > div { min-width: 124px; text-align: center; line-height: 1.2; } .weekbar b { font-weight: 800; } .weekbar .btn { margin-bottom: 4px; } .weekbar.solo { padding-right: 38px; } .weekbar.solo > div { flex: 1; min-width: 0; } .weekbar.solo h1 { font-size: 22px; } .top { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; justify-content: space-between; } .top h1 { flex: 1 1 auto; }
-.lanes, .hourrow { --d: 46px; } [data-side="1"] :is(.lanes, .hourrow) { --d: 62px; } .lanes { display: grid; gap: var(--g, 5px); }
-.lane { display: grid; grid-template-columns: var(--d) minmax(0, 1fr); align-items: stretch; } .lane .d { align-self: center; font-weight: 800; line-height: 1.05; font-size: 15px; } .lane .d small { display: block; font-size: 12.5px; font-weight: 650; color: var(--ink2); } [data-side="1"] .lane .d { font-size: 17px; }
-.road { position: relative; min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding: 5px 38px 5px 7px; border-radius: 14px; background: var(--c); box-shadow: inset 0 -4px 0 rgb(20 40 75 / .15); } .lane.w .road { box-shadow: inset 0 0 0 2.5px var(--ice2), inset 0 -5px 0 var(--ice2); }
-.road .tap { position: absolute; inset: 0; width: 100%; border-radius: 14px; } .road .tap:focus-visible { outline-offset: -4px; } .road :focus-visible { outline-color: var(--t); }
-.road .add { position: absolute; right: 7px; top: 50%; translate: 0 -50%; width: 24px; height: 24px; border-radius: 8px; background: color-mix(in srgb, var(--t) 16%, transparent); color: var(--t); display: grid; place-items: center; pointer-events: none; } .road .add svg { width: 15px; height: 15px; }
-.lane .plus { opacity: 0; } @media (hover: hover) { .road .tap:hover ~ .plus, .road .tap:focus-visible ~ .plus { opacity: .92; } .road .tap:hover ~ .add { background: color-mix(in srgb, var(--t) 30%, transparent); } }
-.road .plus { position: absolute; left: 13px; max-width: calc(100% - 66px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; top: 50%; translate: 0 -50%; pointer-events: none; font-weight: 700; color: var(--t); font-size: 15px; transition: opacity .15s; }
-.tag { position: relative; display: inline-flex; align-items: stretch; max-width: 100%; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 700; font-size: 15px; line-height: 1.18; } .tag.main { background: var(--red); } .tag.fix { background: #fff; color: var(--ink); box-shadow: 0 0 0 2px rgb(20 40 75 / .13); font-weight: 600; }
-.tag button { min-height: calc(var(--u, 43px) - 5px); min-width: 0; } .tag .name { padding: var(--pv, 5px) 11px; display: flex; align-items: center; gap: 6px; white-space: nowrap; } .tag .name b { font-weight: inherit; overflow: hidden; text-overflow: ellipsis; } .tag .name span { flex: none; }
-.tag.at { position: absolute; max-width: none; } .tag.at.slim .tick { width: 31px; } .tag.at.slim .name { padding-inline: 9px; } .tag.at.slim .tick + .name { padding-inline: 0 8px; } .tag .len { position: absolute; bottom: -5px; height: 4px; border-radius: 2px; background: var(--t); } .hours { position: relative; height: 19px; margin-left: var(--d); font-size: 13px; font-weight: 650; color: var(--ink2); } .hours span { position: absolute; translate: -50% 0; }
+.tell { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; } .tell p { font-size: 15px; line-height: 1.25; } .tell .btn { flex: none; } :root:not([data-side="1"]) .tell p { font-size: 14px; } :root:not([data-side="1"]) .tell .btn { min-height: 36px; padding: 5px 11px; font-size: 14px; } .dash { display: inline-block; width: 20px; height: 13px; margin-right: 7px; vertical-align: -1px; border: 2px dashed var(--ink); border-radius: 5px; }
+.board { --d: 40px; --f: 12.2px; --h: 28px; --s: 17px; display: grid; gap: 4px; } [data-side="1"] .board { --d: 66px; --f: 15px; --h: 36px; --s: 23px; gap: 5px; } [data-side="1"][data-tight="1"] .board { --h: 32px; --s: 21px; --f: 14.5px; } [data-side="1"]:is([data-tight="2"], [data-tight="3"]) .board { --h: 27px; --s: 18px; --f: 13.5px; gap: 4px; } [data-side="1"][data-less="3"] .board { --h: 22px; --s: 16px; --f: 13px; gap: 3px; }
+.heads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 0 4px 0 calc(var(--d) + 4px); font-size: var(--f); font-weight: 700; color: var(--ink2); text-align: center; }
+.lane { display: grid; grid-template-columns: var(--d) minmax(0, 1fr); } .lane .d { text-align: left; font-weight: 800; line-height: 1.05; font-size: 15px; border-radius: 10px; } .lane .d small { display: block; font-size: 12.5px; font-weight: 650; color: var(--ink2); } .lane.now .d small { color: var(--red); font-weight: 800; } [data-side="1"] .lane .d { font-size: 17px; }
+.road { min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: auto; gap: 3px 4px; padding: 3px 4px 6px; border-radius: 12px; background: var(--c); box-shadow: inset 0 -4px 0 rgb(20 40 75 / .15); } .lane.w .road { box-shadow: inset 0 0 0 2.5px var(--ice2), inset 0 -5px 0 var(--ice2); } .road :focus-visible { outline-color: var(--t); outline-offset: -3px; }
+.cell3 { min-width: 0; display: grid; gap: 3px; align-content: start; border-radius: 9px; } .cell3:has(> .slot) { align-content: stretch; } .cell3.into { background: color-mix(in srgb, var(--t) 24%, transparent); box-shadow: 0 0 0 2.5px var(--t); }
+.tag { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; } .board .tag:not(.done) { cursor: grab; } .tag.away { opacity: .3; } .tag.held { position: fixed; z-index: 60; pointer-events: none; cursor: grabbing; rotate: 2deg; scale: 1.06; margin: 0; --h: 28px; box-shadow: 0 12px 26px rgb(20 40 75 / .4); transition: scale .15s; } body:has(> .held) { cursor: grabbing; }
+.fix { position: relative; min-width: 0; min-height: var(--s); padding: 1px 8px; border-radius: 7px; background: rgb(255 255 255 / .86); color: var(--ink); font-size: calc(var(--f) - 1px); font-weight: 650; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; } .lane.w .fix { background: var(--ice); } .fix b { font-weight: inherit; } .fix::after { content: ""; position: absolute; inset: -3px 0; } [data-side="1"] .fix { padding-inline: 11px; }
+.slot { min-height: calc(var(--h) - 3px); border-radius: 9px; background: color-mix(in srgb, var(--t) 9%, transparent); color: var(--t); display: grid; place-items: center; } .slot svg { width: 14px; height: 14px; opacity: .75; } @media (hover: hover) { .slot:hover { background: color-mix(in srgb, var(--t) 22%, transparent); } }
+.tag { min-width: 0; min-height: var(--h); display: flex; align-items: center; border-radius: 9px; background: var(--ink); color: #fff; font-weight: 700; font-size: var(--f); line-height: 1.1; text-align: left; } .tag.main { background: var(--red); } .tag .name { flex: 1; min-width: 0; min-height: var(--h); padding: 0 5px; display: flex; align-items: center; } .tag .name > span { min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; hyphens: auto; } .tag .name b { font-weight: inherit; } .tag .name i { font-style: normal; font-weight: 550; opacity: .85; } .tag .tick { width: 23px; } .tag .tick + .name { padding-left: 0; } .tag .tick i { width: 15px; height: 15px; border-width: 2px; border-radius: 5px; } .tag .tick svg { width: 11px; height: 11px; } .tag.done { opacity: .72; } [data-side="1"] .tag.done .name b { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+[data-side="1"] .tag .name { padding-inline: 10px; } [data-side="1"] .tag .tick { width: 34px; min-height: var(--h); } [data-side="1"] .tag .tick i { width: 19px; height: 19px; border-radius: 6px; } [data-side="1"] .tag .tick svg { width: 14px; height: 14px; }
+.tag.maybe { background: color-mix(in srgb, var(--c) 30%, #fff); color: var(--ink); border: 2px dashed var(--ink); } .tag.maybe .name { min-height: calc(var(--h) - 4px); padding: 0 4px; } @media (hover: hover) { .tag.maybe:hover { background: #fff; } }
 .tick { flex: none; width: 38px; display: grid; place-items: center; } .tick + .name { padding-left: 0; } .tick i { width: min(24px, var(--u, 43px) - 9px); height: min(24px, var(--u, 43px) - 9px); border-radius: 8px; border: 2.5px solid currentColor; display: grid; place-items: center; } .tick svg { width: 16px; height: 16px; opacity: 0; }
 [aria-checked=true] i { background: #fff; border-color: #fff; color: var(--ink); } .tag.main [aria-checked=true] i { color: var(--red); } [aria-checked=true] svg { opacity: 1; }
-.tag.drop { animation: drop .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--k, 0) * 90ms + .45s); } @keyframes drop { from { transform: translateY(-46px) rotate(-4deg); opacity: 0; } } .tag.pop { animation: pop .38s cubic-bezier(.2, 1.7, .4, 1); }
-.here { position: absolute; right: 34px; bottom: 5px; width: 30px; height: 38px; pointer-events: none; } .here svg { position: absolute; left: 0; top: 0; overflow: visible; }
-.road.one { min-height: var(--lane, 46px); padding-block: 4px; padding-right: 34px; gap: 4px; flex-wrap: nowrap; } .road.one.now { padding-right: 62px; } .road.one.two { flex-wrap: wrap; } .road.one .tag { font-size: 14.5px; min-width: 0; } .road.one .tag button { min-height: calc(var(--lane, 46px) - 12px); } .road.one .tag .name { padding: 3px 9px; gap: 5px; max-width: 100%; } .road.one .tag b { white-space: nowrap; } .road.one .tag.slim { font-size: 14px; } .road.one .tag.slim .name { padding: 3px 5.5px; } .road.one .tick { width: 30px; } .road.one .slim .tick { width: 27px; } .road.one .tag .tick + .name, .road.one .tag.slim .tick + .name { padding-left: 0; } .road.one .tick i { width: 17px; height: 17px; border-radius: 5.5px; border-width: 2px; } .road.one .tick svg { width: 12px; height: 12px; }
+.tag.drop { animation: drop .5s cubic-bezier(.3, 1.4, .5, 1) both; animation-delay: calc(var(--k, 0) * 60ms + .3s); } @keyframes drop { from { transform: translateY(-46px) rotate(-4deg); opacity: 0; } } .tag.pop { animation: pop .38s cubic-bezier(.2, 1.7, .4, 1); }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } .three label, .three button { --c: var(--ink); --t: #fff; min-height: 46px !important; font-size: 15px !important; } .picks { display: grid; gap: 7px; } .picks h3 { font-size: 15px; } #sheet .picks .check { margin: 0; }
+.pick { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 7px 14px 7px 12px; border-radius: 14px; background: var(--ice); border-left: 8px solid var(--c); text-align: left; } .pick span { flex: 1; min-width: 0; } .pick b { display: block; font-weight: 750; line-height: 1.2; overflow-wrap: anywhere; } .pick small { display: block; margin-top: 2px; line-height: 1.3; color: var(--ink2); } .pick svg { flex: none; width: 18px; height: 18px; } @media (hover: hover) { .pick:hover { background: var(--ice2); } }
 :root:not([data-side="1"]) .did li, :root:not([data-side="1"]) .did .name { min-height: 54px; } :root:not([data-side="1"]) .did .tick { height: 54px; }
 
 /* ---- the plan as a to-do list ---- */
@@ -297,7 +299,7 @@ textarea.f-in { min-height: 76px; resize: none; field-sizing: content; display: 
 .pt { background: var(--red); color: #fff; border-radius: 3mm; padding: 1.8mm 4mm 2.2mm; display: grid; gap: .4mm; max-width: 104mm; min-width: 74mm; font-weight: 600; font-size: 8.5pt; } .pt b { font: 400 13pt/1.1 Display, sans-serif; overflow-wrap: anywhere; } .pt.no { background: none; color: var(--ink); border: .7mm solid var(--red); min-height: 17mm; min-width: 96mm; align-content: start; }
 .paper header > :first-child { flex: 1; } .pp { flex: none; width: 15mm; margin-bottom: -5.5mm; } .pp svg { display: block; margin-left: -8mm; }
 .pl { display: grid; grid-auto-rows: minmax(0, 1fr); gap: 1.5mm; } .pl > div { display: grid; grid-template-columns: 23mm minmax(0, 1fr); background: var(--c); color: var(--t); border-radius: 2.6mm; padding: .8mm; } .pl > .w, .p9 > .w { background: var(--ice2); } .pl > div > b { font: 400 14pt/1 Display, sans-serif; align-self: center; padding-left: 2.6mm; } .pl small { display: block; font: 700 7.5pt/1.2 Text, sans-serif; margin-top: .6mm; }
-.pl > div > div, .paper footer p { background: linear-gradient(#dfeafb .25mm, transparent .25mm) 0 2.2mm / 4.4mm 4.4mm, linear-gradient(90deg, #dfeafb .25mm, transparent .25mm) 2.2mm 0 / 4.4mm 4.4mm, #fff; color: var(--ink); } .pl > div > div { border-radius: 2mm; display: flex; flex-wrap: wrap; gap: 1mm 2mm; align-items: center; align-content: center; padding: 1mm 2.4mm; overflow: hidden; }
+.pl > div > div, .paper footer p { background: linear-gradient(#dfeafb .25mm, transparent .25mm) 0 2.2mm / 4.4mm 4.4mm, linear-gradient(90deg, #dfeafb .25mm, transparent .25mm) 2.2mm 0 / 4.4mm 4.4mm, #fff; color: var(--ink); } .pl > div > div { border-radius: 2mm; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: hidden; } .pl > div > div > div { display: flex; flex-wrap: wrap; gap: .8mm 1.4mm; align-items: center; align-content: center; padding: .8mm 1.6mm; } .pl > div > div > div + div { border-left: .3mm solid #c5d9f3; } .plh { display: grid; grid-template-columns: repeat(3, 1fr); padding-left: 24mm; margin-bottom: -1mm; font-weight: 700; text-align: center; }
 .pl p { display: inline-flex; align-items: center; gap: 1.6mm; background: #fff; box-shadow: inset 0 0 0 .4mm var(--ink); border-radius: 1.7mm; padding: 1.1mm 2.6mm 1.1mm 1.8mm; font-weight: 700; } .pl .m { background: var(--red); color: #fff; box-shadow: none; } .pl .x { background: var(--ice); box-shadow: none; font-weight: 600; padding-left: 2.6mm; } .pl i { width: 3.6mm; height: 3.6mm; border-radius: 1mm; background: #fff; box-shadow: inset 0 0 0 .4mm var(--ink); color: var(--ink); font: 800 8pt/3.6mm sans-serif; text-align: center; } .pl .m i { box-shadow: none; }
 .paper footer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.6mm; } .paper footer div { background: var(--c); color: var(--t); border-radius: 2.6mm; padding: .8mm; } .paper footer b { display: block; font-weight: 800; padding: .6mm 2.4mm 1mm; } .paper footer p { height: 23mm; border-radius: 2mm; padding: 1.4mm 2.4mm; overflow: hidden; font-size: 8.5pt; }
 .p9 { display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 2.2mm; } .p9 > div { background: var(--c); color: var(--t); border-radius: 3.2mm; padding: 1.3mm; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: .9mm; } .p9 p, .p9 b { display: grid; place-items: center; text-align: center; overflow: hidden; overflow-wrap: anywhere; } .p9 p { background: #fff; color: var(--ink); border-radius: 1.5mm; padding: .6mm 1mm; font-size: 8.5pt; line-height: 1.12; font-weight: 600; } .p9 b { font: 400 10.5pt/1.05 Display, sans-serif; } .p9 .s1 { font-size: 7pt; } .p9 .s2 { font-size: 5.6pt; } .p9 > .home { background: none; padding: 1.3mm 0; } .p9 .home p { background: var(--c); color: var(--t); font-weight: 800; } .p9 .home .w { box-shadow: inset 0 0 0 .7mm var(--ice2); } .p9 .home b { font-size: 17pt; }
@@ -446,6 +448,11 @@ const clock = t => {
   if (!t) return ""; if (core.h12 === undefined) try { core.h12 = !!new Intl.DateTimeFormat((typeof navigator === "object" && navigator.language) || "en-GB", { hour: "numeric" }).resolvedOptions().hour12; } catch { core.h12 = false; } // an odd language setting must not stop the page
   const [h, m] = t.split(":").map(Number); return core.h12 ? new Date(2000, 0, 1, h, m).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : t;
 };
+/* A day has three parts, like on a whiteboard: 0 is the morning until 11, 1 is midday until 17, 2 the evening. What has a time is in the part
+   of that time, everything else says so itself (part). `reach` are all the parts it takes up: work from 9 to 5 is in the morning and at midday. */
+const PART = ["Morning", "Midday", "Evening"], EDGE = [0, 660, 1020, 1440], toPart = v => [0, 1, 2].includes(v) ? v : "";
+const partAt = t => mins(t) < EDGE[1] ? 0 : mins(t) < EDGE[2] ? 1 : 2, partOf = x => x.time ? partAt(x.time) : toPart(x.part) === "" ? 2 : x.part;
+const reach = x => [0, 1, 2].filter(p => p === partOf(x) || x.time && Math.min(mins(x.time) + x.min, EDGE[p + 1]) - Math.max(mins(x.time), EDGE[p]) >= 60);
 const dur = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? h + " h" + (r ? " " + r + " min" : "") : r + " min"; };
 
 /* ---------- state ---------- */
@@ -455,7 +462,7 @@ const sundayStart = () => { try { const l = new Intl.Locale(navigator.language),
 /* `began` is the day the planner was first used, so nobody is asked to look back on a week before that.
    mains: from the first to the last day, both included. For the goal that is the main goal now, `to` is the planned end. */
 const blank = () => ({ app: KEY, v: 1, year: +now().slice(0, 4) + (now().slice(5, 7) > "09" ? 1 : 0), sun: sundayStart(), lookback: 6, motto: "", started: false, saved: "", began: now(),
-  areas: Array.from({ length: 8 }, () => ({ name: "", steps: Array(8).fill("") })), goals: [], mains: [], fixed: [], blocks: [], reviews: {} });
+  areas: Array.from({ length: 8 }, () => ({ name: "", steps: Array(8).fill("") })), goals: [], mains: [], fixed: [], blocks: [], no: [], reviews: {} }); // no: "goal@day" for a session that was taken out, so that it isn't suggested again
 
 /* Every saved, restored or pasted plan passes through here, so a broken or edited file can't bring in anything unexpected.
    All of these take anything at all and never throw. Text can still contain HTML, so the screen puts it through esc(). */
@@ -481,11 +488,11 @@ const MOST = 60, newStep = x => ({ t: str(x && typeof x === "object" ? x.t : x, 
 const newGoal = o => { const k = str(o.status), sq = /^[0-7]\.[0-7]$/.test(str(o.sq)) ? o.sq : ""; return {
   id: isId(o.id) ? o.id : uid(), title: str(o.title, 200).trim() || "Untitled", status: k === "small" ? "side" : Object.hasOwn(STATUS, k) ? k : "later",
   since: isDate(o.since) ? o.since : "", until: isDate(o.until) ? o.until : "", area: str(o.area, 80), why: str(o.why, 600), measure: str(o.measure, 400), instead: str(o.instead, 200).trim(), start: toDay(o.start), by: toDay(o.start) > (toDay(o.by) || "9") ? "" : toDay(o.by),
-  days: toDays(o.days), time: toTime(o.time), min: toMin(o.min), if: ifPart(o.if), then: thenPart(o.then),
+  days: toDays(o.days), time: toTime(o.time), part: toPart(o.part), min: toMin(o.min), if: ifPart(o.if), then: thenPart(o.then),
   steps: list(o.steps).slice(0, MOST).map(newStep).filter(x => x.t),
   sq, wish: sq ? str(o.wish, 160) : "" }; }; // the goal's square in the grid as "area.step", and what that square said last
 const newFixed = o => ({ id: isId(o.id) ? o.id : uid(), title: str(o.title, 120).trim() || "Untitled", days: toDays(o.days), time: toTime(o.time) || "09:00", min: toMin(o.min, 60) });
-const newBlock = o => ({ id: isId(o.id) ? o.id : uid(), date: isDate(o.date) ? o.date : "", time: toTime(o.time), min: toMin(o.min), title: str(o.title, 200).trim(), goal: isId(o.goal) ? o.goal : "", done: !!o.done, extra: !!o.extra, was: o.done && isDate(o.was) ? o.was : "" }); // was: its own day, when it was done before that
+const newBlock = o => ({ id: isId(o.id) ? o.id : uid(), date: isDate(o.date) ? o.date : "", time: toTime(o.time), part: toPart(o.part), min: toMin(o.min), title: str(o.title, 200).trim(), goal: isId(o.goal) ? o.goal : "", done: !!o.done, extra: !!o.extra, was: o.done && isDate(o.was) ? o.was : "" }); // was: its own day, when it was done before that
 
 /* Three months: from a day up to the 15th to the end of the month two months later, after the 15th one month longer.
    Before the planner's year begins, a main goal without a start of its own counts from 1 January. */
@@ -526,6 +533,7 @@ function clean(o) {
   s.fixed = things(o.fixed, 200, newFixed);
   const perDay = {}; s.blocks = things(list(o.blocks).filter(b => b && isDate(b.date) && (perDay[b.date] = (perDay[b.date] || 0) + 1) <= 60), 20000, newBlock); // a broken file with thousands of entries on one day would freeze the page
   const ids = new Set(s.goals.map(g => g.id)); s.blocks.forEach(b => { if (!ids.has(b.goal)) b.goal = ""; }); // a block's goal always exists
+  s.no = list(o.no).map(x => str(x).split("@")).filter(([g, d]) => ids.has(g) && isDate(d)).slice(-500).map(x => x.slice(0, 2).join("@"));
   for (const [k, r] of Object.entries(o.reviews && typeof o.reviews === "object" ? o.reviews : {})) {
     if (!r || !isDate(k) || dow(k)) continue;
     const x = { well: str(r.well, 4000), dropped: str(r.dropped, 4000), change: str(r.change, 4000), ...(CLOSER.includes(r.closer) ? { closer: r.closer } : {}), ...(isDate(r.on) ? { on: r.on } : {}) };
@@ -554,12 +562,13 @@ const weekDays = ws => Array.from({ length: 7 }, (_, i) => add(ws, i));
 const dayOrder = () => S.sun ? [6, 0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5, 6];
 const weekName = ws => { const e = add(ws, 6), same = ws.slice(0, 7) === e.slice(0, 7); return fmt(ws, same ? { day: "numeric" } : { day: "numeric", month: "short" }) + "–" + fmt(e, { day: "numeric", month: "short" }); };
 const overlap = (a, b) => !!(a.time && b.time) && mins(a.time) < mins(b.time) + b.min && mins(b.time) < mins(a.time) + a.min;
-const byTime = (a, b) => { const x = a.time || "99", y = b.time || "99"; return x < y ? -1 : x > y ? 1 : 0; };
+const byTime = (a, b) => { const at = v => v.time || ["10:59", "16:59", "99"][partOf(v)], x = at(a), y = at(b); return x < y ? -1 : x > y ? 1 : 0; };
 const daysText = d => { const k = d.join(""); return !d.length ? "" : k === "0123456" ? "every day" : k === "01234" ? "Mon to Fri" : k === "56" ? "weekends" : dayOrder().filter(x => d.includes(x)).map(x => DAY[x]).join(", "); };
-const whenText = g => [daysText(g.days), g.time && clock(g.time), g.days.length && dur(g.min)].filter(Boolean).join(" · ");
+const whenText = g => [daysText(g.days), g.time ? clock(g.time) : g.days.length && toPart(g.part) !== "" && inPart(g.part), g.days.length && dur(g.min)].filter(Boolean).join(" · ");
+const inPart = p => ["in the morning", "at midday", "in the evening"][p];
 const blocksOn = d => S.blocks.filter(b => b.date === d).sort(byTime);
 const fixedOn = d => S.fixed.filter(f => f.days.includes(dow(d))).sort(byTime);
-const doing = g => g.instead || g.title; // a goal like "less phone" stands in the week as what is done instead
+const doing = g => g.instead || (stops(g.title) ? g.title : wording(g.title).name); // a goal like "less phone" stands in the week as what is done instead, and "read every day at 9 pm" as "read"
 const titleOf = b => { const g = goal(b.goal); return b.title || (g && doing(g)) || "Untitled"; };
 const byDay = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : byTime(a, b), ownDay = b => b.was || b.date; // the day it was planned for
 
@@ -626,18 +635,19 @@ function removeGoal(id) { // what was done stays, under the goal's name
   setStatus(id, "later"); dropOpen(id);
   S.mains.forEach(e => { if (e.goal === id) e.title = g.title; });
   S.blocks.forEach(b => { if (b.goal === id) { b.title = b.title || g.title; b.goal = ""; b.extra = true; } }); // extra: copyWeek leaves it out
-  S.goals = S.goals.filter(x => x !== g);
+  S.goals = S.goals.filter(x => x !== g); S.no = S.no.filter(x => !x.startsWith(id + "@"));
 }
 /* Changes when and how long. Open blocks from today on that still had the old time and length move along. Returns how many. */
 function setPlan(id, p) {
   const g = goal(id), t = now(); if (!g) return 0;
-  const old = { time: g.time, min: g.min }, time = toTime(p.time); let n = 0;
+  const old = { time: g.time, min: g.min, part: g.part }, time = toTime(p.time); let n = 0;
   if (p.time !== undefined && (time || !str(p.time).trim())) g.time = time;
+  if (p.part !== undefined) g.part = toPart(p.part);
   if (p.min !== undefined) g.min = toMin(p.min, g.min);
   if (p.days !== undefined) g.days = toDays(p.days);
   if (p.if !== undefined) g.if = ifPart(p.if);
   if (p.then !== undefined) g.then = thenPart(p.then);
-  if (g.time !== old.time || g.min !== old.min) S.blocks.forEach(b => { if (b.goal === id && !b.done && b.date >= t && b.time === old.time && b.min === old.min) { b.time = g.time; b.min = g.min; n++; } });
+  if (g.time !== old.time || g.min !== old.min || g.part !== old.part) S.blocks.forEach(b => { if (b.goal === id && !b.done && b.date >= t && b.time === old.time && b.min === old.min && b.part === old.part) { b.time = g.time; b.min = g.min; b.part = g.part; n++; } });
   return n;
 }
 
@@ -682,20 +692,96 @@ function takeSquare(a, i) { // the goal for a square (i = -1: for the area itsel
 /* ---------- the week ---------- */
 /* The usual days that are still free. A session moved to another day or done before its day counts too, so a goal with four usual days never gets a fifth session. */
 const gaps = (ws, id) => active().filter(g => !id || g.id === id).flatMap(g => {
-  const ds = weekDays(ws).filter(d => d >= now() && inTime(g, d)), usual = ds.filter(d => g.days.includes(dow(d))), has = S.blocks.filter(b => b.goal === g.id && (ds.includes(b.date) || ds.includes(b.was)));
+  const ds = weekDays(ws).filter(d => d >= now() && inTime(g, d)), usual = ds.filter(d => g.days.includes(dow(d)) && !S.no.includes(g.id + "@" + d)), has = S.blocks.filter(b => b.goal === g.id && (ds.includes(b.date) || ds.includes(b.was)));
   return usual.filter(d => !has.some(b => b.date === d || b.was === d)).slice(0, Math.max(0, usual.length - has.length)).map(d => ({ g, d }));
 });
 const canPlace = (ws, id) => gaps(ws, id).length;
-function place(ws, id) { const x = gaps(ws, id); x.forEach(({ g, d }) => S.blocks.push(newBlock({ date: d, time: g.time, min: g.min, goal: g.id }))); return x.length; }
-/* Puts the goal on that day or takes it off again, and keeps its usual days in step. Returns 1 (added), -1 (removed) or 0 (it's done, so it stays). */
-function toggleDay(id, date) {
-  const g = goal(id); if (!g || !isDate(date)) return 0;
-  const on = S.blocks.filter(b => b.goal === id && b.date === date), open = on.filter(b => !b.done), day = dow(date);
-  if (!on.length) { S.blocks.push(newBlock({ date, time: g.time, min: g.min, goal: id })); g.days = toDays([...g.days, day]); return 1; }
-  if (!open.length) return 0;
-  S.blocks = S.blocks.filter(b => !open.includes(b)); if (open.length === on.length) g.days = g.days.filter(x => x !== day);
-  return -1;
+function place(ws, id) { const x = gaps(ws, id); x.forEach(({ g, d }) => S.blocks.push(newBlock({ date: d, time: g.time, part: g.part, min: g.min, goal: g.id }))); return x.length; }
+/* Puts a goal into a part of a day, whatever its usual time is. The day becomes one of its usual days, and a goal that waited is on the side from now on. */
+function put(id, date, part) {
+  const g = goal(id); if (!g || !isDate(date) || toPart(part) === "") return;
+  if (!active().includes(g)) setStatus(id, "side");
+  if (!g.days.length) { const s = suggest(g); if (s) g.min = s.min; if (s && s.time && partAt(s.time) === part) g.time = s.time; if (!g.time) g.part = part; }
+  const own = g.time && partAt(g.time) === part, b = newBlock({ date, time: own ? g.time : "", part, min: g.min, goal: id });
+  g.days = toDays([...g.days, dow(date)]); S.no = S.no.filter(x => x !== id + "@" + date); S.blocks.push(b); return b;
 }
+function takeOut(id) { // deletes an entry, and the planner doesn't suggest that goal for that day again
+  const b = S.blocks.find(x => x.id === id); if (!b) return; S.blocks = S.blocks.filter(x => x !== b);
+  if (b.goal && ownDay(b) >= now()) S.no = [...S.no.filter(x => x.slice(-10) >= add(now(), -7)), b.goal + "@" + ownDay(b)];
+}
+
+/* ---------- suggestions ---------- */
+/* What a goal says about its own time, in English or German: "Read for 15 minutes every day at 9 pm" is { name: "Read", days: all, time: "21:00", min: 15 }.
+   n is how often a week when it names no days. The words at the start of a goal always stay in its name. */
+const DAYS_IN = ["mon(?:day)?s?|montags?", "tue(?:s|sday)?s?|dienstags?", "wed(?:nesday)?s?|mittwochs?", "thu(?:r|rs|rsday)?s?|donnerstags?", "fri(?:day)?s?|freitags?", "sat(?:urday)?s?|samstags?", "sun(?:day)?s?|sonntags?"], ANY = `(?:${DAYS_IN.join("|")})`;
+const COUNT = { once: 1, one: 1, einmal: 1, twice: 2, two: 2, zweimal: 2, three: 3, dreimal: 3, four: 4, viermal: 4, five: 5, six: 6 }, told = new Map();
+function wording(title) {
+  if (told.has(title)) return told.get(title);
+  const o = { name: title, days: [], n: 0, time: "", part: "", min: 0 }; let s = " " + title + " ";
+  const find = (re, f) => { // the first place that makes sense counts, and every one that isn't at the start goes out of the name
+    let hit = false; const g = new RegExp(re.source, "gi"); s = s.replace(g, (...m) => { const at = m[m.length - 2], x = Object.assign(m.slice(0, -2), { index: at }); if (!hit) { if (f(x) === false) return m[0]; hit = true; } return s.slice(0, at).trim() ? " " : m[0]; }); };
+  const hour = (h, m, half) => { const t = toTime(`${h}:${m || "00"}${half ? " " + half + "m" : ""}`); if (!t) return false; o.time = t; };
+  find(/\s(?:(?:at|um|@|gegen)\s*)?(\d{1,2})(?:[:.](\d{2}))?\s?(?:([ap])\.?\s?m\b\.?|uhr\b(?:\s?(\d{2}))?)/i, m => hour(m[1], m[2] || m[4], m[3]));
+  if (!o.time) find(/\s(?:(?:at|um|@|gegen)\s*)?(\d{1,2}):(\d{2})(?![:\d])/i, m => hour(m[1], m[2]));
+  find(/\s(?:for\s|f\u00fcr\s)?(\d{1,3})[\s-]?(minutes?|mins?|minuten|hours?|h|stunden?)(?:\s(?:a|per|each|every|pro|am|jeden)\s(day|tag))?(?=[\s,.;)])/i, m => {
+    if (/(?:\b(?:in|under|below|than|within|unter|by|sub)|<)\s*$/i.test(s.slice(0, m.index))) return false; // "a half marathon in 2 hours" is a result
+    const n = +m[1] * (/^[hs]/i.test(m[2]) ? 60 : 1); if (!n || n > 240) return false; o.min = n; if (m[3]) o.days = [0, 1, 2, 3, 4, 5, 6]; });
+  find(/\s(every|each|jeden)\s(morning|evening|night|noon|afternoon|morgen|abend|mittag|nachmittag)s?(?=[\s,.;)])/i, m => { o.days = [0, 1, 2, 3, 4, 5, 6]; o.part = /^mor/i.test(m[2]) ? 0 : /noon|mittag/i.test(m[2]) ? 1 : 2; });
+  find(/\s(?:in the|at|am|before|vor dem)\s(morning|evening|night|noon|midday|lunch|afternoon|morgen|abend|mittag|nachmittag|bed)s?(?=[\s,.;)])/i, m => { o.part = /^mor/i.test(m[1]) ? 0 : /noon|mid|lunch|mittag/i.test(m[1]) ? 1 : 2; });
+  if (o.time) o.part = partAt(o.time);
+  find(/\s(?:every\s?day|each day|daily|t\u00e4glich|jeden tag)(?=[\s,.;)])/i, () => { o.days = [0, 1, 2, 3, 4, 5, 6]; });
+  find(/\s(?:on |every |each )?(?:weekdays?|werktags)(?=[\s,.;)])/i, () => { o.days = [0, 1, 2, 3, 4]; });
+  find(/\s(?:on |at |every |each |am |jedes )(?:the )?(?:weekends?|wochenende)(?=[\s,.;)])/i, () => { o.days = [5, 6]; });
+  find(new RegExp(`\\s(?:on|every|each|am|jeden)\\s${ANY}(?:\\s?(?:,|&|\\+|and|und|\\s)\\s?${ANY})*(?=[\\s,.;)])`, "i"), m => { o.days = DAYS_IN.flatMap((d, i) => new RegExp(`\\b(?:${d})\\b`, "i").test(m[0]) ? [i] : []); });
+  find(/\s(?:(\d)\s?(?:x|\u00d7|times|mal)?|(once|twice|einmal|zweimal|dreimal|viermal)|(one|two|three|four|five|six) times)\s?(?:a|per|each|every|pro|die|in der)\s(?:week|woche)(?=[\s,.;)])/i, m => { const n = +(m[1] || COUNT[(m[2] || m[3]).toLowerCase()]); if (!n || n > 7) return false; o.n = n; });
+  s = s.replace(/\s+/g, " ").replace(/\s([,.;)])/g, "$1").replace(/(?:[\s,;:(\u2013-]|\s(?:at|for|on|and|um|und|f\u00fcr))+$/i, "").trim();
+  if (bare(s).length > 2) o.name = s; if (told.size > 2000) told.clear(); told.set(title, o); return o;
+}
+/* How often, how long and when something like this usually works: a start, not a rule. The first line that fits counts. parts: the best one first. */
+const KINDS = [
+  [/\bstoic|meditat|journal|diary|gratitude|breath|pray|tagebuch|achtsam/, 7, 10, [0, 2]], [/\bsleep|\bbed\b|bedtime|schlaf|ins bett/, 7, 15, [2]],
+  [/stretch|yoga|mobility|\bwalk|\bsteps\b|push-?ups?|plank|dehn|spazier/, 5, 15, [1, 0, 2]],
+  [/\bcall\b|\bphone (?:my|mum|mom|dad)|anruf|telefonier/, 1, 30, [2, 1], 1], [/friend|family|parents|grand(?:ma|pa|parents)|date night|dinner|freund|familie|eltern|besuch|visit|\bhost\b/, 1, 120, [2, 1], 1],
+  [/\bcook|\bmeals?\b|\bbake|\bkoch|\bbacken/, 2, 45, [2, 1]],
+  [/\bruns?\b|running|jog|marathon|\bgym\b|workout|\btrain(?:ing)?\b|exercis|strength|\blift|swim|cycl|\bbike|climb|sport|\blauf|kraft|schwimm|radfahr|muscle|muskel|\bkg\b|\d ?km\b|\bfit\b/, 3, 45, [2, 0]],
+  [/\bread|\bbooks?\b|\blesen|b\u00fccher|\bbuch\b/, 5, 20, [2, 1]],
+  [/learn|study|language|vocab|korean|spanish|french|german|italian|japanese|english|course|exam|certif|practi[cs]e|lern|sprach|\bkurs|pr\u00fcfung|\u00fcben/, 5, 20, [0, 2]],
+  [/write|writing|draw|paint|guitar|piano|music|\bcode|coding|build|video|film|blog|podcast|project|schreib|zeichn|malen|gitarre|klavier|projekt/, 3, 45, [2, 0]],
+  [/clear|clean|tidy|\bfix|cellar|balcony|declutter|\btax|budget|money|\bsav(?:e|ing)|aufr\u00e4um|putz|keller|\bsparen|steuer/, 1, 45, [1, 0], 1]];
+const SPREAD = { 1: [[5], [6], [2], [0], [1], [3], [4]], 2: [[1, 4], [0, 3], [2, 5], [1, 5], [3, 6]], 3: [[0, 2, 4], [1, 3, 5], [0, 2, 5], [1, 3, 6]], 4: [[0, 1, 3, 5], [0, 2, 4, 6], [1, 2, 4, 5]], 5: [[0, 1, 2, 3, 4]], 6: [[0, 1, 2, 3, 4, 5]], 7: [[0, 1, 2, 3, 4, 5, 6]] };
+/* How many of the goals' sessions are in every part of the seven days of that week already. */
+function loadOf(ws, but) {
+  const n = Array.from({ length: 7 }, () => [0, 0, 0]); weekDays(ws).forEach(d => blocksOn(d).forEach(b => { if (b.goal !== but) n[dow(d)][partOf(b)]++; }));
+  gaps(ws).forEach(({ g, d }) => { if (g.id !== but) n[dow(d)][partOf(g)]++; }); return n;
+}
+/* A plan for a goal without usual days: { days, time, part, min }. What its own words say comes first, then what is usual for something like it.
+   It goes where the least is going on, and around what's fixed. null for a goal about stopping something, as long as nobody said what is done instead. */
+function suggest(g, load = loadOf(weekStart(now()), g.id)) {
+  const text = g.instead || g.title, w = wording(text), t = norm(g.title + " " + g.instead); if (stops(g.title) && !g.instead) return null;
+  const [, often, long, parts] = KINDS.find(k => k[0].test(t)) || [0, 3, 30, [2, 1, 0]], min = w.min || (g.min !== 30 ? g.min : long), time = g.time || w.time, set = time ? partAt(time) : toPart(g.part) !== "" ? g.part : w.part;
+  const free = (d, p) => { const a = [360, 660, 1020][p], b = [660, 1020, 1320][p]; return b - a - S.fixed.filter(f => f.days.includes(d)).reduce((s, f) => s + Math.max(0, Math.min(b, mins(f.time) + f.min) - Math.max(a, mins(f.time))), 0); };
+  const cost = (d, p) => load[d][p] * 3 + load[d].reduce((s, n) => s + n) + (free(d, p) >= min ? 0 : p === 1 && min <= 20 ? 2 : 20); // something short also fits into a lunch break
+  let best = null; for (const days of w.days.length ? [w.days] : SPREAD[w.n || often]) (set === "" ? parts : [set]).forEach((p, i) => { const c = days.reduce((s, d) => s + cost(d, p), 0) / days.length + i * 1.5; if (!best || c < best.c - .01) best = { c, days, part: p }; });
+  return { days: best.days, time, part: best.part, min };
+}
+/* What the planner would put into this week: the usual days that are still free, and for goals without any a suggestion. Nothing of it is in the plan until somebody takes it. */
+function ideasFor(ws) {
+  const ds = weekDays(ws), load = loadOf(ws), out = [], main = mainGoal();
+  for (const g of [main, ...active().filter(x => x !== main)]) {
+    if (!g) continue; if (g.days.length) { out.push(...gaps(ws, g.id).map(({ d }) => ({ g, d, time: g.time, part: partOf(g), min: g.min }))); continue; }
+    if (S.blocks.some(b => b.goal === g.id && (ds.includes(b.date) || ds.includes(b.was)))) continue; const s = suggest(g, load); if (!s) continue;
+    s.days.forEach(d => { load[d][s.part]++; }); out.push(...ds.filter(d => d >= now() && s.days.includes(dow(d)) && inTime(g, d) && !S.no.includes(g.id + "@" + d)).map(d => ({ g, d, time: s.time, part: s.part, min: s.min, s })));
+  }
+  return out;
+}
+/* Takes suggestions into the plan, all of them or one: { id, date }. A goal without usual days keeps the suggested ones. Returns the new entries. */
+function takeIdeas(ws, only) {
+  const l = ideasFor(ws).filter(x => !only || x.g.id === only.id && x.d === only.date);
+  return l.map(x => { if (x.s && !x.g.days.length) setPlan(x.g.id, x.s); const b = newBlock({ date: x.d, time: x.time, part: x.part, min: x.min, goal: x.g.id }); S.blocks.push(b); return b; });
+}
+/* How often a week it is meant to happen, for "2 of 5 this week". */
+const often = g => g.days.length || ((suggest(g) || { days: [] }).days.length);
+
 /* Copies the week before into this one, from today on. Skips extras, goals that aren't active, and days that already have the same thing. */
 function copyWeek(ws) {
   const t = now(), from = weekDays(add(ws, -7)), to = weekDays(ws), there = S.blocks.filter(b => to.includes(ownDay(b))), fresh = [];
@@ -722,6 +808,7 @@ function move(id, p) { // changes only what is given: { date, time, min, title, 
   const b = S.blocks.find(x => x.id === id), time = toTime(p.time); if (!b) return;
   if (isDate(p.date) && p.date !== b.date) { b.date = p.date; b.was = ""; }
   if (p.time !== undefined && (time || !str(p.time).trim())) b.time = time;
+  if (p.part !== undefined) b.part = toPart(p.part);
   if (p.min !== undefined) b.min = toMin(p.min, b.min);
   if (p.title !== undefined) b.title = str(p.title, 200).trim();
   if (p.goal === "" || goal(p.goal)) b.goal = p.goal;
@@ -731,8 +818,8 @@ function move(id, p) { // changes only what is given: { date, time, min, title, 
    nor fixed, otherwise on the later one. Nothing on done items or past days, and past days don't show what's fixed. */
 function dayItems(date) {
   const past = date < now(), yields = x => x.kind === "block" && !x.main;
-  const all = [...(past ? [] : fixedOn(date)).map(f => ({ kind: "fixed", id: f.id, title: f.title, time: f.time, min: f.min, done: false, main: false, goal: "", clash: "" })),
-    ...blocksOn(date).map(b => ({ kind: "block", id: b.id, title: titleOf(b), time: b.time, min: b.min, done: b.done, main: isMain(b), goal: b.goal, clash: "" }))].sort(byTime);
+  const all = [...(past ? [] : fixedOn(date)).map(f => ({ kind: "fixed", id: f.id, title: f.title, time: f.time, part: "", min: f.min, done: false, main: false, goal: "", clash: "" })),
+    ...blocksOn(date).map(b => ({ kind: "block", id: b.id, title: titleOf(b), time: b.time, part: b.part, min: b.min, done: b.done, main: isMain(b), goal: b.goal, clash: "" }))].sort(byTime);
   if (!past) all.forEach((x, i) => all.slice(i + 1).forEach(y => {
     if (!overlap(x, y)) return;
     const [mark, other] = yields(x) && !yields(y) ? [x, y] : [y, x];
@@ -880,12 +967,12 @@ async function makeBackup(password) {
 }
 /* Every goal that isn't done and every idea in the grid, for the app blocker Instead: the title, the area and what could be done next.
    Reasons, dates and the week stay here. `title` and `lines` are the main goal once more, for the app's first versions. */
-/* This week and the next, Monday first, with 1 to 7 for the days: f comes back every week, b has its date. A goal's usual days count as planned, also when nobody opened that week yet. */
+/* This week and the next, Monday first, with 1 to 7 for the days: f comes back every week, b has its date, and without a time p says which part of the day. A goal's usual days count as planned, also when nobody opened that week yet. */
 function weekOver() {
   const t = now(), from = add(t, -dow(t)), to = add(from, 13), inIt = d => d >= from && d <= to, text = s => s.trim().slice(0, 80), id = g => g ? { g: g.sq || g.id } : {};
   const f = S.fixed.filter(x => x.days.length && x.title.trim()).map(x => ({ i: x.id, t: text(x.title), d: x.days.map(d => d + 1).sort().join(""), h: x.time, n: x.min }));
-  const b = S.blocks.filter(x => inIt(x.date)).map(x => ({ i: x.id, ...id(goal(x.goal)), t: text(titleOf(x)), d: x.date, h: x.time, n: x.min, ...(x.done ? { x: 1 } : {}) }));
-  const usual = [0, 7].flatMap(n => gaps(add(weekStart(t), n))).filter(x => inIt(x.d)).map(({ g, d }) => ({ i: "", ...id(g), t: text(doing(g)), d, h: g.time, n: g.min }));
+  const b = S.blocks.filter(x => inIt(x.date)).map(x => ({ i: x.id, ...id(goal(x.goal)), t: text(titleOf(x)), d: x.date, h: x.time, ...(x.time ? {} : { p: partOf(x) }), n: x.min, ...(x.done ? { x: 1 } : {}) }));
+  const usual = [0, 7].flatMap(n => gaps(add(weekStart(t), n))).filter(x => inIt(x.d)).map(({ g, d }) => ({ i: "", ...id(g), t: text(doing(g)), d, h: g.time, ...(g.time ? {} : { p: partOf(g) }), n: g.min }));
   return { f, b: [...b, ...usual].sort((x, y) => x.d < y.d ? -1 : x.d > y.d ? 1 : 0) };
 }
 function handover() {
@@ -1684,7 +1771,7 @@ const pics = (at = document) => at.querySelectorAll("svg[data-pic]:empty").forEa
 
 /* A new plan made from Friday on is for the next week, and so is a start from Friday on. Once there is something in this week, this week opens. */
 const firstWeek = d => weekStart(add(d, S.sun ? 2 : 3)), openAt = () => { const w = weekStart(now()); return S.blocks.some(b => b.date >= w && b.date < add(w, 7)) ? w : firstWeek(now()); };
-const V = { at: "hello", area: 0, ws: openAt(), back: reviewDue() || weekStart(now()), plat: "", ret: "", setup: false, wk: "", last: -1, all: false }; // last: the small step touched last, it stays in sight until the page is left; all: show every small step
+const V = { at: "hello", area: 0, ws: openAt(), back: reviewDue() || weekStart(now()), plat: "", ret: "", setup: false, wk: "", last: -1, all: false, hide: "", hint: "" }; // last: the small step touched last, it stays in sight until the page is left; all: show every small step
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true, saved = location.protocol === "file:";
 const platform = () => { const u = navigator.userAgent; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1) ? "iphone" : /Android/.test(u) ? "android" : "computer"; };
 const touch = () => matchMedia("(pointer: coarse)").matches, side = () => Stage.geo.big, roomy = () => side() && !Stage.geo.low;
@@ -1733,42 +1820,19 @@ const weekBar = (k, ws) => { const c = weekStart(now()), n = ws === c ? "This we
 const tickBtn = b => `<button class="tick" role="checkbox" aria-checked="${b.done}" data-a="tick" data-id="${b.id}" aria-label="Done: ${esc(b.title)}, ${LONG[dow(b.date)]}"><i>${CHECK}</i></button>`;
 /* On phones the week is its own title. */
 const weekTop = (h, k, ws) => { if (side()) return `<div class="top"><h1>${h}</h1>${weekBar(k, ws)}</div>`; const c = weekStart(now()), n = ws === c ? "This week" : ws === add(c, 7) ? "Next week" : ws === add(c, -7) ? "Last week" : "", b = (v, l) => `<button class="btn icon" data-a="wk" data-k="${k}" data-n="${v}" aria-label="${l}">${chev(v)}</button>`; return `<div class="weekbar solo">${b(-7, "Previous week")}<div><h1>${n || weekName(ws)}</h1>${n ? weekName(ws) : `<button data-a="wk" data-k="${k}" data-n="0" style="text-decoration:underline">Back to today</button>`}</div>${b(7, "Next week")}</div>`; };
-const span = x => x.len ? `<i class="len" style="left:${x.len[0]}px;width:${x.len[1]}px"></i>` : ""; // from when to when, under the tag
-const tag = x => { const css = [x.x === undefined ? "" : `left:${x.x}px;top:${x.y}px;width:${x.w}px`, x.room ? `width:${x.room}px` : "", x.k === undefined ? "" : "--k:" + x.k].filter(Boolean).join(";"), pos = (x.x === undefined ? "" : " at") + (x.slim ? " slim" : "") + (x.k === undefined ? "" : " drop") + (css ? `" style="${css}` : ""); return x.kind === "fixed" ? `<div class="tag fix${pos}"><button class="name" data-a="fixed" data-id="${x.id}"><b dir="auto">${esc(x.title)}</b>${x.tight ? "" : `<span>${hm(x.time)}</span>`}</button>${span(x)}</div>`
-  : `<div class="tag${x.main ? " main" : ""}${pos}" data-id="${x.id}">${x.bare ? "" : tickBtn(x)}<button class="name" data-a="block" data-id="${x.id}"><b dir="auto">${esc(x.title)}</b>${x.time && !x.tight ? `<span>${hm(x.time)}</span>` : ""}</button>${span(x)}</div>`; };
-/* On wide screens the lanes are a time axis: every tag sits where its hour is, and tags that would overlap get a second row. */
-let pen2d; const textWidth = (t, font = "700 15px Text, sans-serif") => { pen2d = pen2d || document.createElement("canvas").getContext("2d"); pen2d.font = font; return pen2d.measureText(t).width; };
-/* On phones every lane is one row, and the fullest ones get another row as long as there is room for it. In a row that is
-   too full the tags get a little smaller, then the times go, then the longest names get shorter, the main goal last. A name that
-   would be shorter than its box goes without the box, a tap on it opens the entry. */
-function lineUp(rows, w, tall) {
-  const SIZE = [["700 14.5px Text, sans-serif", 19], ["700 14px Text, sans-serif", 12]];
-  const own = (x, time, slim) => { const [font, air] = SIZE[slim]; return Math.ceil(textWidth(x.title, font) + air + (x.kind === "block" ? 21 : 0) + (time && x.time ? textWidth(hm(x.time), font) + 5 : 0)); };
-  const sum = (row, time, slim) => row.reduce((s, x) => s + own(x, time, slim) + 4, -4), fit = row => [[1, 0], [1, 1], [0, 0], [0, 1]].find(o => sum(row, ...o) <= w);
-  const split = row => { const out = [[]]; row.forEach(x => { const l = out[out.length - 1]; if (l.length && sum([...l, x], 0, 1) > w) out.push([x]); else l.push(x); }); return out; };
-  const over = row => row.length > 3 ? 1e4 : row.length && !fit(row) ? sum(row, 0, 1) - w : 0; let spare = Math.floor((tall + 20 - 7 * 39) / 26), extra = 0;
-  const more = rows.map((r, i) => [over(r), i]).filter(o => o[0] > 0).sort((a, b) => b[0] - a[0]).filter(([o, i]) => { const n = split(rows[i]).length - 1; if (o < 1e4 && n > spare) return false; spare -= n; extra += n; return true; }).map(o => o[1]), lane = Math.max(35, Math.min(46, Math.floor((tall - 28 + 12 * extra) / (7 + extra))));
-  const cut = row => { let left = w - 4 * (row.length - 1); const main = row.find(x => x.main), rest = row.filter(x => x !== main).sort((a, b) => own(a, 0, 1) - own(b, 0, 1)), l = main && left - own(main, 0, 1) >= 46 * rest.length ? [main, ...rest] : [...row].sort((a, b) => own(a, 0, 1) - own(b, 0, 1)); l.forEach((x, j) => { x.room = Math.floor(Math.min(own(x, 0, 1), l[0] === main && !j ? 1e4 : left / (l.length - j))); left -= x.room; x.bare = !x.done && x.room < 72; }); };
-  return { css: `--lane:${lane}px;--g:${lane < 46 ? 4 : 5}px`, cls: rows.map((row, i) => { const wrap = more.includes(i); let air = w; (wrap ? split(row) : [row]).forEach(l => { const o = fit(l), [time, slim] = o || [0, 1]; l.forEach(x => { x.tight = !time; x.slim = !!slim; }); if (!o) cut(l); air = w - (o ? sum(l, ...o) : w); }); return (wrap ? " two" : "") + (row.length && (wrap || air < 28) ? "" : " now"); }) };
-}
-function axis(rows, w, tall) {
-  const all = rows.flat().filter(x => x.time), early = Math.min(6, ...all.map(x => Math.floor(mins(x.time) / 60))), b = Math.max(22, ...all.map(x => Math.min(24, Math.ceil((mins(x.time) + x.min) / 60)))), px = m => (Math.min(m / 60, b) - a) / (b - a) * w, endOf = x => px(mins(x.time) + x.min) + 8; let a = early;
-  const put = row => { const ends = []; row.forEach(x => { let r = ends.findIndex(e => e + 5 <= x.x); if (r < 0) r = ends.length; ends[r] = x.x + x.w; x.r = r; }); return ends.length; };
-  const lay = from => { a = from; return rows.map(it => { const row = [...it].sort((p, q) => (p.time || "").localeCompare(q.time || "")); const size = x => { const own = Math.ceil(textWidth(x.title) + (x.time && !x.tight ? textWidth(hm(x.time)) + 6 : 0)) + (x.slim ? 21 : 25) + (x.kind === "block" ? x.slim ? 21 : 28 : 0), long = x.time ? px(mins(x.time) + x.min) - px(mins(x.time)) - 4 : 0; x.w = Math.round(Math.min(w, Math.max(own, long))); x.x = Math.round(Math.min(w - x.w, x.time ? px(mins(x.time)) : 0)) + 8; }; const whole = () => { row.forEach(x => { x.tight = x.slim = false; size(x); }); return put(row); }, full = whole();
-    let n = full; for (const k of ["tight", "slim"]) if (n > 1) { row.forEach((x, i) => { const y = row[i + 1], z = row[i - 1]; if (x.time && (y && y.x - 5 - x.w < 8 && x.x + x.w > y.x || z && x.x < px(mins(x.time)) + 7 && z.x + z.w + 5 > x.x)) { x[k] = true; size(x); } }); n = put(row); } if (n > 1) { // a name that is longer than its time moves to the left before the lane gets a second row, the bar below it stays at the real time
-      const was = row.map(x => x.x); for (let i = row.length - 2; i >= 0; i--) { const x = row[i], y = row[i + 1], to = y.x - 5 - x.w; if (x.time && x.x > to && to >= 8 && to + x.w > endOf(x) - 9 && mins(x.time) + x.min <= mins(y.time)) x.x = to; }
-      const m = put(row); if (m < n) n = m; else { row.forEach((x, i) => { x.x = was[i]; }); put(row); }
-    } if (n > 1 && n >= full) n = whole();
-    it.forEach(x => { if (x.time) x.len = [Math.round(px(mins(x.time))) + 8 - x.x, Math.max(6, Math.round(px(mins(x.time) + x.min) - px(mins(x.time))))]; }); return Math.max(1, n); }); };
-  const count = l => l.reduce((s, n) => s + n, 0), high = lay([early, early - 1, early - 2].filter(h => h >= 0).map(h => [h, count(lay(h))]).sort((p, q) => p[1] - q[1] || q[0] - p[0])[0][0]); // the axis may start up to two hours earlier when that saves a second row, like a short habit before work
-  const all_ = count(high), full = tall > all_ * 43 + 7 * 17, u = full ? 43 : Math.max(26, Math.min(43, Math.floor((tall - 13 * 4) / all_))), air = full ? 11 : 4; high.forEach((n, i) => { high[i] = n * u + air; rows[i].forEach(x => { x.y = Math.round((air + 1) / 2 + x.r * u); }); }); // the rows get lower on laptops, so that all seven days fit
-  return { css: `--u:${u}px;--g:${full ? 6 : 4}px;--pv:${u < 33 ? 1 : 5}px`, high, hours: `<div class="hours" aria-hidden="true">${Array.from({ length: Math.floor((b - a) / 2) + 1 }, (_, i) => a + i * 2).filter(h => h < b).map(h => `<span style="left:${Math.round(px(h * 60)) + 8}px">${hm(pad(h) + ":00")}</span>`).join("")}</div>` };
-}
-const didRow = (b, sub) => `<li class="${isMain(b) ? "m" : ""}${b.done ? " is" : ""}" style="--c:${wool(b) === "#ffffff" ? "var(--frame)" : wool(b)}">${tickBtn({ ...b, title: titleOf(b) })}<button class="name" data-a="block" data-id="${b.id}"><b dir="auto">${esc(titleOf(b))}</b><span>${sub || [b.was ? "planned for " + LONG[dow(b.was)] : b.time && hm(b.time), dur(b.min)].filter(Boolean).join(", ")}</span></button></li>`;
+/* What stands in the week. Fixed things are a flat strip, a suggestion has a dashed line around it and one tap takes it. On phones there is no room for the box to tick, a tap opens the entry. */
+const drop = x => x.k === undefined ? "" : `" style="--k:${x.k}`;
+const strip = x => `<button class="fix" style="grid-area:${x.row + 1}/${x.at[0] + 1}/auto/span ${x.at.length}" data-a="fixed" data-id="${x.id}"><b dir="auto">${esc(x.title)}</b>${side() || x.at.length > 1 ? ` <span>${hm(x.time)}</span>` : ""}</button>`;
+const tag = x => `<div class="tag${x.main ? " main" : ""}${x.done ? " done" : ""}${x.k === undefined ? "" : " drop"}${drop(x)}" data-id="${x.id}">${side() ? tickBtn(x) : ""}<button class="name" data-a="block" data-id="${x.id}"${x.done ? ` aria-label="${esc(x.title)}, done"` : ""}><span>${x.done && !side() ? "✓ " : ""}<b dir="auto">${esc(x.title)}</b>${x.time ? ` <i>${hm(x.time)}</i>` : ""}</span></button></div>`;
+const maybe = x => `<button class="tag maybe" data-a="take" data-id="${x.g.id}" data-d="${x.d}" aria-label="Take the suggestion: ${esc(doing(x.g))}, ${LONG[dow(x.d)]} ${PART[x.part].toLowerCase()}"><span class="name"><span><b dir="auto">${esc(doing(x.g))}</b>${x.time ? ` <i>${hm(x.time)}</i>` : ""}</span></span></button>`;
+/* The strips of a day share a row when they are at different times. Returns how many rows there are above each part of the day. */
+const stackUp = l => { const top = [0, 0, 0]; l.forEach(x => { x.at = reach(x); x.row = Math.max(...x.at.map(p => top[p])); x.at.forEach(p => { top[p] = x.row + 1; }); }); return top; };
+const whenOf = b => b.time ? hm(b.time) : toPart(b.part) === "" ? "" : PART[b.part].toLowerCase();
+const didRow = (b, sub) => `<li class="${isMain(b) ? "m" : ""}${b.done ? " is" : ""}" style="--c:${wool(b) === "#ffffff" ? "var(--frame)" : wool(b)}">${tickBtn({ ...b, title: titleOf(b) })}<button class="name" data-a="block" data-id="${b.id}"><b dir="auto">${esc(titleOf(b))}</b><span>${sub || [b.was ? "planned for " + LONG[dow(b.was)] : whenOf(b), dur(b.min)].filter(Boolean).join(", ")}</span></button></li>`;
 /* The plan as a to-do list: a line with a box for every session, with the day in the colour of its lane, and the main goal's small steps.
    `keep` says how many lines are left at each of the three levels of data-less, when the window is too low for all of them. */
 const less = (i, keep) => { const l = keep.findIndex(n => i >= n) + 1; return l ? " l" + l : ""; };
-const line = (b, i, keep) => { const d = V.at === "ready" ? ownDay(b) : b.date, k = dow(d); return `<li class="${isMain(b) ? "m" : ""}${b.done ? " is" : ""}${less(i, keep)}">${tickBtn({ ...b, date: d, title: titleOf(b) })}<button class="name" data-a="block" data-id="${b.id}"><i class="dy${pale(k)}" style="${tint(k)}">${DAY[k]}</i><b dir="auto">${esc(titleOf(b))}</b>${b.time ? `<span>${hm(b.time)}</span>` : ""}</button></li>`; };
+const line = (b, i, keep) => { const d = V.at === "ready" ? ownDay(b) : b.date, k = dow(d); return `<li class="${isMain(b) ? "m" : ""}${b.done ? " is" : ""}${less(i, keep)}">${tickBtn({ ...b, date: d, title: titleOf(b) })}<button class="name" data-a="block" data-id="${b.id}"><i class="dy${pale(k)}" style="${tint(k)}">${DAY[k]}</i><b dir="auto">${esc(titleOf(b))}</b>${whenOf(b) ? `<span>${whenOf(b)}</span>` : ""}</button></li>`; };
 const lines = (h, l, most, keep) => l.length ? `<section class="list${less(0, keep)}"><h3>${h}${l.length > 1 ? `<button class="ln${l.length > most ? "" : " cut"}" data-a="go" data-k="week">All ${l.length}</button>` : ""}</h3><ul class="todo">${l.slice(0, most).map((b, i) => line(b, i, keep)).join("")}</ul></section>` : "";
 const steps = (m, most, keep, more = "") => { const n = m.steps.length, d = m.steps.filter(x => x.done).length, all = m.steps.map((x, i) => ({ ...x, i }));
   const rank = [...all.filter(x => x.i === V.last), ...all.filter(x => x.i !== V.last && !x.done)].slice(0, most), l = V.all ? all : all.filter(x => rank.includes(x)); // the one just added or ticked, then what comes next
@@ -1846,18 +1910,17 @@ ${S.fixed.length ? `<ul class="fixes">${[...S.fixed].sort((a, b) => a.days[0] - 
   week: { step: 3, why: "times", kind: "wide", scene: () => ["stack", { blocks: pile(), push: 1 }],
     html: () => {
       const m = mainGoal(), ds = weekDays(V.ws), t = now(), wish = V.ws >= weekStart(t) ? ((S.reviews[weekKey(add(V.ws, -7))] || {}).change || "").trim() : "";
-      const rows = ds.map(d => dayItems(d).map(x => ({ ...x, date: d }))); if (V.fresh) { let k = 0; rows.flat().forEach(x => { if (V.fresh.includes(x.id)) x.k = k++; }); }
-      const high = Stage.layout("wide", 0).h, inner = Stage.geo.w - 2 * parseFloat(getComputedStyle($("#box")).paddingLeft) - 2 * parseFloat(getComputedStyle($("#page")).paddingLeft), ax = isWide() ? axis(rows, inner - 62 - 78, high - (innerHeight < 700 ? 187 : root.dataset.mid ? 227 : 285)) : null, line = ax ? null : lineUp(rows, inner - (side() ? 62 : 46) - 41, high - (side() ? 200 : V.setup ? 222 : 212) - (wish ? 44 : 0));
-      const hits = ds.flatMap(d => dayItems(d).filter(x => x.clash).map(x => ({ ...x, d }))).slice(0, 2);
-      return `${V.setup && !side() ? `<h1>This is your week.</h1><p class="over">${weekName(V.ws)}</p>` : weekTop(V.setup ? "This is your week." : "Your week", "ws", V.ws)}${wish ? `<div class="card note"><div><p><b>You wanted to change:</b> ${esc(wish)}</p></div></div>` : ""}
-<div><div class="hourrow">${ax ? ax.hours : ""}</div><div class="lanes" style="${(ax || line).css}">${ds.map((d, i) => {
-        const k = dow(d), it = rows[i], has = m && it.some(x => x.goal === m.id), what = d < t ? "add something you did" : m && !has ? "add " + doing(m) : "add something";
-        return `<div class="lane${pale(k)}" style="${tint(k)}"><p class="d">${DAY[k]}<small>${d === t ? "today" : +d.slice(8)}</small></p><div class="road${ax ? "" : " one" + (d === t ? line.cls[i] : line.cls[i].replace(" now", ""))}"${ax ? ` style="min-height:${ax.high[i]}px"` : ""}><button class="tap" data-a="tap" data-d="${d}" aria-label="${LONG[k]} ${day(d)}, ${esc(what)}"></button>${it.map(tag).join("") || `<span class="plus" aria-hidden="true">${d < t ? "Add what you did" : m ? esc(doing(m)) : "Add something"}</span>`}<span class="add" aria-hidden="true">${PLUS}</span>${d === t && (ax || line.cls[i].includes(" now")) ? `<span class="here"></span>` : ""}</div></div>`; }).join("")}</div></div>
+      const past = V.ws < weekStart(t), rows = ds.map(d => dayItems(d).map(x => ({ ...x, date: d }))), all = rows.flat().filter(x => x.kind === "block"), ideas = V.hide === V.ws ? [] : ideasFor(V.ws), most = Math.max(0, ...rows.map(l => l.filter(x => x.kind === "block").length)); if (V.fresh) { let k = 0; rows.flat().forEach(x => { if (V.fresh.includes(x.id)) x.k = k++; }); }
+      const hits = ds.flatMap(d => dayItems(d).filter(x => x.clash).map(x => ({ ...x, d }))).slice(0, 2), sum = all.length ? `${many(all.length, "session")}, ${dur(all.reduce((n, x) => n + x.min, 0))}${side() ? `, at most ${most} a day` : ""}.` : "";
+      return `${V.setup && !side() ? `<h1>This is your week.</h1>` : weekTop(V.setup ? "This is your week." : "Your week", "ws", V.ws)}${wish ? `<div class="card note"><div><p><b>You wanted to change:</b> ${esc(wish)}</p></div></div>` : ""}
+<div class="tell"><p>${V.setup && !side() ? `<b>${weekName(V.ws)}</b><br>` : ""}${ideas.length ? `<i class="dash"></i>${side() ? "Dashed is a suggestion from your goals. Tap one to take it." : "Suggestion. Tap to take it."}` : sum || (past ? "Nothing was planned here." : "Tap a + and choose what you do.")}</p>${past ? "" : `<button class="btn little" data-a="fromgoals">${side() ? "Choose from all my goals" : "All my goals"}</button>`}</div>
+<div class="board"><div class="heads" aria-hidden="true">${PART.map(x => `<span>${x}</span>`).join("")}</div>${ds.map((d, i) => {
+        const k = dow(d), it = rows[i], fix = it.filter(x => x.kind === "fixed"), my = ideas.filter(x => x.d === d), top = stackUp(fix), end = Math.max(...top) + 2;
+        return `<section class="lane${pale(k)}${d === t ? " now" : ""}" style="${tint(k)}" aria-label="${LONG[k]}"><button class="d" data-a="add" data-d="${d}" aria-label="${LONG[k]} ${day(d)}, add something">${DAY[k]}<small>${d === t ? "today" : +d.slice(8)}</small></button><div class="road">${fix.map(strip).join("")}${PART.map((n, p) => { const l = it.filter(x => x.kind === "block" && partOf(x) === p), m = my.filter(x => x.part === p); return `<div class="cell3" data-d="${d}" data-n="${p}" style="grid-area:${top[p] + 1}/${p + 1}/${end}/auto">${l.map(tag).join("")}${m.map(maybe).join("")}${l.length + m.length ? "" : `<button class="slot" data-a="add" data-d="${d}" data-n="${p}" aria-label="${LONG[k]} ${n.toLowerCase()}, ${d < t ? "add what you did" : "add something"}">${PLUS}</button>`}</div>`; }).join("")}</div></section>`; }).join("")}</div>
 ${hits.map(x => { const f = x.kind === "block" ? freeAfter(x.d, x.min, x.id) : ""; return `<div class="card note"><div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between"><p style="flex:1 1 230px"><b>${LONG[dow(x.d)]}:</b> ${esc(x.title)} and ${esc(x.clash)} want the same time.</p>${f ? `<button class="btn go little" data-a="shift" data-id="${x.id}" data-k="${f}">Move it to ${hm(f)}</button>` : `<button class="btn little" data-a="${x.kind}" data-id="${x.id}">Change it</button>`}</div></div>`; }).join("")}`;
     },
-    foot: () => { const ds = weekDays(V.ws), n = canPlace(V.ws), prev = !S.blocks.some(b => ds.includes(b.date)) && S.blocks.some(b => !b.extra && weekDays(add(V.ws, -7)).includes(b.date)), b = (a, t, s) => `<button class="btn" data-a="${a}">${side() ? t : s}</button>`, more = `${n ? b("fillweek", "Fill in my usual days", "Usual days") : prev ? b("copyweek", "Copy last week", "Copy last") : ""}${side() || !n && !prev ? b("fixed", "Fixed times", "Fixed times") : ""}`;
-      return V.setup ? `${back(mainGoal() ? "cue" : "fixed")}${roomy() ? more : ""}${next("Looks good", "ready")}` : `${more}${side() ? `<button class="btn" data-a="leaf" data-k="week">Print</button>` + b("ics", "Calendar file") : ""}${next(mainGoal() ? "Done" : "Choose a goal", mainGoal() ? "today" : "choose")}`; },
-    after: () => { const h = $(".here"); if (h) { const p = Penguin(h, { size: 34 }); p.draw({ dir: -1 }); p.svg.style.transform = `translate(${15 - p.x}px, ${36 - p.y}px)`; } } },
+    foot: () => { const ds = weekDays(V.ws), n = V.hide === V.ws ? 0 : ideasFor(V.ws).length, prev = !S.blocks.some(b => ds.includes(b.date)) && S.blocks.some(b => !b.extra && weekDays(add(V.ws, -7)).includes(b.date)), b = (a, t, s) => `<button class="btn" data-a="${a}">${side() ? t : s}</button>`, more = `${prev ? b("copyweek", "Copy last week", "Copy last") : n ? b("takeall", `Take all ${n}`, `Take all ${n}`) : ""}${roomy() && isWide() && n && !prev ? b("notnow", "Not now", "") : ""}${side() || !n && !prev ? b("fixed", "Fixed times", "Fixed times") : ""}`;
+      return V.setup ? `${back(mainGoal() ? "cue" : "fixed")}${roomy() || n ? more : ""}${next(side() ? "Looks good" : "Next", "ready")}` : `${more}${roomy() ? `<button class="btn" data-a="leaf" data-k="week">Print</button>` + b("ics", "Calendar file") : ""}${next(mainGoal() ? "Done" : side() ? "Choose a goal" : "Choose", mainGoal() ? "today" : "choose")}`; } },
 
   ready: { step: 3, why: "miss", needs: "main", scene: () => ["phone", {}],
     html: () => { const m = mainGoal(), t = now(), c = weekStart(t), ds = weekDays(V.ws), l = S.blocks.filter(b => ds.includes(ownDay(b)) && ownDay(b) >= t).sort((a, b) => byDay({ ...a, date: ownDay(a) }, { ...b, date: ownDay(b) }));
@@ -1963,7 +2026,7 @@ const freeFor = m => { const f = S.fixed.filter(x => x.days.some(d => m.days.inc
 function fitHint(m) {
   if (!m.days.length) return `<p class="lede">Pick the days. Fewer is fine.</p>`; if (!m.time) return `<p class="lede">And a time. It’s easier when it’s always the same.</p>`;
   const x = S.fixed.find(f => f.days.some(d => m.days.includes(d)) && overlap(m, f)); if (x) { const f = freeFor(m); return `<div class="card note"><div style="display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between"><p style="flex:1 1 200px"><b>${esc(x.title)}</b> is at the same time on ${LONG[x.days.find(d => m.days.includes(d))]}.</p>${f ? `<button class="btn go little" data-a="settime" data-k="${f}">Take ${hm(f)}</button>` : ""}</div></div>`; }
-  return `<p class="lede">${m.days.length === 7 ? "Every day" : m.days.length === 1 ? "Once a week" : many(m.days.length, "time") + " a week"} at ${hm(m.time)}. That’s ${dur(m.min * m.days.length)} a week.</p>`;
+  return `<p class="lede">${m.days.length === 7 ? "Every day" : m.days.length === 1 ? "Once a week" : many(m.days.length, "time") + " a week"} at ${hm(m.time)}. That’s ${dur(m.min * m.days.length)} a week.${V.hint === m.id ? " This is a suggestion, change what doesn’t fit." : ""}</p>`;
 }
 
 /* The year as one long knitted scarf: a column for every week, a row for every day, a stitch for every day. */
@@ -2026,6 +2089,7 @@ function around() {
 function go(k, { n, d, quiet } = {}) {
   if (!SC[k]) k = "today"; if (SC[k].needs === "main" && !mainGoal()) k = "choose"; const was = V.at, a0 = V.area, before = Stage.name; if (k === "area") V.area = n === undefined ? V.area : +n;
   if (SC[k].sub && !SC[was].sub) V.ret = was === "hello" || was === "ready" || was === "aim" ? was : "more"; if (k === "today" || k === "tick") V.setup = false; if (["areas", "area", "instead", "aim", "fixed"].includes(k) && !S.blocks.length) V.setup = true; if (k !== was) { V.last = -1; V.all = false; } if (k === "year" && was === "change" && V.back <= now()) { review(V.back, { on: now() }); save(); }
+  if (k === "when" && mainGoal() && !mainGoal().days.length) { const m = mainGoal(), x = suggest(m); if (x) { setPlan(m.id, { ...x, time: x.time || ["07:00", "12:30", "19:00"][x.part] }); if (S.fixed.some(f => f.days.some(d => m.days.includes(d)) && overlap(m, f))) setPlan(m.id, { time: freeFor(m) || m.time }); V.hint = m.id; save(); } } else if (k !== "when") V.hint = "";
   if (was === "week" && k !== "week") V.fresh = null; if (k === "week" && was === "cue" && mainGoal() && firstWeek(mainGoal().since) > V.ws) V.ws = firstWeek(mainGoal().since);
   if (k === "week" && (was === "cue" || was === "year") && mainGoal() && !S.blocks.some(b => b.goal === mainGoal().id && weekDays(V.ws).includes(b.date))) { const ids = S.blocks.map(b => b.id); if (place(V.ws, was === "cue" ? mainGoal().id : undefined)) { save(); V.fresh = S.blocks.filter(b => !ids.includes(b.id)).map(b => b.id); } }
   V.at = k; V.began = true; const dir = d || (ORDER.indexOf(k) + V.area / 10 >= ORDER.indexOf(was) + a0 / 10 ? 1 : -1); $("#toast").hidden = true; Stage.layout(SC[k].kind || "normal", 0); draw(dir);
@@ -2062,20 +2126,24 @@ function sheet(title, body, ok, okText = "Save", extra = "") {
 const bad = t => { const e = $("#sheet .err"); e.textContent = t; e.hidden = false; e.scrollIntoView({ block: "nearest" }); return false; };
 const F = (l, inner, hint) => `<label class="f"><span>${l}</span>${inner}${hint ? `<small>${hint}</small>` : ""}</label>`;
 const inp = (n, v, p = "", t = "text", more = "") => t === "date" ? dayIn(v, `name="${n}" ${more}`) : `<input class="f-in" name="${n}" type="${t}" value="${esc(v)}" placeholder="${esc(p)}" autocomplete="off" ${more}>`;
-const times = g => `<div class="two">${F("Time", inp("time", g.time, "", "time"))}${F("Minutes", inp("min", g.min, "", "number", 'min="1" max="1440" inputmode="numeric"'))}</div>`;
+const times = g => `<fieldset><legend>When?</legend><div class="dayp three">${PART.map((n, p) => `<label><input type="radio" name="part" value="${p}"${(g.time ? partAt(g.time) : g.part) === p ? " checked" : ""}>${n}</label>`).join("")}</div></fieldset><div class="two">${F("Exact time", inp("time", g.time, "", "time"))}${F("Minutes", inp("min", g.min, "", "number", 'min="1" max="1440" inputmode="numeric"'))}</div>`;
 const dayPick = d => `<fieldset><legend>Days</legend><div class="dayp">${dayOrder().map(i => `<label class="${pale(i).trim()}" style="${tint(i)}"><input type="checkbox" name="days" value="${i}"${d.includes(i) ? " checked" : ""} aria-label="${LONG[i]}">${DAY[i].slice(0, 2)}</label>`).join("")}</div></fieldset>`;
+const partIn = f => f.has("part") ? +f.get("part") : "";
 const del = (a, id) => `<button class="btn bare" type="button" data-a="${a}" data-id="${id}">Delete</button>`;
 
+/* A suggestion for a goal without days, one tap fills it in. */
+const freq = n => n === 7 ? "every day" : n === 1 ? "once a week" : n === 2 ? "twice a week" : n + " times a week";
+const hintFor = g => { const x = !g.days.length && g.title !== "Untitled" && suggest(g); return x ? `<button type="button" class="chip plain" data-a="usehint" data-k="${esc(JSON.stringify(x))}">Suggestion: ${[daysText(x.days), x.time ? hm(x.time) : inPart(x.part), dur(x.min)].join(", ")}<small>Tap to use it</small></button>` : ""; };
 function goalSheet(id) {
   const g = goal(id) || newGoal({ status: mainGoal() ? "later" : "main" }), main = g.status === "main", days = main && id ? [g.since, lasts(g)] : [g.start, g.by];
   sheet(id ? esc(g.title) : "New goal", (id && g.status !== "main" ? `<div class="row"><button class="btn go" type="button" data-a="makemain">Make this my main goal</button></div>` : "") + F("What do you want to do?", inp("title", g.title === "Untitled" ? "" : g.title, "Learn Korean", "text", 'maxlength="200"'))
-    + F("Status", `<select class="f-in" name="status">${Object.entries(STATUS).map(([k, n]) => `<option value="${k}"${k === g.status ? " selected" : ""}>${n}</option>`).join("")}</select>`) + `<div class="two">${F("Start", inp("start", days[0], "", "date"))}${F("By when?", inp("by", days[1], "", "date"))}</div>` + (main ? "" : `<p class="small">With a start, it stands in your year, and the planner tells you when it’s time.</p>`) + (id && (stops(g.title) || g.instead) ? F("What do you do instead?", inp("instead", g.instead, "Read ten pages", "text", 'maxlength="200"')) : "") + dayPick(g.days) + times(g)
+    + F("Status", `<select class="f-in" name="status">${Object.entries(STATUS).map(([k, n]) => `<option value="${k}"${k === g.status ? " selected" : ""}>${n}</option>`).join("")}</select>`) + `<div class="two">${F("Start", inp("start", days[0], "", "date"))}${F("By when?", inp("by", days[1], "", "date"))}</div>` + (main ? "" : `<p class="small">With a start, it stands in your year, and the planner tells you when it’s time.</p>`) + (id && (stops(g.title) || g.instead) ? F("What do you do instead?", inp("instead", g.instead, "Read ten pages", "text", 'maxlength="200"')) : "") + `<div id="hint">${hintFor(g)}</div>` + dayPick(g.days) + times(g)
     + `<details${g.why || g.steps.length || g.measure ? " open" : ""}><summary>Cue, small steps, reason</summary><div class="stack" style="margin-top:8px">${F("If …", inp("if", g.if, "the coffee is running"))}${F("… then", inp("then", g.then, "I do my flashcards"))}${F("Small steps, one per line", `<textarea class="f-in" name="steps">${esc(g.steps.map(s => s.t).join("\n"))}</textarea>`)}${F("What do you want to be able to do?", inp("measure", g.measure, "Order food in Korean", "text", 'maxlength="400"'))}${F("Why does it matter to you?", `<textarea class="f-in" name="why" maxlength="600">${esc(g.why)}</textarea>`)}</div></details>`,
   f => {
     const t = f.get("title").trim(), to = f.get("status"), start = f.get("start"), by = f.get("by"), when = { ...(start !== days[0] ? { start } : {}), ...(by !== days[1] ? { by } : {}) }; if (!t) return bad("Give the goal a name first."); if (start && by && by < start) return bad("The end is before the start."); if (to === "main" && when.by && by < now()) return bad("That day is already over."); const u = snap();
     let x = goal(id); if (!x) { x = newGoal({ title: t }); S.goals.push(x); }
     x.title = t; x.measure = f.get("measure").trim(); x.why = f.get("why").trim(); if (f.has("instead")) x.instead = f.get("instead").trim(); x.steps = f.get("steps").split("\n").map(s => s.trim()).filter(Boolean).slice(0, MOST).map(s => newStep({ ...x.steps.find(o => o.t === s), t: s }));
-    setPlan(x.id, { time: f.get("time"), min: toMin(f.get("min")), days: toDays(f.getAll("days")), if: ifPart(f.get("if")), then: thenPart(f.get("then")) }); setDates(x.id, when); const old = mainGoal(), up = to === "main" && old !== x, won = to === "done" && x.status !== "done"; if (to !== x.status) setStatus(x.id, to);
+    setPlan(x.id, { time: f.get("time"), part: partIn(f), min: toMin(f.get("min")), days: toDays(f.getAll("days")), if: ifPart(f.get("if")), then: thenPart(f.get("then")) }); setDates(x.id, when); const old = mainGoal(), up = to === "main" && old !== x, won = to === "done" && x.status !== "done"; if (to !== x.status) setStatus(x.id, to);
     save_(); if (won) { V.won = x.id; go("reached"); } else { draw(0); live(); if (up) plant(); } toast(won ? "Reached" : up && old ? `Main goal changed. The old one ${old.status === "side" ? "runs on the side" : "waits"}.` : id ? "Saved" : "Goal added", u);
   }, "Save", id ? del("delgoal", id) : "");
 }
@@ -2084,20 +2152,40 @@ function longerSheet() {
     const by = f.get("by"); if (!isDate(by) || by < now()) return bad("Pick a day that is still to come."); const u = snap(); again(m.id, by); save_(); go("today"); toast(`It goes on until ${till(lasts(m))}`, u);
   }, "Go on");
 }
-function blockSheet(id, d, done) {
-  const m = mainGoal() || {}, b = S.blocks.find(x => x.id === id) || { date: d, time: "", min: 30, title: "", goal: done || blocksOn(d).some(x => x.goal === m.id) ? "" : m.id || "", done: !!done }, gs = S.goals.filter(g => active().includes(g) || g.id === b.goal || done), sq = done ? squares().filter(q => !q.id) : [];
-  sheet(id ? "Change it" : done ? "What did you do?" : "Add to " + LONG[dow(d)], (gs.length || sq.length ? F("Goal", `<select class="f-in" name="goal"><option value="">Something else</option>${gs.map(g => `<option value="${g.id}"${g.id === b.goal ? " selected" : ""}>${esc(g.title)}</option>`).join("")}${sq.map(q => `<option value="${q.a}.${q.i}">${esc(q.text)}</option>`).join("")}</select>`) : "")
+function blockSheet(id, d, done, part, other) {
+  const m = mainGoal() || {}, b = S.blocks.find(x => x.id === id) || { date: d, time: "", part: toPart(part) === "" ? partAt(timeNow()) : part, min: 30, title: "", goal: other || done || blocksOn(d).some(x => x.goal === m.id) ? "" : m.id || "", done: !!done }, gs = S.goals.filter(g => active().includes(g) || g.id === b.goal || done), sq = done ? squares().filter(q => !q.id) : [];
+  sheet(id ? "Change it" : done ? "What did you do?" : LONG[dow(d)] + (toPart(part) === "" ? "" : " " + PART[part].toLowerCase()), (id && !b.done ? `<div class="row"><button class="btn go" type="button" data-a="didit" data-id="${id}">I did it</button></div>` : "") + (gs.length || sq.length ? F("Goal", `<select class="f-in" name="goal"><option value="">Something else</option>${gs.map(g => `<option value="${g.id}"${g.id === b.goal ? " selected" : ""}>${esc(g.title)}</option>`).join("")}${sq.map(q => `<option value="${q.a}.${q.i}">${esc(q.text)}</option>`).join("")}</select>`) : "")
     + F("What exactly?", inp("title", b.title, gs.length && b.goal ? "Leave empty to use the goal’s name" : "Read twenty pages", "text", 'maxlength="200"')) + F("Day", inp("date", b.date, "", "date")) + times(b) + `<label class="check"><input type="checkbox" name="done"${b.done ? " checked" : ""}><span>Done</span></label>`,
   f => {
     let g = f.get("goal") || ""; const t = f.get("title").trim(), sqr = /^([0-7])\.([0-7])$/.exec(g); if (!g && !t) return bad(gs.length || sq.length ? "Pick a goal or write what it is." : "Write what it is."); if (!isDate(f.get("date"))) return bad("Pick a day."); if (sqr) g = (takeSquare(+sqr[1], +sqr[2]) || { id: "" }).id; // a wish from the grid becomes a goal
-    const p = { date: f.get("date"), time: f.get("time"), min: toMin(f.get("min")), title: t, goal: g, done: !!f.get("done") }, was = b.done; if (id) move(id, p); else { const n = newBlock({ ...p, extra: !!done }); S.blocks.push(n); tick(n.id, n.done); } sync(); if (p.done && !was) cheer();
+    const p = { date: f.get("date"), time: f.get("time"), part: partIn(f), min: toMin(f.get("min")), title: t, goal: g, done: !!f.get("done") }, was = b.done; if (id) move(id, p); else { const n = newBlock({ ...p, extra: !!done }); S.blocks.push(n); tick(n.id, n.done); } sync(); if (p.done && !was) cheer();
   }, "Save", id ? del("delblock", id) : "");
 }
+/* What to do in this part of the day: every goal and every idea from the grid, one tap puts it there. */
+const goalRow = (g, q, ds, attr, plus = PLUS) => { const n = g ? S.blocks.filter(b => b.goal === g.id && ds.includes(ownDay(b))).length : 0, x = g || newGoal({ title: q.text }), s = suggest(x), a = q ? q.a : g && g.sq ? +g.sq[0] : -1; return `<button type="button" class="pick${g && g.status === "main" ? " main" : ""}" style="--c:${g && g.status === "main" ? RED : a < 0 ? "var(--ink)" : WOOL[a] === "#ffffff" ? "var(--deep)" : WOOL[a]}" ${attr}><span><b dir="auto">${esc(doing(x))}</b><small>${s ? `${dur(x.days.length ? x.min : s.min)}, ${n ? `${n} of ${Math.max(n, often(x))} this week` : freq(often(x))}` : "Stopping something needs something to do instead"}</small></span>${plus}</button>`; };
+function choices() { // the goals in the week first, then the ones that wait, then the ideas without a goal, in the order of the grid
+  const sq = squares(), at = g => { const i = sq.findIndex(q => q.id === g.id); return i < 0 ? 99 : i; }, on = active().sort((a, b) => (b.status === "main") - (a.status === "main") || at(a) - at(b)), wait = S.goals.filter(g => g.status === "later" || g.status === "paused").sort((a, b) => at(a) - at(b));
+  return [["In your week", on.map(g => [g])], ["Waiting", [...wait.map(g => [g, null, at(g)]), ...sq.filter(q => !q.id).map(q => [null, q, sq.indexOf(q)])].sort((a, b) => a[2] - b[2])]].filter(x => x[1].length);
+}
+function addSheet(d, p) {
+  const ds = weekDays(weekStart(d)), l = choices();
+  sheet(`${LONG[dow(d)]}, ${day(d)}`, `<div class="dayp three" role="group" aria-label="Part of the day">${PART.map((n, i) => `<button type="button" data-a="add" data-d="${d}" data-n="${i}" aria-pressed="${i === p}">${n}</button>`).join("")}</div>${l.map(([h, x]) => `<section class="picks"><h3>${l.length > 1 ? h : "What do you do?"}</h3>${x.map(([g, q]) => goalRow(g, q, ds, `data-a="put" data-d="${d}" data-k="${p}" ${g ? `data-id="${g.id}"` : `data-n="${q.a}" data-i="${q.i}"`}`)).join("")}</section>`).join("")}<div class="chips"><button type="button" class="chip plain" data-a="other" data-d="${d}" data-k="${p}">+ Something else</button><button type="button" class="chip plain" data-a="weekly" data-d="${d}" data-k="${p}">+ Fixed every week</button></div>`);
+}
+/* The same list with boxes: whatever is ticked gets a suggestion for the week. */
+function goalsSheet() {
+  const l = choices(), box = ([g, q]) => { const x = g || newGoal({ title: q.text }), s = suggest(x), in_ = g && active().includes(g); return `<label class="check plan"><input type="checkbox" name="p" value="${g ? g.id : q.a + "." + q.i}" data-n="${s ? often(x) : 0}" data-min="${s ? x.days.length ? x.min : s.min : 0}"${in_ ? " checked" : ""}${s ? "" : " disabled"}><span><strong dir="auto">${esc(doing(x))}</strong><em>${s ? `${freq(often(x))}, ${dur(x.days.length ? x.min : s.min)}` : "First say what you do instead"}</em></span></label>`; };
+  if (!l.length) return go("areas"); sheet("What goes into your week?", `<p id="sum" class="small" aria-live="polite"></p>${l.map(([h, x]) => `<section class="picks"><h3>${h}</h3>${x.map(box).join("")}</section>`).join("")}`, f => {
+    const pick = f.getAll("p"); if (!pick.length) return bad("Tick at least one."); const u = snap(), ids = pick.map(k => /^[0-7]\.[0-7]$/.test(k) ? takeSquare(+k[0], +k[2]).id : k), add_ = [];
+    active().filter(g => g.status === "side" && !ids.includes(g.id) && $(`#sheet [value="${g.id}"]`)).forEach(g => setStatus(g.id, "later")); ids.forEach(id => { if (!active().some(g => g.id === id)) setStatus(id, "side"); });
+    S.no = S.no.filter(x => !(ids.includes(x.split("@")[0]) && weekDays(V.ws).includes(x.slice(-10)))); add_.push(...takeIdeas(V.ws)); V.hide = ""; V.fresh = add_.map(b => b.id); sync(); V.fresh = null; Stage.play("push", 1500, {}, 1); toast(add_.length ? `${many(add_.length, "session")} put into your week` : "It’s all in your week already", u);
+  }, "Put it into my week"); sumUp();
+}
+function sumUp() { const c = $$("#sheet [name=p]:checked"), n = c.reduce((s, x) => s + +x.dataset.n, 0), min = c.reduce((s, x) => s + x.dataset.n * x.dataset.min, 0), e = $("#sum"); if (e) e.innerHTML = !c.length ? "Tick what you want to do." : `<b>${many(c.length, "goal")}, ${many(n, "time")} a week, about ${Math.max(1, Math.round(n / 7))} a day.</b> That’s ${dur(min)}.${c.length > 3 ? " It’s a lot at once. Two or three are easier to keep up." : ""}`; }
 function stepSheet(i) {
   const x = mainGoal().steps[i]; sheet("Change it", F("Small step", inp("t", x.t, "", "text", 'maxlength="200"')), f => { const t = f.get("t").trim(); if (!t) return bad("Write what it is."); x.t = t; sync(); }, "Save", `<button class="btn bare" type="button" data-a="delstep" data-n="${i}">Delete</button>`);
 }
-function fixedSheet(id, preset) {
-  const q = PRE.find(p => p[0] === preset), x = S.fixed.find(f => f.id === id) || (q ? { title: q[0], days: q[1], time: q[2], min: q[3] } : { title: "", days: [], time: "18:00", min: 60 });
+function fixedSheet(id, preset, day_, part) {
+  const q = PRE.find(p => p[0] === preset), x = S.fixed.find(f => f.id === id) || (q ? { title: q[0], days: q[1], time: q[2], min: q[3] } : { title: "", days: day_ === undefined ? [] : [day_], time: ["07:00", "12:00", "18:00"][part ?? 2], min: 60 });
   sheet(id ? "Change it" : "What’s fixed every week?", `${F("Name", inp("title", x.title, "For example: choir", "text", 'maxlength="120"'))}${dayPick(x.days)}<div class="two">${F("From", inp("time", x.time, "", "time", `data-was="${x.time}"`))}${F("To", inp("to", endTime(x), "", "time"))}</div>`, f => {
     const t = f.get("title").trim(), a = f.get("time"), b = f.get("to"), days = toDays(f.getAll("days")); if (!t) return bad("Give it a name."); if (!days.length) return bad("Pick at least one day."); if (!a || !b || a === b) return bad("Set when it starts and ends."); const long = (mins(b) - mins(a) + 1440) % 1440; if (long > 960) return bad("The end is before the start.");
     const n = newFixed({ id: id || uid(), title: t, days, time: a, min: long }), i = S.fixed.findIndex(y => y.id === id); if (i < 0) S.fixed.push(n); else S.fixed[i] = n; sync();
@@ -2139,7 +2227,7 @@ function sheetOf(to, kind) {
     Penguin(to.querySelector(".pp"), { size: 68 }).draw({ t: 0, wave: 1, phase: .2 }); };
   if (kind === "week") {
     const r = S.reviews[weekKey(V.ws)] || {}, item = x => x.kind === "fixed" ? `<p class="x">${hm(x.time)} ${esc(x.title)}</p>` : `<p class="${x.main ? "m" : ""}"><i>${x.done ? "✓" : ""}</i>${x.time ? hm(x.time) + " " : ""}${esc(x.title)}</p>`;
-    return put("pw", `${weekName(V.ws)} ${add(V.ws, 6).slice(0, 4)}`, "Tick off what you did. A missed day costs you nothing.", `<div class="pl">${weekDays(V.ws).map(d => `<div class="${pale(dow(d))}" style="${tint(dow(d))}"><b>${DAY[dow(d)]}<small>${fmt(d, { day: "numeric", month: "short" })}</small></b><div>${dayItems(d).map(item).join("")}</div></div>`).join("")}</div>
+    return put("pw", `${weekName(V.ws)} ${add(V.ws, 6).slice(0, 4)}`, "Tick off what you did. A missed day costs you nothing.", `<div class="plh">${PART.map(x => `<span>${x}</span>`).join("")}</div><div class="pl">${weekDays(V.ws).map(d => `<div class="${pale(dow(d))}" style="${tint(dow(d))}"><b>${DAY[dow(d)]}<small>${fmt(d, { day: "numeric", month: "short" })}</small></b><div>${[0, 1, 2].map(p => `<div>${dayItems(d).filter(x => partOf(x) === p).map(item).join("")}</div>`).join("")}</div></div>`).join("")}</div>
 <footer>${[["well", "What went well?", 1], ["dropped", "What got dropped?", 5], ["change", "What do you change next week?", 3]].map(([k, h, c]) => `<div style="${tint(c)}"><b>${h}</b><p>${esc(r[k] || "")}</p></div>`).join("")}</footer>`);
   }
   const n = wishes().length, tiny = (t, a = 44, b = 90) => t.length > b ? "s2" : t.length > a ? "s1" : "", name = i => tiny(areaName(i), 14, 36);
@@ -2166,7 +2254,7 @@ const plant = () => { if (V.at === "choose") { Stage.show("flag", { plant: 0, la
 const choose = (g, u) => { setStatus(g.id, "main"); save_(); draw(1); plant(); around(); toast("Main goal chosen", u); };
 const pop = id => { const t = id && $(`.lanes .tag[data-id="${id}"]`); if (t) t.classList.add("pop"); };
 const asked = () => { if (V.gave) return; V.gave = true; draw(0); Stage.play("give", 2600, {}, 1); };
-const plan = p => { const m = mainGoal(); if (m) { setPlan(m.id, p); sync(); } };
+const plan = p => { const m = mainGoal(); V.hint = ""; if (m) { setPlan(m.id, p); sync(); } };
 const act = {
   go: b => go(b.dataset.k, { n: b.dataset.n, d: +b.dataset.d || 0 }), ret: () => go(V.at === "print" ? V.from || "more" : V.ret || "more", { d: -1 }), next: () => { V.ws = add(V.back, 7); go("week", { d: 1 }); },
   step: b => { const n = +b.dataset.n, m = mainGoal(); go(n === 1 ? (wishes().length ? "grid" : "areas") : n === 2 ? "choose" : n === 3 ? (m && !m.days.length && !S.blocks.some(x => x.goal === m.id) ? "fixed" : "week") : "tick"); },
@@ -2181,20 +2269,39 @@ const act = {
   delgoal: b => { const u = snap(); removeGoal(b.dataset.id); act.close(); sync(); toast("Goal deleted", u); },
   wk: b => { const k = b.dataset.k, n = +b.dataset.n; V[k] = n ? add(V[k], n) : weekStart(now()); draw(0); live(); },
   wd: b => { const m = mainGoal(), n = +b.dataset.n; plan({ days: m.days.includes(n) ? m.days.filter(x => x !== n) : [...m.days, n], ...(m.time ? {} : { time: "07:30" }) }); }, len: b => plan({ min: +b.dataset.n }), settime: b => plan({ time: b.dataset.k }), cue: b => { const m = mainGoal(); plan({ if: b.dataset.k, ...(m.instead && !m.then ? { then: m.instead } : {}) }); const e = $("#page [data-k=then]"); if (e && !e.value) e.focus({ preventScroll: true }); },
-  tap: b => { const d = b.dataset.d, m = mainGoal(); V.fresh = null; if (d < now()) return blockSheet(null, d, true); if (!m || blocksOn(d).some(x => x.goal === m.id)) return blockSheet(null, d); toggleDay(m.id, d); sync(); Stage.play("push", 1200, {}, 1); pop((blocksOn(d).find(x => x.goal === m.id) || {}).id); },
+  add: b => { const d = b.dataset.d, p = b.dataset.n === undefined ? [0, 1, 2].find(i => !blocksOn(d).some(x => partOf(x) === i)) ?? 2 : +b.dataset.n; V.fresh = null; if (d < now()) blockSheet(null, d, true, p); else addSheet(d, p); },
+  put: b => { const u = snap(), g = b.dataset.id ? goal(b.dataset.id) : takeSquare(+b.dataset.n, +b.dataset.i); if (!g) return; if (stops(g.title) && !g.instead) { save_(); return goalSheet(g.id); } const x = put(g.id, b.dataset.d, +b.dataset.k); act.close(); sync(); Stage.play("push", 1200, {}, 1); pop(x.id); toast(`${doing(g)}, ${LONG[dow(x.date)]}`, u); },
+  other: b => blockSheet(null, b.dataset.d, false, +b.dataset.k, true), weekly: b => fixedSheet("", "", dow(b.dataset.d), +b.dataset.k), fromgoals: goalsSheet,
+  take: b => { const u = snap(), [x] = takeIdeas(V.ws, { id: b.dataset.id, date: b.dataset.d }); if (!x) return; sync(); Stage.play("push", 1200, {}, 1); pop(x.id); toast("In your week", u); },
+  takeall: () => { const u = snap(), l = takeIdeas(V.ws); V.fresh = l.map(x => x.id); sync(); V.fresh = null; Stage.play("push", 1500, {}, 1); toast(`${many(l.length, "session")} put into your week`, u); }, notnow: () => { V.hide = V.ws; draw(0); },
+  usehint: b => { const x = JSON.parse(b.dataset.k), q = n => $(`#sheet [name=${n}]`); $$("#sheet [name=days]").forEach(e => { e.checked = x.days.includes(+e.value); }); $$("#sheet [name=part]").forEach(e => { e.checked = +e.value === x.part; }); q("time").value = x.time; q("time").setAttribute("value", x.time); q("min").value = x.min; $("#hint").innerHTML = ""; },
+  didit: b => { act.close(); act.tick(b); },
   tick: b => { const u = snap(), x = tick(b.dataset.id); if (!x) return; V.fresh = null; const r = b.getBoundingClientRect(); sync(); if (x.done) cheer({ getBoundingClientRect: () => r }, wool(x) === "#ffffff" ? "#8dbdf3" : wool(x)); if (x.was) toast("Done early. It counts for today.", u); },
   tickstep: b => { const m = mainGoal(), x = m && tickStep(m.id, +b.dataset.n); if (!x) return; V.last = +b.dataset.n; const r = b.getBoundingClientRect(); sync(); if (x.done) cheer({ getBoundingClientRect: () => r }, colourOf(m) && colourOf(m) !== "#ffffff" ? colourOf(m) : "#8dbdf3"); },
   step1: b => stepSheet(+b.dataset.n), delstep: b => { const u = snap(); mainGoal().steps.splice(+b.dataset.n, 1); V.last = -1; act.close(); sync(); toast("Deleted", u); }, allsteps: () => { V.all = !V.all; draw(0); }, closer: b => { review(V.back, { closer: b.dataset.k }); save_(); go("well", { d: 1 }); },
-  block: b => blockSheet(b.dataset.id), did: b => blockSheet(null, b.dataset.d, true), delblock: b => { const u = snap(); S.blocks = S.blocks.filter(x => x.id !== b.dataset.id); act.close(); sync(); toast("Deleted", u); },
+  block: b => blockSheet(b.dataset.id), did: b => blockSheet(null, b.dataset.d, true), delblock: b => { const u = snap(); takeOut(b.dataset.id); act.close(); sync(); toast("Deleted", u); },
   shift: b => { const u = snap(); move(b.dataset.id, { time: b.dataset.k }); sync(); pop(b.dataset.id); toast("Moved to " + hm(b.dataset.k), u); },
   fixed: b => fixedSheet(b.dataset.id, b.dataset.k), delfixed: b => { const u = snap(); S.fixed = S.fixed.filter(x => x.id !== b.dataset.id); act.close(); sync(); toast("Deleted", u); },
-  fillweek: () => { const u = snap(), ids = S.blocks.map(b => b.id), n = place(V.ws); V.fresh = S.blocks.filter(b => !ids.includes(b.id)).map(b => b.id); sync(); V.fresh = null; Stage.play("push", 1500, {}, 1); toast(many(n, "entry", "entries") + " added", u); }, copyweek: () => { const u = snap(), n = copyWeek(V.ws); sync(); toast(n ? "Last week copied" : "There was nothing to copy", u); },
+  copyweek: () => { const u = snap(), n = copyWeek(V.ws); sync(); toast(n ? "Last week copied" : "There was nothing to copy", u); },
   backup: backupSheet, restore: restoreSheet, ics: icsSheet, leaf: b => { V.leaf = b.dataset.k; V.from = V.at; go("print", { d: 1 }); }, print: printNow, picture: savePicture,
   getskill: async () => { if (await give("goal-planner-skill.zip", "application/zip", zipOf([["goal-planner/SKILL.md", $("#skill").textContent]]))) { asked(); toast("Skill file saved. Now add it to your AI app."); } },
   copygoal: async () => { const t = aiText("Please use the goal-planner skill."); if (await copy(t)) { asked(); toast("Copied. Paste it into your AI app."); } else sheet("Copy this text", `<textarea class="f-in" readonly style="min-height:260px">${esc(t)}</textarea>`); },
   wipe: () => { sheet("Delete everything?", `<p>This removes all goals, weeks and notes from this device. A backup file is the only way to get them back.</p>`, () => { S = blank(); try { localStorage.removeItem(KEY); } catch { /* nothing was stored */ } V.area = 0; V.back = weekStart(now()); V.ws = openAt(); go("hello"); }, "Delete everything"); $("#sheet [data-a=close]").focus(); }
 };
-document.addEventListener("click", e => { const b = e.target.closest("[data-a]"); if (b && act[b.dataset.a]) { e.preventDefault(); act[b.dataset.a](b); } });
+/* Drag and drop in the week. With a mouse it starts right away, on a touch screen after holding for a moment, so that the page can still be scrolled.
+   Without dragging, the same is in the sheet that a tap opens. */
+let drag = null, dropped = 0;
+const lift = () => { const { el, x, y } = drag, r = el.getBoundingClientRect(), c = el.cloneNode(true); clearTimeout(drag.wait); c.classList.remove("pop", "drop"); c.classList.add("held"); c.removeAttribute("data-id"); c.setAttribute("aria-hidden", "true"); c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;font-size:${getComputedStyle(el).fontSize};--c:${getComputedStyle(el).getPropertyValue("--c")}`; document.body.append(c); el.classList.add("away"); drag.copy = c; drag.on = true; getSelection().removeAllRanges(); if (drag.touch && navigator.vibrate) navigator.vibrate(12); over(x, y); };
+const over = (x, y) => { drag.copy.style.translate = `${x - drag.x}px ${y - drag.y}px`; const p = $("#page").getBoundingClientRect(), c = y > p.top && y < p.bottom && document.elementsFromPoint(x, y).map(e => e.closest(".cell3")).find(Boolean), to = c && c.dataset.d >= now() ? c : null; if (to !== drag.to) { if (drag.to) drag.to.classList.remove("into"); if (to) to.classList.add("into"); drag.to = to; } drag.at = [x, y]; const v = y < p.top + 45 ? -9 : y > p.bottom - 45 ? 9 : 0; if (v && !drag.roll) drag.roll = setInterval(() => { $("#page").scrollTop += drag.v; over(...drag.at); }, 16); drag.v = v; if (!v) { clearInterval(drag.roll); drag.roll = 0; } };
+const letGo = put_ => { if (!drag) return; const { el, copy, to, on, wait, roll } = drag; clearTimeout(wait); clearInterval(roll); drag = null; if (!on) return; dropped = Date.now(); copy.remove(); el.classList.remove("away"); if (to) to.classList.remove("into"); if (!put_ || !to || to === el.closest(".cell3")) return;
+  const u = snap(), d = to.dataset.d, p = +to.dataset.n, id = el.dataset.a === "take" ? (takeIdeas(V.ws, { id: el.dataset.id, date: el.dataset.d })[0] || {}).id : el.dataset.id, b = S.blocks.find(x => x.id === id); if (!b) return; V.fresh = null;
+  move(id, { date: d, part: p, ...(b.time && partAt(b.time) !== p ? { time: "" } : {}) }); sync(); pop(id); toast(`${titleOf(b)}: ${LONG[dow(d)]} ${PART[p].toLowerCase()}`, u); };
+document.addEventListener("pointerdown", e => { const el = e.button === 0 && e.isPrimary && V.at === "week" && e.target.closest(".board .tag:not(.done)"); if (!el) return; const t = e.pointerType !== "mouse"; drag = { el, x: e.clientX, y: e.clientY, id: e.pointerId, touch: t }; if (t) drag.wait = setTimeout(lift, 320); });
+document.addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const far = Math.hypot(e.clientX - drag.x, e.clientY - drag.y); if (drag.on) over(e.clientX, e.clientY); else if (drag.touch ? far > 12 : far > 5) { if (drag.touch) letGo(); else { lift(); over(e.clientX, e.clientY); } } });
+document.addEventListener("pointerup", e => { if (drag && e.pointerId === drag.id) letGo(true); }); document.addEventListener("pointercancel", () => letGo());
+document.addEventListener("touchmove", e => { if (drag && drag.on) e.preventDefault(); }, { passive: false }); document.addEventListener("contextmenu", e => { if (drag && drag.touch || e.target.closest(".board .tag") && matchMedia("(pointer: coarse)").matches) e.preventDefault(); });
+document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest(".board")) e.preventDefault(); }); addEventListener("keydown", e => { if (e.key === "Escape" && drag && drag.on) { e.preventDefault(); letGo(); } });
+document.addEventListener("click", e => { if (Date.now() - dropped < 80) { e.preventDefault(); return; } const b = e.target.closest("[data-a]"); if (b && act[b.dataset.a]) { e.preventDefault(); act[b.dataset.a](b); } });
 let busy = false; $("#sheet").addEventListener("submit", async e => { e.preventDefault(); if (!onOk || busy) return; const mine = onOk, f = new FormData(e.target); busy = true; try { if (await mine(f) !== false && onOk === mine) $("#sheet").close(); } finally { busy = false; } });
 $("#sheet").addEventListener("close", () => { onOk = null; const e = from && $("#box " + from); if (e && !document.activeElement.closest("#box")) e.focus({ preventScroll: true }); from = null; });
 $("#sheet").addEventListener("click", e => { if (e.target === $("#sheet") && !onOk) $("#sheet").close(); }); // a tap next to a sheet that only explains something closes it
@@ -2220,6 +2327,9 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const t = e.target, k = t.dataset.in, m = mainGoal();
+  if (t.name === "part" && t.closest("#sheet")) { const x = $("#sheet [name=time]"); if (x && x.value && partAt(x.value) !== +t.value) { x.value = ""; x.setAttribute("value", ""); } } // a time and its part of the day always fit together
+  if (t.name === "time" && t.value && t.closest("#sheet")) $$("#sheet [name=part]").forEach(e => { e.checked = +e.value === partAt(t.value); });
+  if (t.name === "p" && $("#sum")) sumUp(); if (t.name === "title" && $("#hint")) { const v = t.value.trim(); $("#hint").innerHTML = v && !$("#sheet [name=days]:checked") ? hintFor(newGoal({ title: v })) : ""; }
   if (t.name === "goal" && t.closest("#sheet")) $("#sheet [name=title]").placeholder = t.value ? "Leave empty to use the goal’s name" : "Read twenty pages";
   if (t.dataset.was) { const to = $("#sheet [name=to]"); if (t.value && to.value > t.dataset.was && to.value <= t.value) { const n = Math.min(mins(t.value) + 60, 1439); to.value = pad(Math.floor(n / 60)) + ":" + pad(n % 60); to.setAttribute("value", to.value); } if (t.value) t.dataset.was = t.value; } // the end never stays behind the start
   if (k === "cell") {
