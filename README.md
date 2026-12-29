@@ -42,4 +42,6 @@ Christoph Kopka's portfolio. The page opens with the CK-1 Pocket Lab, a handheld
 
 Domain: kopkascanvas.com (registered at Porkbun, DNS managed at Hostinger; `CNAME` file is for GitHub Pages).
 
+Copyright: © 2026 Christoph Kopka, all rights reserved. Exceptions: `goal-planner/` is under the MIT license, the fonts are under the SIL Open Font License.
+
 Hosting: GitHub Pages from `main`. Pushing to `main` publishes the site.
