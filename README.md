@@ -13,6 +13,7 @@ Christoph Kopka's portfolio. The page opens with the CK-1 Pocket Lab, a handheld
 - Fonts are self-hosted in `fonts/` (Inter, Bricolage Grotesque, both SIL Open Font License), so no request goes to Google.
 - `grapheneos/index.html` is the page from the GrapheneOS video (kopkascanvas.com/grapheneos). It is self-contained (no `style.css`, no JS) and has a light look matched to the stills from the video, with a few Astral accents: purples, sparkles and Young Serif lead-ins (SIL Open Font License, in `fonts/`). Headlines use the site's Bricolage Grotesque. Its images are in `img/grapheneos/`.
 - `goal-planner/` is a goal planner that works offline (kopkascanvas.com/goal-planner), one self-contained page with no server part. `goal-planner/README.md` says how it is built. It is open source under the MIT license, which covers that folder only.
+- `instead/privacy/` is the privacy policy of the Android app "Instead", in the look of the app. Google Play links to it, so keep the address. Its font (Grandstander, SIL Open Font License) is in `instead/fonts/`.
 - **Site icon:** `favicon.ico` (16, 32, 48), `icons/` (192, 512 and one for round Android icons), `apple-touch-icon.png` for iPhones, and `site.webmanifest`, which gives phones the name and picture for the home screen.
 - `cv/Christoph-Kopka-CV.pdf` is the public CV (no phone number). `img/og.jpg` is the link preview image.
 
