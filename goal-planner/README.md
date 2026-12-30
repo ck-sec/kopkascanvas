@@ -22,7 +22,7 @@ node --test goal-planner/test/
 The build puts everything into one file and writes the hash of the script into the Content-Security-Policy, so the browser runs this script and no other, and blocks requests to other servers. It also packs `skill/SKILL.md` into the ZIP.
 
 - `src/core.js` is the logic without any access to the page: dates, planning, AI plan import, backup, calendar file. The tests are for this part.
-- `src/ui.js` holds the screens. The app shows one step at a time, and every entry in `SC` has its text, its buttons and what the penguin does there. `src/app.css` is the design.
+- `src/ui.js` holds the screens. The app shows one step at a time, and every entry in `SC` has its text, its buttons and what the penguin does there. On the website the first page also has the downloads (`FILES`), and kopkascanvas.com/free leads there. Somebody who already has a plan gets them on a page of their own (`#free`). `src/app.css` is the design.
 - `src/stage.js` places the box, moves the camera and runs the scenes. `src/land.js` is the ice landscape on squared paper, `src/scarf.js` the scarf at the edge, `src/scenes.js` what the penguin does, `src/ice.js` the things he uses and `src/penguin.js` the penguin himself. Everything is drawn in code.
 - `sw.js` makes the page work without a connection.
 

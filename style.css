@@ -145,7 +145,7 @@ h2 { margin: 0; font: 800 clamp(32px, 4vw, 52px)/1.05 var(--f-head); letter-spac
 .section-lede { margin: 18px 0 0; max-width: 62ch; color: var(--text-2); font-size: 18px; }
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 /* projects: each card shows the real site in a small window, and the whole card opens it */
-.proj-grid { scroll-margin-top: 96px; margin-top: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.proj-grid { margin-top: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .proj { position: relative; display: flex; flex-direction: column; overflow: hidden; scroll-margin-top: 96px; }
 .proj:hover { border-color: color-mix(in srgb, var(--zc) 55%, transparent); }
 .proj .shot { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: radial-gradient(120% 120% at 20% 0%, color-mix(in srgb, var(--zc) 48%, #151817), #151817 78%); }
@@ -156,14 +156,11 @@ h2 { margin: 0; font: 800 clamp(32px, 4vw, 52px)/1.05 var(--f-head); letter-spac
 .proj h3 { margin: 0; font: 800 clamp(20px, 1.8vw, 24px)/1.15 var(--f-head); letter-spacing: -.02em; }
 .proj .body { flex: 1; padding: 22px 24px 4px; gap: 10px; }
 .proj .body p:not(.when, .links) { margin: 0; color: var(--text-2); font-size: 15.5px; }
-.proj .links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; margin: 0; padding: 10px 0 20px; }
-.proj .links .go { align-self: auto; }
+.proj .links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 10px 0 20px; }
 .proj .go.to::before { content: ""; position: absolute; inset: 0; }
 .proj .go.to:focus-visible { outline: none; }
 .proj:has(.go.to:focus-visible) { outline: 2px solid var(--c5); outline-offset: 3px; }
-.proj .go.src, .proj .get { position: relative; }
-.proj .get:not(.go) { color: var(--text-2); font-size: 15px; }
-.proj .get .go { margin-left: 8px; }
+.proj .go.src { position: relative; }
 .proj.feature { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 .proj.feature .shot { aspect-ratio: auto; display: grid; align-items: center; }
 .proj.feature .duo { position: relative; aspect-ratio: 690 / 420; }
@@ -276,17 +273,15 @@ a.vid:hover .play { transform: scale(1.08); }
 @media (min-width: 561px) { #videos .big .play { width: 64px; height: 64px; } #videos .big .play:not(.up) { left: 16px; bottom: 16px; } #videos .big .play::after { left: 25px; top: 19px; border-width: 13px 0 13px 20px; } }
 @media (min-width: 561px) and (max-width: 1180px) { #videos .stage-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } #videos .big { grid-column: 1 / -1; grid-row: auto; } #videos .topics { grid-column: auto; padding: 20px 22px; } }
 @media (max-width: 560px) { #videos .topics { grid-column: auto; } }
-/* a video with something to take home: one card for the video and its downloads */
+/* a video with a tool of its own: one card for both, with one button to the tool's page. The downloads are there, not here */
 .pack { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); }
 .pack .vid { flex: 1; border: 0; border-radius: 0; background: none; }
 .pack .vid:focus-visible { outline-offset: -4px; border-radius: 15px; }
-.take { padding: 14px 16px 18px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--zc) 9%, transparent); }
-.gets { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 10px 0 0; color: var(--text-2); font-size: 15px; }
-.gets .btn { min-height: 46px; }
-.gets .go { align-self: auto; margin: 0; padding: 8px 0; }
-.gets span .go { margin-left: 8px; }
-@media (max-width: 560px) { .gets .btn { flex: 1 0 100%; } }
-@media (min-width: 1181px) { .take { padding: 14px 24px 20px; } }
+.take { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 14px 16px 16px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--zc) 9%, transparent); }
+.take p { flex: 1 1 260px; margin: 0; color: var(--text-2); font-size: 15px; }
+.take .btn { min-height: 46px; }
+@media (max-width: 560px) { .take .btn { flex: 1 0 100%; } }
+@media (min-width: 1181px) { .take { padding: 16px 24px 18px; } }
 /* life */
 .life-grid { margin-top: 44px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .life { display: flex; flex-direction: column; overflow: hidden; }

@@ -93,13 +93,17 @@ const long = (t, n) => t.length > n ? " long" : ""; // long words get smaller le
 const ticket = (g, sub = "", slim) => `<div class="ticket${slim ? " slim" : ""}"><b class="${long(g.title, 26)}" dir="auto">${esc(g.title)}</b>${sub ? `<span>${sub}</span>` : ""}</div>`;
 const isWide = () => Stage.geo.side && innerWidth >= 900;
 
+/* What goes with the video, for visitors of the website. An installed planner and a saved copy have the same things inside. */
+const VIDEO = `<a href="https://youtu.be/LaZ8QCXSebI" target="_blank" rel="noopener">the video</a>`, FILES = [["skill/goal-planner-skill.zip", "skill", "Skill file", "for your AI"], ["paper/empty-grid-2027-a4.pdf", "leaf", "Grid to print", "A4"], ["paper/empty-grid-2027-us-letter.pdf", "leaf", "Grid to print", "US Letter"]];
+const files = () => `<ul class="files">${FILES.map(([u, p, t, k]) => `<li><a href="${u}"${p === "skill" ? ' download data-a="took"' : ""}>${pic(p)}<span>${t}<small>${k}</small></span></a></li>`).join("")}</ul>`;
+
 /* ---------- the screens ---------- */
 const STEPS = ["Collect", "Choose", "Week", "Look back"];
 const LENS = [10, 15, 20, 30, 45, 60], PRE = [["Work", [0, 1, 2, 3, 4], "09:00", 480], ["School", [0, 1, 2, 3, 4], "08:00", 360], ["Training", [1, 3], "18:00", 90], ["Family", [6], "12:00", 180]], CUES = ["the coffee is running", "I’ve brushed my teeth", "I sit on the train", "I get home", "dinner is over"], URGES = ["I get bored", "I’m stressed", "I sit down on the sofa", "I lie down in bed", "I’m out with friends"];
 const SC = {
   hello: { kind: "poster", scene: () => ["hello", { names: IDEAS }],
-    html: () => `<h1>One goal at a time.</h1><p class="lede">${Stage.geo.low ? "Free, offline, and your goals stay on this device." : `Plan ${S.year} step by step. It’s free and open source, it works offline, and your goals stay on this device.`}</p>`,
-    foot: () => `<button class="btn go" data-a="go" data-k="areas" data-d="1">Start${chev(1)}</button>${!standalone() && !saved && platform() === "iphone" ? `<button class="btn" data-a="go" data-k="install">Install it first</button>` : `<button class="btn bare" data-a="paste">Bring in a plan</button>`}` },
+    html: () => `<h1>One goal at a time.</h1><p class="lede">${Stage.geo.low || "12".includes(root.dataset.free || "x") ? "Free, offline, and your goals stay on this device." : `Plan ${S.year} step by step. It’s free and open source, it works offline, and your goals stay on this device.`}</p>`,
+    foot: () => `<button class="btn go" data-a="go" data-k="areas" data-d="1">Start${chev(1)}</button>${!standalone() && !saved && platform() === "iphone" ? `<button class="btn" data-a="go" data-k="install">Install it first</button>` : `<button class="btn bare" data-a="paste">Bring in a plan</button>`}${Stage.free ? `<div class="free"><p>Free downloads from ${VIDEO}</p>${files()}</div>` : ""}` },
 
   areas: { step: 1, why: "collect", scene: () => ["scope", {}],
     html: () => `<h1>What do you want from ${S.year}?</h1><p class="lede">You fill this in yourself, without AI.${side() ? " Eight areas, and small steps for each one." : ""}</p>${tiles(true)}`,
@@ -230,7 +234,7 @@ ${p === "iphone" ? `<p class="small">Do this before you type anything in. The in
   /* Not in the menu. The Android app Instead opens the planner here (#send), and the link hands the goals back to it on the phone itself. */
   send: { ...sub("Send it to Instead.", () => ["phone", {}], () => { const { goals: l, w } = handover(), n = new Set(l.map(g => g.a).filter(Boolean)).size; return `${mainGoal() ? ticket(mainGoal(), "Your main goal") : ""}<p class="lede">The app blocker gets ${l.length === 1 ? "your goal" : `all ${l.length} of your goals and ideas`}${n > 1 ? ` from ${n} areas` : ""}, with the next small steps${w.f.length + w.b.length ? ", and your plan for this week and the next" : ""}.${l.length > 1 ? " There you choose which of them it offers you." : ""}</p><p class="small">${l.length > 1 ? "They go" : "It goes"} straight to the app on this phone, not over the internet.</p>`; }), needs: "goals",
     foot: () => `<button class="btn back" data-a="go" data-k="today">${chev(-1)}<span class="${roomy() ? "" : "sr"}">Back</span></button><span class="sp"></span><a class="btn go" href="intent://plan?d=${encodeURIComponent(JSON.stringify(handover())).replace(/'/g, "%27")}#Intent;scheme=instead;package=com.kopkascanvas.instead;S.browser_fallback_url=${encodeURIComponent("https://kopkascanvas.com/goal-planner/")};end">Send ${handover().goals.length === 1 ? "it" : "them"}</a>` },
-  paper: sub("On paper and in your calendar.", () => ["clock", { at: timeNow() }], () => `<div class="menu">${[["leaf", "stool", "Print the week", weekName(V.ws), "week"], ["leaf", "flag", "Print the grid", wishes().length ? "All 81 squares" : "To fill in by hand", "grid"], ["ics", "clock", "Calendar file", "For your calendar app", ""]].map(([a, p, t, s, k]) => `<button data-a="${a}" data-k="${k}">${pic(p)}<span>${t}<small>${s}</small></span></button>`).join("")}</div>`),
+  paper: sub("On paper and in your calendar.", () => ["clock", { at: timeNow() }], () => `<div class="menu">${[["leaf", "stool", "Print the week", weekName(V.ws), "week"], ["leaf", "flag", "Print the grid", wishes().length ? "All 81 squares" : "To fill in by hand", "grid"], ["ics", "clock", "Calendar file", "For your calendar app", ""]].map(([a, p, t, s, k]) => `<button data-a="${a}" data-k="${k}">${pic(p)}<span>${t}<small>${s}</small></span></button>`).join("")}</div>${Stage.free ? `<p class="small">The empty grid is also a PDF: <a href="${FILES[1][0]}">A4</a>, <a href="${FILES[2][0]}">US Letter</a></p>` : ""}`),
   print: { ...sub("", () => ["draw", {}], () => ""), kind: "wide",
     html: () => `<h1>${V.leaf === "week" ? "Your week on paper." : wishes().length ? "Your grid on paper." : "Fill it in by hand."}</h1><p class="lede">${V.leaf === "week" ? "One page to put on the wall. Tick it off with a pen." : wishes().length ? "One page with all your ideas, and room for more." : "One page and a pen. Type it in later, or never."}</p><div class="desk"><div role="img" aria-label="The page as it will be printed"><div class="paper leaf"></div></div></div>`,
     foot: () => `<button class="btn back" data-a="ret">${chev(-1)}<span class="${roomy() ? "" : "sr"}">Back</span></button><span class="sp"></span><button class="btn" data-a="picture">${roomy() ? "Save as picture" : "As picture"}</button><button class="btn go" data-a="print">Print</button>`,
@@ -243,6 +247,8 @@ ${p === "iphone" ? `<p class="small">Do this before you type anything in. The in
 <p class="small">No skills in your app? <button class="ln" data-a="copyai">Copy the questions instead</button>. <span class="opt">A chatbot online gets to see your goals, a model on your own computer keeps them there.</span></p>`),
     foot: () => `<button class="btn back" data-a="ret">${chev(-1)}<span class="${roomy() ? "" : "sr"}">Back</span></button><span class="sp"></span><button class="btn${V.gave ? " go" : ""}" data-a="paste">Bring in a plan</button>` },
   research: sub("What we know so far.", () => ["read", {}], () => `<div class="menu m9">${Object.entries(WHY).filter(([k]) => k !== "skill").map(([k, w]) => `<button data-a="why" data-k="${k}">${pic({ collect: "fish", choose: "flag", time: "peak", aim: "robot", times: "clock", cue: "mug", stop: "phone", miss: "cap", back: "yarn" }[k])}<span>${w[0]}</span></button>`).join("")}</div>`),
+  /* Not in the menu. kopkascanvas.com/free leads here (#free). Without a plan the first page has the same files. */
+  free: { ...sub("Free downloads.", () => ["skill", { give: 1 }], () => `<p class="lede">The files from ${VIDEO}. Your plan is still here, exactly as you left it.</p>${files()}`), foot: () => `<span class="sp"></span><button class="btn go" data-a="go" data-k="today">To my plan${chev(1)}</button>` },
   data: sub("What happens to your goals.", () => ["chest", {}], () => `<ul class="facts"><li>No account, no tracking, no database. The planner saves your goals in this browser, on this device.</li><li>The page has no code that sends your goals, and your browser blocks its requests to other servers.</li><li>The website is hosted on GitHub Pages. GitHub sees that the page was opened, but never your goals.</li><li>The data isn’t encrypted on the device, so anyone who can unlock it can read your goals. A backup can have a password.</li></ul><p><a href="https://github.com/ck-sec/kopkascanvas/tree/main/goal-planner" target="_blank" rel="noopener">Read the source code</a></p>`),
   settings: sub("Settings", () => ["stack", { blocks: ["ice", WOOL[0], WOOL[3], "ice"], push: 1 }], () => `<div class="two"><label class="f"><span>Year</span><input class="f-in" type="number" inputmode="numeric" min="2024" max="2100" data-in="set" data-k="year" value="${S.year}"></label><label class="f"><span>Week starts on</span><select class="f-in" data-in="set" data-k="sun"><option value="0">Monday</option><option value="1"${S.sun ? " selected" : ""}>Sunday</option></select></label></div>
 <label class="f"><span>Day to look back</span><select class="f-in" data-in="set" data-k="lookback">${LONG.map((d, i) => `<option value="${i}"${i === S.lookback ? " selected" : ""}>${d}</option>`).join("")}</select></label><div><button class="btn bare" data-a="wipe">Delete everything</button></div>`)
@@ -291,7 +297,7 @@ function yearHtml() {
 }
 
 /* ---------- showing a screen ---------- */
-const ORDER = ["hello", "areas", "area", "grid", "choose", "instead", "aim", "fixed", "when", "cue", "week", "ready", "today", "tick", "closer", "well", "dropped", "change", "year", "over", "reached", "more", "install", "backup", "paper", "print", "ai", "research", "data", "settings"];
+const ORDER = ["hello", "areas", "area", "grid", "choose", "instead", "aim", "fixed", "when", "cue", "week", "ready", "today", "tick", "closer", "well", "dropped", "change", "year", "over", "reached", "more", "install", "backup", "paper", "print", "free", "ai", "research", "data", "settings"];
 const mark = f => f && f.dataset ? ["a", "in", "id", "k", "n", "i"].filter(k => f.dataset[k] !== undefined).map(k => `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join("") : "";
 function bar() {
   const s = SC[V.at].step, m = mainGoal(), done = [wishes().length > 0, !!m, !!m && S.blocks.some(b => b.goal === m.id), false];
@@ -329,14 +335,14 @@ function live(d = 1) { // what the penguin does and how long the scarf is
 }
 /* The scarf and the sun around the box. The sun has the colour of the area or the day and rises from step to step.
    7 is the night, when everything is done for today. 8 is the red of the main goal. */
-const SUN = { hello: [3, .7], areas: [3, .5], grid: [4, .78], instead: [5, .7], aim: [6, .72], fixed: [4, .84], when: [3, .92], cue: [2, .8], week: [1, .95], ready: [5, 1.02], tick: [2, .9], closer: [8, .85], well: [3, .8], dropped: [0, .7], change: [5, .62], year: [1, .85], over: [8, .85], reached: [3, .95, true], more: [4, .8], install: [5, .8], backup: [0, .7], paper: [3, .8], print: [2, .7], ai: [6, .8], research: [1, .8], data: [0, .75], settings: [2, .7] };
+const SUN = { hello: [3, .7], areas: [3, .5], grid: [4, .78], instead: [5, .7], aim: [6, .72], fixed: [4, .84], when: [3, .92], cue: [2, .8], week: [1, .95], ready: [5, 1.02], tick: [2, .9], closer: [8, .85], well: [3, .8], dropped: [0, .7], change: [5, .62], year: [1, .85], over: [8, .85], reached: [3, .95, true], more: [4, .8], install: [5, .8], backup: [0, .7], paper: [3, .8], print: [2, .7], free: [6, .8], ai: [6, .8], research: [1, .8], data: [0, .75], settings: [2, .7] };
 function around() {
   Stage.scarf(scarf()); const k = V.at, h = +timeNow().slice(0, 2), [i, up, rays] = k === "area" ? [V.area, .56 + .05 * V.area] : k === "choose" ? (mainGoal() ? [8, .86] : [5, .66]) : k === "today" ? (Stage.name === "sleep" ? [6, .9] : [dow(now()), Math.max(.5, 1.05 - Math.abs(h - 13) * .075)]) : SUN[k] || [3, .8];
   Stage.sun(i === 8 ? RED : i === 7 ? "#5c6b8f" : WOOL[i], up, rays);
 }
 function go(k, { n, d, quiet } = {}) {
   if (!SC[k]) k = "today"; if (SC[k].needs === "main" && !mainGoal()) k = "choose"; const was = V.at, a0 = V.area, before = Stage.name; if (k === "area") V.area = n === undefined ? V.area : +n;
-  if (SC[k].sub && !SC[was].sub) V.ret = was === "hello" || was === "ready" || was === "aim" ? was : "more"; if (k === "today" || k === "tick") V.setup = false; if (["areas", "area", "instead", "aim", "fixed"].includes(k) && !S.blocks.length) V.setup = true; if (k !== was) { V.last = -1; V.all = false; } if (k === "year" && was === "change" && V.back <= now()) { review(V.back, { on: now() }); save(); }
+  if (SC[k].sub && (!SC[was].sub || was === "free")) V.ret = ["hello", "ready", "aim", "free"].includes(was) ? was : "more"; if (k === "today" || k === "tick") V.setup = false; if (["areas", "area", "instead", "aim", "fixed"].includes(k) && !S.blocks.length) V.setup = true; if (k !== was) { V.last = -1; V.all = false; } if (k === "year" && was === "change" && V.back <= now()) { review(V.back, { on: now() }); save(); }
   if (k === "when" && mainGoal() && !mainGoal().days.length) { const m = mainGoal(), x = suggest(m); if (x) { setPlan(m.id, { ...x, time: x.time || ["07:00", "12:30", "19:00"][x.part] }); if (S.fixed.some(f => f.days.some(d => m.days.includes(d)) && overlap(m, f))) setPlan(m.id, { time: freeFor(m) || m.time }); V.hint = m.id; save(); } } else if (k !== "when") V.hint = "";
   if (was === "week" && k !== "week") V.fresh = null; if (k === "week" && was === "cue" && mainGoal() && firstWeek(mainGoal().since) > V.ws) V.ws = firstWeek(mainGoal().since);
   if (k === "week" && (was === "cue" || was === "year") && mainGoal() && !S.blocks.some(b => b.goal === mainGoal().id && weekDays(V.ws).includes(b.date))) { const ids = S.blocks.map(b => b.id); if (place(V.ws, was === "cue" ? mainGoal().id : undefined)) { save(); V.fresh = S.blocks.filter(b => !ids.includes(b.id)).map(b => b.id); } }
@@ -346,7 +352,7 @@ function go(k, { n, d, quiet } = {}) {
   if (!quiet) try { history.pushState({ at: k, area: V.area }, ""); } catch { /* some frames don't allow it */ }
   return before;
 }
-addEventListener("hashchange", () => { if (location.hash === "#send" && hasData()) go("send"); });
+addEventListener("hashchange", () => { const k = location.hash.slice(1); if (["send", "free"].includes(k) && hasData()) go(k); });
 addEventListener("popstate", e => { if ($("#sheet").open) $("#sheet").close(); if (e.state && SC[e.state.at]) go(e.state.at, { n: e.state.area, quiet: true }); });
 
 const save_ = () => { S.started = true; save(); };
@@ -357,9 +363,9 @@ const syncLater = () => { save_(); live(); if (press) late = true; else draw(0);
 const weeks = () => { V.ws = weekStart(add(V.ws, 3)); V.back = weekStart(add(V.back, 3)); V.wk = ""; }; // from the middle, so the week stays the same when its first day changes
 core.onsave = ok => { if (undoAt) $("#toast").hidden = true; const b = $("#banner"); b.hidden = ok; b.textContent = ok ? "" : "This browser doesn’t let the planner save anything. What you enter is gone when you close the page."; };
 let timer, undoAt = 0; const snap = () => JSON.stringify(S);
-function toast(text, undo) { undoAt = undo ? 1 : 0; const t = $("#toast"); clearTimeout(timer); t.innerHTML = `<span>${esc(text)}</span>${undo ? "<button>Undo</button>" : ""}`; t.hidden = true; void t.offsetWidth; t.hidden = false;
+function toast(text, undo, more) { undoAt = undo ? 1 : 0; const t = $("#toast"); clearTimeout(timer); t.innerHTML = `<span>${esc(text)}</span>${undo ? "<button>Undo</button>" : more ? `<button>${more[0]}</button>` : ""}`; t.hidden = true; void t.offsetWidth; t.hidden = false; if (more) t.querySelector("button").onclick = () => { t.hidden = true; more[1](); };
   if (undo) t.querySelector("button").onclick = () => { S = clean(JSON.parse(undo)); weeks(); save(); t.hidden = true; draw(0); live(-1); $("#page").focus({ preventScroll: true }); };
-  timer = setTimeout(() => { t.hidden = true; }, undo ? 7000 : 4200); }
+  timer = setTimeout(() => { t.hidden = true; }, undo ? 7000 : more ? 12000 : 4200); }
 function burst(e, c) { // a few snowflakes fly off where something was ticked
   if (Stage.calm.matches || !e) return; const r = e.getBoundingClientRect(), b = document.createElement("div"); b.className = "burst"; b.setAttribute("aria-hidden", "true"); b.style.cssText = `left:${r.left + r.width / 2}px;top:${r.top + r.height / 2}px;--c:${c}`;
   b.innerHTML = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283 + .3, d = 46 + i * 17 % 34; return `<svg viewBox="-60 -60 120 120" style="--x:${(Math.cos(a) * d).toFixed(0)}px;--y:${(Math.sin(a) * d).toFixed(0)}px">${Ice.flake(48, 13, i % 3)}</svg>`; }).join(""); document.body.append(b); setTimeout(() => b.remove(), 800); }
@@ -538,6 +544,7 @@ const act = {
   fixed: b => fixedSheet(b.dataset.id, b.dataset.k), delfixed: b => { const u = snap(); S.fixed = S.fixed.filter(x => x.id !== b.dataset.id); act.close(); sync(); toast("Deleted", u); },
   copyweek: () => { const u = snap(), n = copyWeek(V.ws); sync(); toast(n ? "Last week copied" : "There was nothing to copy", u); },
   backup: backupSheet, restore: restoreSheet, ics: icsSheet, leaf: b => { V.leaf = b.dataset.k; V.from = V.at; go("print", { d: 1 }); }, print: printNow, picture: savePicture,
+  took: () => { V.gave = true; toast("Now add it to your AI app.", "", ["Show me how", () => go("ai")]); },
   getskill: async () => { if (await give("goal-planner-skill.zip", "application/zip", zipOf([["goal-planner/SKILL.md", $("#skill").textContent]]))) { asked(); toast("Skill file saved. Now add it to your AI app."); } },
   copygoal: async () => { const t = aiText("Please use the goal-planner skill."); if (await copy(t)) { asked(); toast("Copied. Paste it into your AI app."); } else sheet("Copy this text", `<textarea class="f-in" readonly style="min-height:260px">${esc(t)}</textarea>`); },
   wipe: () => { sheet("Delete everything?", `<p>This removes all goals, weeks and notes from this device. A backup file is the only way to get them back.</p>`, () => { S = blank(); try { localStorage.removeItem(KEY); } catch { /* nothing was stored */ } V.area = 0; V.back = weekStart(now()); V.ws = openAt(); go("hello"); }, "Delete everything"); $("#sheet [data-a=close]").focus(); }
@@ -555,7 +562,7 @@ document.addEventListener("pointermove", e => { if (!drag || e.pointerId !== dra
 document.addEventListener("pointerup", e => { if (drag && e.pointerId === drag.id) letGo(true); }); document.addEventListener("pointercancel", () => letGo());
 document.addEventListener("touchmove", e => { if (drag && drag.on) e.preventDefault(); }, { passive: false }); document.addEventListener("contextmenu", e => { if (drag && drag.touch || e.target.closest(".board .tag") && matchMedia("(pointer: coarse)").matches) e.preventDefault(); });
 document.addEventListener("dragstart", e => { if (e.target.closest && e.target.closest(".board")) e.preventDefault(); }); addEventListener("keydown", e => { if (e.key === "Escape" && drag && drag.on) { e.preventDefault(); letGo(); } });
-document.addEventListener("click", e => { if (Date.now() - dropped < 80) { e.preventDefault(); return; } const b = e.target.closest("[data-a]"); if (b && act[b.dataset.a]) { e.preventDefault(); act[b.dataset.a](b); } });
+document.addEventListener("click", e => { if (Date.now() - dropped < 80) { e.preventDefault(); return; } const b = e.target.closest("[data-a]"); if (b && act[b.dataset.a]) { if (!b.hasAttribute("download")) e.preventDefault(); act[b.dataset.a](b); } });
 let busy = false; $("#sheet").addEventListener("submit", async e => { e.preventDefault(); if (!onOk || busy) return; const mine = onOk, f = new FormData(e.target); busy = true; try { if (await mine(f) !== false && onOk === mine) $("#sheet").close(); } finally { busy = false; } });
 $("#sheet").addEventListener("close", () => { onOk = null; const e = from && $("#box " + from); if (e && !document.activeElement.closest("#box")) e.focus({ preventScroll: true }); from = null; });
 $("#sheet").addEventListener("click", e => { if (e.target === $("#sheet") && !onOk) $("#sheet").close(); }); // a tap next to a sheet that only explains something closes it
@@ -619,9 +626,9 @@ Stage.hold = () => { const f = document.activeElement; return touch() && innerHe
 Stage.onsize = () => draw(0);
 
 if (CSS.supports("scrollbar-gutter", "stable")) { const e = document.createElement("i"); e.style.cssText = "position:absolute;visibility:hidden;width:60px;height:60px;overflow:hidden auto;scrollbar-gutter:stable;scrollbar-width:thin"; document.body.append(e); root.style.setProperty("--sb", e.offsetWidth - e.clientWidth + "px"); e.remove(); } // the scroll bar has its own place, so nothing moves when it comes
-document.body.classList.add("boot"); $("#big").textContent = S.year; Stage.init();
+document.body.classList.add("boot"); $("#big").textContent = S.year; Stage.free = !saved && !standalone(); Stage.init();
 { const m = mainGoal(), t = now(), hash = location.hash.slice(1); V.setup = !S.blocks.length; const k = SC[hash] && hasData() ? hash : !hasData() ? "hello" : m && m.until < t ? "over" : m ? "today" : S.blocks.length || S.goals.length ? "today" : "areas"; V.at = k; if (SC[k].needs === "main" && !m) V.at = "choose";
-  Stage.layout(SC[V.at].kind || "normal", 0); Stage.refit(); draw(0); $("#page").className = "fwd"; go(V.at, { quiet: true, d: 1 }); try { history.replaceState({ at: V.at, area: 0 }, ""); } catch { /* some frames don't allow it */ } }
+  Stage.layout(SC[V.at].kind || "normal", 0); Stage.refit(); draw(0); $("#page").className = "fwd"; go(V.at, { quiet: true, d: 1 }); try { history.replaceState({ at: V.at, area: 0 }, "", hash === "free" ? location.pathname : undefined); } catch { /* some frames don't allow it */ } }
 requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("boot")));
 document.fonts.ready.then(() => { if (V.at !== "hello") draw(0); });
 addEventListener("storage", e => { if (e.key === KEY || e.key === null) { S = load(); weeks(); if (!$("#sheet").open) { draw(0); live(); } } });
