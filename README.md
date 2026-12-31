@@ -2,7 +2,7 @@
 
 Christoph Kopka's portfolio. The page opens with the CK-1 Pocket Lab, a handheld that leads into "How hard can it be?", a five minute quest with six small games. What he really did are the trophies in it. Below it comes a normal portfolio, so nobody has to play: a profile card, highlights, Work and On stage first, then his own projects, YouTube videos and Life.
 
-- Plain static files, no build step, no cookies or tracking. To preview, run `python3 -m http.server` in this folder and open http://localhost:8000 (the game doesn't start from a double-clicked file, because browsers load modules only from a server).
+- Plain static files, no build step, no cookies or tracking scripts. To preview, run `python3 -m http.server` in this folder and open http://localhost:8000 (the game doesn't start from a double-clicked file, because browsers load modules only from a server).
 - `index.html` holds all content. `style.css` is the design, `main.js` adds the sky, scroll reveals, the video player and the handheld.
 - **The handheld** is one link to `quest/`. Its screen plays a silent trailer (`img/quest/trailer-av1.mp4`, `trailer.mp4` for browsers without AV1). When you press it, it grows until its screen lies where the game's own screen will be: `landing()` in `main.js` takes the sizes from `quest/game.css`, so change both together.
 - **Game links** (`a.go.play`, for example "Beat the Phish King") sit next to the jobs and stories that have a game in the quest.
